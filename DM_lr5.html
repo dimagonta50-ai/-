@@ -7,24 +7,24 @@
 <style>
 /* Макет: шапка з двома вкладками; у кожній — колонка вхідних даних і колонка інтерактивного креслення, KPI та результатів. */
 :root{
-  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --field:#f1f5f9;
-  --pin:#1d4ed8; --pin-2:#3b82f6; --pin-fill:#dbeafe; --wheel:#b45309; --wheel-2:#d97706; --wheel-fill:#fef3c7;
-  --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --clash:#dc2626; --code:#0f172a; --code-ink:#e2e8f0;
-  --shadow:0 4px 18px -4px rgba(15,23,42,.08),0 2px 6px -2px rgba(15,23,42,.04);
-  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+ --bg:#eef2f7; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --field:#f1f5f9;
+ --pin:#1d4ed8; --pin-2:#3b82f6; --pin-fill:#dbeafe; --wheel:#b45309; --wheel-2:#d97706; --wheel-fill:#fef3c7;
+ --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --clash:#dc2626; --code:#0f172a; --code-ink:#e2e8f0;
+ --shadow:0 4px 18px -4px rgba(15,23,42,.08),0 2px 6px -2px rgba(15,23,42,.04);
+ --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
-  --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
-  --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
-  --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}}
+ --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
+ --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
+ --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
-  --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
-  --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
-  --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}
+ --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
+ --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
+ --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -56,27 +56,30 @@ sub{font-size:.72em;line-height:0}
 .pane{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:860px){.pane{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow);transition:transform .16s ease,box-shadow .16s ease}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fields .wide{grid-column:1/-1}
 label{display:block;font-size:.82rem;font-weight:600;color:var(--muted)}
 label>input,label>select{display:block;margin-top:4px;font-weight:500}
-input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
+input[type=number],select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
 input[type=number]:focus,select:focus{outline:none;border-color:var(--pin);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
 input[type=range]{width:100%;accent-color:var(--pin);cursor:pointer}
 button.btn{font:inherit;font-size:.88rem;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;transition:all .15s ease}
 button.btn:hover{border-color:var(--pin);background:var(--surface-2)}
 .variant .go:hover{background:var(--pin);border-color:var(--pin);color:#fff;filter:brightness(1.12)}
-button.btn[aria-pressed="true"]{background:var(--pin);border-color:var(--pin);color:#ffffff}
+button.btn[aria-pressed="true"]{background:var(--pin);border-color:var(--pin);color:#ffffff;box-shadow:0 2px 10px rgba(29,78,216,.32)}
+button.btn.csv-btn{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+button.btn.csv-btn:hover{background:var(--ok);color:#fff}
 :focus-visible{outline:2px solid var(--pin);outline-offset:2px}
 .hint{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.kpi{position:relative;overflow:hidden;border:1px solid var(--line);border-left:3.5px solid var(--pin);background:linear-gradient(135deg,var(--surface-2),var(--surface));border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
 .kpi span{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
 .kpi strong{font-size:1.05rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.stage-wrap{position:relative;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--field)}
+.stage-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 42%,var(--surface),var(--field) 90%);box-shadow:inset 0 1px 4px rgba(15,23,42,.06)}
 .stage svg{display:block;width:100%;height:auto;max-height:460px;background:transparent}
+.stage svg text{user-select:none;font-family:var(--font)}
 #bPoly{display:block;width:100%;height:auto;background:var(--field);border:1px solid var(--line);border-radius:10px}
 .legend-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;background:var(--surface-2);border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
 .legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
@@ -101,6 +104,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-weight:600;font-family:va
 .checks li{padding:7px 10px;border-radius:8px;font-weight:600;display:flex;align-items:center;gap:6px}
 .checks .ok{color:var(--ok);background:var(--ok-bg)}
 .checks .bad{color:var(--bad);background:var(--bad-bg)}
+.checks li.wait{color:var(--muted);font-weight:400}
 pre{margin:0;padding:13px 15px;background:var(--code);color:var(--code-ink);border-radius:9px;font:.84rem/1.55 var(--mono);overflow-x:auto;border:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .solve{list-style:none;margin:0;padding:0;display:grid;gap:9px;counter-reset:st}
@@ -123,7 +127,6 @@ pre{margin:0;padding:13px 15px;background:var(--code);color:var(--code-ink);bord
 .lock{border-style:dashed;align-items:flex-start}
 .lock h2{color:var(--muted)}
 b.q{color:var(--bad);font-weight:800}
-.checks li.wait{color:var(--muted);font-weight:400}
 .chips button{font:inherit;font-size:.82rem;line-height:1.3;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;text-align:center;font-variant-numeric:tabular-nums;transition:all .15s ease}
 .chips button:hover{border-color:var(--pin)}
 .chips button small{display:block;color:var(--muted);font-size:.74rem;margin-top:2px}
@@ -133,57 +136,13 @@ b.q{color:var(--bad);font-weight:800}
 footer{font-size:.82rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;line-height:1.5}
 .svg-ink{fill:var(--ink)} .svg-muted{fill:var(--muted)}
 .svg-halo{paint-order:stroke;stroke:var(--field);stroke-width:3px;stroke-linejoin:round}
+.teacher-unlock{font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border:1px dashed var(--pin);border-radius:8px;background:var(--pin-fill);color:var(--pin);cursor:pointer;transition:all .15s ease}
+.teacher-unlock:hover{background:var(--pin);color:#fff;border-style:solid}
 
-/* ЛР 5: дві сцени поруч (домкрат і профіль різьби) */
 .stage2{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1fr);gap:12px}
 @media(max-width:700px){.stage2{grid-template-columns:minmax(0,1fr)}}
 .stage2 .stage-wrap svg{max-height:640px}
 #bSvg{max-height:none}
-
-/* === Покращення візуальної складової (v2) === */
-.stage-wrap, .card.stage > svg, .card > svg {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: radial-gradient(circle at 50% 42%, var(--surface), var(--field) 90%);
-  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.06);
-}
-.card {
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.kpi {
-  position: relative;
-  overflow: hidden;
-  border-left: 3.5px solid var(--pin);
-  background: linear-gradient(135deg, var(--surface-2), var(--surface));
-}
-button.btn[aria-pressed="true"] {
-  background: var(--pin);
-  border-color: var(--pin);
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(29, 78, 216, 0.32);
-}
-.stage svg text {
-  user-select: none;
-  font-family: var(--font);
-}
-.teacher-unlock {
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 600;
-  padding: 7px 12px;
-  border: 1px dashed var(--pin);
-  border-radius: 8px;
-  background: var(--pin-fill);
-  color: var(--pin);
-  cursor: pointer;
-  transition: all .15s ease;
-}
-.teacher-unlock:hover {
-  background: var(--pin);
-  color: #fff;
-  border-style: solid;
-}
-
 </style>
 </head>
 <body>
@@ -196,9 +155,7 @@ button.btn[aria-pressed="true"] {
     </div>
     <div class="row" style="gap:8px"><button type="button" class="teacher-unlock" id="unlockBtn" title="Розблокувати всі розрахунки та креслення (лише для викладача)">🔒 Викладач</button><button type="button" class="theme-btn" id="themeBtn" title="Перемкнути тему">◐ Тема</button></div>
   </div>
-  <p class="lead">Введіть свій номер у списку — симулятор відкриє ваш варіант, порахує всі числа роботи
-    й збере їх у «Протокол для звіту». Ці самі числа ви перевіряєте в Excel-шаблоні й уводите
-    в параметри Fusion. Зараз показано приклад із методичних вказівок.</p>
+  <p class="lead">Введіть свій номер у списку — симулятор відкриє ваш варіант, порахує всі числа роботи й збере їх у «Протокол для звіту». Ці самі числа ви перевіряєте в Excel-шаблоні й уводите в параметри Fusion. Зараз показано приклад із методичних вказівок.</p>
   <div class="variant">
     <label>№ у списку групи<input id="vNo" type="number" min="1" max="40" step="1" placeholder="напр. 7"></label>
     <button type="button" class="btn go" id="vGo">Відкрити мій варіант</button>
@@ -244,42 +201,42 @@ button.btn[aria-pressed="true"] {
       <p class="hint">Креслення домкрата, профіль різьби, таблиця результатів, параметри для Fusion і протокол з'являться, щойно ви виконаєте пункти 1 і 2 ліворуч: порахуєте d₂,min і доберете різьбу Tr.</p>
     </div>
     <div id="aStage" class="col">
-    <div class="card stage">
-      <div class="kpis" id="aKpis"></div>
-      <div class="stage2">
-        <div class="stage-wrap"><svg id="aSvg" role="img" aria-label="Домкрат у розрізі"></svg>
-          <div class="legend-bar">
-            <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>гвинт (сталь)</span>
-            <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>гайка (бронза)</span>
-            <span class="legend-item"><i class="swatch" style="background:var(--field);border-color:var(--muted)"></i>корпус у розрізі</span>
+      <div class="card stage">
+        <div class="kpis" id="aKpis"></div>
+        <div class="stage2">
+          <div class="stage-wrap"><svg id="aSvg" role="img" aria-label="Домкрат у розрізі"></svg>
+            <div class="legend-bar">
+              <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>гвинт (сталь)</span>
+              <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>гайка (бронза)</span>
+              <span class="legend-item"><i class="swatch" style="background:var(--field);border-color:var(--muted)"></i>корпус у розрізі</span>
+            </div>
+          </div>
+          <div class="stage-wrap"><svg id="aThr" role="img" aria-label="Профіль трапецеїдальної різьби"></svg>
+            <div class="legend-bar"><span class="legend-item" id="aThrCap">профіль різьби в осьовому перерізі</span></div>
           </div>
         </div>
-        <div class="stage-wrap"><svg id="aThr" role="img" aria-label="Профіль трапецеїдальної різьби"></svg>
-          <div class="legend-bar"><span class="legend-item" id="aThrCap">профіль різьби в осьовому перерізі</span></div>
+        <div class="row">
+          <button type="button" class="btn" id="aPlay" aria-pressed="false">▶ Крутити рукоятку</button>
+          <label class="grow">Обертів рукоятки: <b id="aTurnsVal">0</b><input id="aTurns" type="range" min="0" max="40" step="any" value="0"></label>
         </div>
+        <p class="status" id="aStatus"></p>
+        <p class="hint">Зверніть увагу: витки в розрізі <b>стоять на місці</b>, хоча гвинт піднімається. Гвинт обертається й водночас підіймається на крок за оберт — ці два рухи в перерізі компенсуються. Тому гайку й закріплюють нерухомо.</p>
       </div>
-      <div class="row">
-        <button type="button" class="btn" id="aPlay" aria-pressed="false">▶ Крутити рукоятку</button>
-        <label class="grow">Обертів рукоятки: <b id="aTurnsVal">0</b><input id="aTurns" type="range" min="0" max="40" step="any" value="0"></label>
+      <div class="card">
+        <h2>Результат</h2>
+        <div class="tablewrap"><table id="aOut"></table></div>
       </div>
-      <p class="status" id="aStatus"></p>
-      <p class="hint">Зверніть увагу: витки в розрізі <b>стоять на місці</b>, хоча гвинт піднімається. Гвинт обертається й водночас підіймається на крок за оберт — ці два рухи в перерізі компенсуються. Тому гайку й закріплюють нерухомо.</p>
-    </div>
-    <div class="card">
-      <h2>Результат</h2>
-      <div class="tablewrap"><table id="aOut"></table></div>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn" id="aCopy">Копіювати</button></div>
-      <pre id="aFp"></pre>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Протокол для звіту</h2>
-        <button type="button" class="btn" id="aPrCopy">Копіювати</button>
-        <button type="button" class="btn" id="aPrSave">Зберегти .txt</button></div>
-      <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
-      <pre class="proto" id="aPr"></pre>
-    </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn csv-btn" id="aCsv">Завантажити параметри (.csv)</button><button type="button" class="btn" id="aCopy">Копіювати</button></div>
+        <pre id="aFp"></pre>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Протокол для звіту</h2>
+          <button type="button" class="btn" id="aPrCopy">Копіювати</button>
+          <button type="button" class="btn" id="aPrSave">Зберегти .txt</button></div>
+        <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
+        <pre class="proto" id="aPr"></pre>
+      </div>
     </div>
   </div>
 </section>
@@ -321,55 +278,56 @@ button.btn[aria-pressed="true"] {
       <p class="hint">Креслення вала, епюри, таблиця результатів, параметри для Fusion і протокол з'являться, щойно ви виконаєте пункти 1 і 2 ліворуч: порахуєте d_min і виберете діаметр d₁ із ряду Ra40.</p>
     </div>
     <div id="bStage" class="col">
-    <div class="card stage">
-      <div class="kpis" id="bKpis"></div>
-      <div class="stage-wrap"><svg id="bSvg" role="img" aria-label="Ступінчастий вал і епюри моментів"></svg>
-        <div class="legend-bar">
-          <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>вал</span>
-          <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>епюри моментів</span>
-          <span class="legend-item"><i class="swatch" style="background:var(--bad);border-color:var(--bad)"></i>небезпечний переріз</span>
+      <div class="card stage">
+        <div class="kpis" id="bKpis"></div>
+        <div class="stage-wrap"><svg id="bSvg" role="img" aria-label="Ступінчастий вал і епюри моментів"></svg>
+          <div class="legend-bar">
+            <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>вал</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>епюри моментів</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--bad);border-color:var(--bad)"></i>небезпечний переріз</span>
+          </div>
         </div>
+        <div class="row">
+          <button type="button" class="btn" id="bPlay" aria-pressed="false">▶ Обертати вал</button>
+          <label class="grow">Кут повороту вала<input id="bPhi" type="range" min="0" max="360" step="any" value="0"></label>
+        </div>
+        <p class="status" id="bStatus"></p>
       </div>
-      <div class="row">
-        <button type="button" class="btn" id="bPlay" aria-pressed="false">▶ Обертати вал</button>
-        <label class="grow">Кут повороту вала<input id="bPhi" type="range" min="0" max="360" step="any" value="0"></label>
+      <div class="card">
+        <h2>Результат</h2>
+        <div class="tablewrap"><table id="bOut"></table></div>
       </div>
-      <p class="status" id="bStatus"></p>
-    </div>
-    <div class="card">
-      <h2>Результат</h2>
-      <div class="tablewrap"><table id="bOut"></table></div>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn" id="bCopy">Копіювати</button></div>
-      <pre id="bFp"></pre>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Протокол для звіту</h2>
-        <button type="button" class="btn" id="bPrCopy">Копіювати</button>
-        <button type="button" class="btn" id="bPrSave">Зберегти .txt</button></div>
-      <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
-      <pre class="proto" id="bPr"></pre>
-    </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn csv-btn" id="bCsv">Завантажити параметри (.csv)</button><button type="button" class="btn" id="bCopy">Копіювати</button></div>
+        <pre id="bFp"></pre>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Протокол для звіту</h2>
+          <button type="button" class="btn" id="bPrCopy">Копіювати</button>
+          <button type="button" class="btn" id="bPrSave">Зберегти .txt</button></div>
+        <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
+        <pre class="proto" id="bPr"></pre>
+      </div>
     </div>
   </div>
 </section>
 <footer>
-  Спрощений навчальний розрахунок. Передача гвинт-гайка: різьба Tr за ISO 2901/2904, проектний розрахунок за зносостійкістю (тиск у витках), перевірки міцності гвинта, стійкості (Ейлер при λ ≥ 100, Ясінський при λ &lt; 100), витків і тіла гайки. Вал: умовний розрахунок на кручення, ступені за рядом Ra40, згин у двох площинах, еквівалентний момент за енергетичною теорією, запас витривалості; шпонки — ISO 773. На кресленні домкрата профіль витків показано в осьовому перерізі в масштабі.
+  Спрощений навчальний розрахунок. Передача гвинт-гайка: різьба Tr за ISO 2901/2904, проектний розрахунок за зносостійкістю (тиск у витках), перевірки міцності гвинта, стійкості (Ейлер при λ ≥ 100, Ясінський при λ &lt; 100), витків і тіла гайки. Вал: умовний розрахунок на кручення, ступені за рядом Ra40 (ISO 497), згин у двох площинах, еквівалентний момент за енергетичною теорією, запас витривалості; шпонки — ISO 773. На кресленні домкрата профіль витків показано в осьовому перерізі в масштабі.
 </footer>
 </main>
 
 <script>
 var SIM = (function () {
   var TR = [[16,4],[18,4],[20,4],[22,5],[24,5],[26,5],[28,5],[30,6],[32,6],[36,6],[40,7],[44,7],
-            [48,8],[52,8],[60,9],[70,10],[80,10],[90,12],[100,12]];
-  var R40 = [10,10.5,11,11.5,12,13,14,15,16,17,18,19,20,21,22,24,25,26,28,30,32,34,36,38,40,42,
-             45,48,50,52,55,60,63,65,70,71,75,80,85,90,95,100,105,110,120,125,130,140,150,160];
+    [48,8],[52,8],[60,9],[70,10],[80,10],[90,12],[100,12]];
+  /* Стандартний ряд нормальних лінійних розмірів Ra40 (ISO 497, табл. А2.2) */
+  var R40 = [10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,28,30,32,34,36,38,40,42,
+    45,48,50,53,56,60,63,67,71,75,80,85,90,95,100,105,110,120,125,130,140,150,160];
   var BEAR = []; for (var bb = 20; bb <= 160; bb += 5) BEAR.push(bb);
   var C = { Q: 10, PSI_H: 1.8, PSIh: 0.5, F: 0.10, SIG_SCR: 80, SIG_NUT: 60, SIG_CRUSH: 55,
-            TAU_NUT: 35, SIG_BEND: 45, E: 2.1e5, MU: 2, S_STAB: 3, F_HAND: 200, SIG_HAND: 100,
-            FFACE: 0.16, TAU_COND: 25, SIG_SHAFT: 60, SIG_B: 780, KSIG: 2.5, KTAU: 1.8,
-            PSI_TAU: 0.10, S_FAT: 2.5 };
+    TAU_NUT: 35, SIG_BEND: 45, E: 2.1e5, MU: 2, S_STAB: 3, F_HAND: 200, SIG_HAND: 100,
+    FFACE: 0.16, TAU_COND: 25, SIG_SHAFT: 60, SIG_B: 780, KSIG: 2.5, KTAU: 1.8,
+    PSI_TAU: 0.10, S_FAT: 2.5 };
   var rad = function (x) { return x * Math.PI / 180; };
   var deg = function (x) { return x * 180 / Math.PI; };
   function up(seq, x) { for (var i = 0; i < seq.length; i++) if (seq[i] >= x - 1e-9) return seq[i]; return seq[seq.length - 1]; }
@@ -380,21 +338,16 @@ var SIM = (function () {
     var H = z * p, q = F / (Math.PI * d2 * C.PSIh * p * z);
     var l = hLift + H + 0.5 * d, lam = C.MU * l / (d3 / 4), A3 = Math.PI * d3 * d3 / 4;
     var Fcr = lam >= 100 ? Math.PI * Math.PI * C.E * Math.PI * Math.pow(d3, 4) / 64 / Math.pow(C.MU * l, 2)
-                         : (464 - 3.26 * lam) * A3;
+      : (464 - 3.26 * lam) * A3;
     return { d: d, p: p, d2: d2, d3: d3, z: z, H: H, q: q, l: l, lam: lam, A3: A3, Fcr: Fcr, s: Fcr / F };
   }
 
   function jack(i) {
     var F = i.F * 1000, hLift = i.h, qAll = i.q || C.Q, psiH = i.psiH || C.PSI_H;
-    var f = i.f == null ? C.F : i.f, fT = i.fT == null ? C.FFACE : i.fT;
-    var Fh = i.Fhand || C.F_HAND;
+    var f = i.f == null ? C.F : i.f, fT = i.fT == null ? C.FFACE : i.fT, Fh = i.Fhand || C.F_HAND;
     var o = { F: F, h_lift: hLift, q_all: qAll, psi_H: psiH, f: f };
     o.d2_min = Math.sqrt(F / (Math.PI * psiH * C.PSIh * qAll));
-    o.rows = TR.map(function (t) {
-      var r = trRow(t[0], t[1], F, hLift, psiH);
-      r.ok = r.q <= qAll && r.s >= C.S_STAB;
-      return r;
-    });
+    o.rows = TR.map(function (t) { var r = trRow(t[0], t[1], F, hLift, psiH); r.ok = r.q <= qAll && r.s >= C.S_STAB; return r; });
     var pick = 0, found = false;
     for (var k = 0; k < o.rows.length; k++) if (o.rows[k].ok) { pick = k; found = true; break; }
     if (!found) pick = o.rows.length - 1;
@@ -419,8 +372,7 @@ var SIM = (function () {
     o.D = Math.ceil(Math.sqrt(1.3 * 4 * F / (Math.PI * C.SIG_NUT) + o.d * o.d));
     o.D1 = Math.ceil(Math.sqrt(4 * F / (Math.PI * C.SIG_CRUSH) + o.D * o.D));
     o.h_b = Math.ceil(F / (Math.PI * o.D * C.TAU_NUT));
-    var face = function (ff) { return ff * F * (Math.pow(o.D1, 3) - Math.pow(o.d, 3)) /
-                                      (3 * (o.D1 * o.D1 - o.d * o.d)) / 1000; };
+    var face = function (ff) { return ff * F * (Math.pow(o.D1, 3) - Math.pow(o.d, 3)) / (3 * (o.D1 * o.D1 - o.d * o.d)) / 1000; };
     o.T_face = face(fT); o.T_face_b = face(0.02);
     o.T_tot = o.T_thr + o.T_face; o.T_tot_b = o.T_thr + o.T_face_b;
     o.l_h = o.T_tot * 1000 / Fh; o.l_h_b = o.T_tot_b * 1000 / Fh;
@@ -428,8 +380,8 @@ var SIM = (function () {
     o.eta_jack = F * o.p / (2 * Math.PI * o.T_tot * 1000);
     o.eta_jack_b = F * o.p / (2 * Math.PI * o.T_tot_b * 1000);
     o.checks = [[o.self_lock, "самогальмування ψ < ρ′"], [o.q_ok, "тиск у витках q ≤ [q]"],
-                [o.cut_ok, "зріз витків τ ≤ 35 МПа"], [o.bend_ok, "згин витків σ ≤ 45 МПа"],
-                [o.scr_ok, "міцність гвинта σ_екв ≤ 80 МПа"], [o.stab_ok, "стійкість s ≥ 3"]];
+      [o.cut_ok, "зріз витків τ ≤ 35 МПа"], [o.bend_ok, "згин витків σ ≤ 45 МПа"],
+      [o.scr_ok, "міцність гвинта σ_екв ≤ 80 МПа"], [o.stab_ok, "стійкість s ≥ 3"]];
     return o;
   }
 
@@ -442,20 +394,13 @@ var SIM = (function () {
     o.d4 = up(R40, o.d3 + 3); o.d5 = up(R40, o.d4 + 6);
     o.l1 = 5 * Math.round(1.5 * o.d1 / 5);
     o.l2 = 5 * Math.round((0.5 * b + 45) / 5);
-    o.l3 = o.l2;
-    o.L = o.l2 + o.l3;
-    o.RA_v = (Fr * o.l2 - Fv * o.l1) / o.L;
-    o.RB_v = Fr + Fv - o.RA_v;
-    o.RA_h = Ft * o.l2 / o.L;
-    o.RB_h = Ft - o.RA_h;
-    o.M_B_v = Fv * o.l1 / 1000;
-    o.M_K_v = o.RA_v * o.l3 / 1000;
-    o.M_K_h = o.RA_h * o.l3 / 1000;
-    o.M_B = o.M_B_v;
-    o.M_K = Math.sqrt(o.M_K_v * o.M_K_v + o.M_K_h * o.M_K_h);
+    o.l3 = o.l2; o.L = o.l2 + o.l3;
+    o.RA_v = (Fr * o.l2 - Fv * o.l1) / o.L; o.RB_v = Fr + Fv - o.RA_v;
+    o.RA_h = Ft * o.l2 / o.L; o.RB_h = Ft - o.RA_h;
+    o.M_B_v = Fv * o.l1 / 1000; o.M_K_v = o.RA_v * o.l3 / 1000; o.M_K_h = o.RA_h * o.l3 / 1000;
+    o.M_B = o.M_B_v; o.M_K = Math.sqrt(o.M_K_v * o.M_K_v + o.M_K_h * o.M_K_h);
     o.dang = o.M_K >= o.M_B ? "колесо" : "опора B";
-    o.M_z = Math.max(o.M_K, o.M_B);
-    o.d_dang = o.M_K >= o.M_B ? o.d4 : o.d3;
+    o.M_z = Math.max(o.M_K, o.M_B); o.d_dang = o.M_K >= o.M_B ? o.d4 : o.d3;
     o.M_eq = Math.sqrt(o.M_z * o.M_z + 0.75 * M * M);
     o.d_req = Math.pow(o.M_eq * 1000 / (0.1 * sig), 1 / 3);
     o.ok = o.d_dang >= o.d_req;
@@ -470,10 +415,9 @@ var SIM = (function () {
     return o;
   }
 
-  /* ---------- геометрія для моделей Fusion (так само, як calc5.shaft_geom / jack_geom) ---------- */
   var KEYS = [[17, 22, 6, 6, 3.5], [22, 30, 8, 7, 4.0], [30, 38, 10, 8, 5.0], [38, 44, 12, 8, 5.0],
-              [44, 50, 14, 9, 5.5], [50, 58, 16, 10, 6.0], [58, 65, 18, 11, 7.0], [65, 75, 20, 12, 7.5],
-              [75, 85, 22, 14, 9.0]];
+    [44, 50, 14, 9, 5.5], [50, 58, 16, 10, 6.0], [58, 65, 18, 11, 7.0], [65, 75, 20, 12, 7.5],
+    [75, 85, 22, 14, 9.0]];
   var KEY_L = [14, 16, 18, 20, 22, 25, 28, 32, 36, 40, 45, 50, 56, 63, 70, 80, 90, 100, 110, 125];
   var rh = function (x) { return Math.floor(x + 0.5); };
   function keyFor(d) {
@@ -483,29 +427,25 @@ var SIM = (function () {
   function shaftGeom(o) {
     var bp = 2 * rh(0.25 * o.d3);
     var L1 = o.l1, L2 = o.l1 / 2 - bp / 2, L3 = bp, L4 = o.l2 + o.b_wheel / 2 - bp / 2,
-        L5 = o.l3 - o.b_wheel / 2 - bp / 2, L6 = bp;
+      L5 = o.l3 - o.b_wheel / 2 - bp / 2, L6 = bp;
     var k = keyFor(o.d1), kl = KEY_L[0];
     for (var i = 0; i < KEY_L.length; i++) if (KEY_L[i] <= L1 - 8 + 1e-9) kl = KEY_L[i];
     var xB = L1 + L2 + L3 / 2;
     return { bp: bp, L1: L1, L2: L2, L3: L3, L4: L4, L5: L5, L6: L6, L_tot: L1 + L2 + L3 + L4 + L5 + L6,
-             kb: k[0], kh: k[1], kt: k[2], kl: kl,
-             x_Fv: L1 / 2, x_B: xB, x_K: xB + o.l2, x_A: xB + o.l2 + o.l3 };
+      kb: k[0], kh: k[1], kt: k[2], kl: kl, x_Fv: L1 / 2, x_B: xB, x_K: xB + o.l2, x_A: xB + o.l2 + o.l3 };
   }
   function jackGeom(o) {
     var l_scr = 5 * Math.ceil((o.l_col + o.d) / 5);
-    return { l_scr: l_scr, l_hand: 10 * Math.ceil(o.l_h / 10), d_hand: Math.ceil(o.d_h),
-             z_hand: l_scr - 0.5 * o.d };
+    return { l_scr: l_scr, l_hand: 10 * Math.ceil(o.l_h / 10), d_hand: Math.ceil(o.d_h), z_hand: l_scr - 0.5 * o.d };
   }
-  return { jack: jack, shaft: shaft, shaftGeom: shaftGeom, jackGeom: jackGeom, keyFor: keyFor,
-           TR: TR, R40: R40, BEAR: BEAR, C: C };
+  return { jack: jack, shaft: shaft, shaftGeom: shaftGeom, jackGeom: jackGeom, keyFor: keyFor, TR: TR, R40: R40, BEAR: BEAR, C: C };
 })();
-
 
 /* ============================== ІНТЕРФЕЙС ============================== */
 if (typeof document !== "undefined") (function () {
   const $ = id => document.getElementById(id);
   const f = (x, k = 1) => x.toFixed(k).replace(".", ","), g = x => String(+x.toFixed(4)).replace(".", ",");
-  const d = (x, k) => String(+x.toFixed(k));                 /* для Fusion — з крапкою */
+  const d = (x, k) => String(+x.toFixed(k));
   const val = id => parseFloat($(id).value);
   const row = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td>${c === undefined ? "" : `<td class="num">${c}</td>`}</tr>`;
   const kpi = (lbl, v) => `<div class="kpi"><span>${lbl}</span><strong>${v}</strong></div>`;
@@ -517,6 +457,28 @@ if (typeof document !== "undefined") (function () {
     const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
     try { navigator.clipboard.writeText(pre.textContent).then(done, sel); } catch (e) { sel(); }
   });
+
+  /* Експорт параметрів у форматі CSV для Autodesk Fusion (Modify -> Change Parameters -> Import) */
+  function saveCsv(filename, rows) {
+    if (rows.some(r => String(r[2]).includes("?"))) {
+      alert("Спершу завершіть усі 5 пунктів у картці «Ваш розрахунок», щоб відкрилися всі значення параметрів.");
+      return;
+    }
+    const esc = v => {
+      const s = String(v == null ? "" : v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = ["Name,Unit,Expression,Comments"].concat(
+      rows.map(r => [r[0], r[1], r[2], r[3] || ""].map(esc).join(","))
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
   const saveTxt = (name, text) => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -525,16 +487,14 @@ if (typeof document !== "undefined") (function () {
   };
   let stuNo = null;
   const head = v => `ЛАБОРАТОРНА РОБОТА № 5 — ВАРІАНТ ${v}\n` +
-    `Студент: ____________________   Група: __________   № у списку: ${stuNo === null ? "____" : stuNo}\n` +
+    `Студент: ____________________ Група: __________ № у списку: ${stuNo === null ? "____" : stuNo}\n` +
     `Дата: ____________\n`;
 
-
-  /* ================= самостійний розрахунок ================= */
   const SOL = { a: {}, b: {} };
   const sv = (v, id) => SOL[v][id] || (SOL[v][id] = { done: false, shown: false, tries: 0, msg: "", cls: "" });
   const done = (v, id) => !!(SOL[v][id] && SOL[v][id].done);
-  const mk = (v, id, s) => done(v, id) ? s : '<b class="q">?</b>';     /* у таблиці й KPI */
-  const mkt = (v, id, s) => done(v, id) ? String(s) : "?";             /* у протоколі */
+  const mk = (v, id, s) => done(v, id) ? s : '<b class="q">?</b>';
+  const mkt = (v, id, s) => done(v, id) ? String(s) : "?";
   const mk2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? s : '<b class="q">?</b>';
   const mkt2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? String(s) : "?";
   const solReset = v => { SOL[v] = {}; };
@@ -542,21 +502,19 @@ if (typeof document !== "undefined") (function () {
     const st = SOL[v][id];
     return !st || !st.done ? "НЕ ПОРАХОВАНО" :
       st.shown ? `з підказкою після ${st.tries} спроб` :
-        `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
+      `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
   }
 
   function drawSolve(v, spec) {
     let open = true, h = "";
     spec.forEach(q => {
       const st = sv(v, q.id);
-      h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}` +
-           `<span class="sform">${q.form}</span></div>`;
+      h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}<span class="sform">${q.form}</span></div>`;
       if (st.done) h += `<p class="sv ok">${q.show()} — ${solHow(v, q.id)}</p>`;
       else if (!open) h += `<p class="sv note">спершу виконайте пункт вище</p>`;
       else {
         h += q.chips ? `<div class="chips" data-q="${q.id}">${q.chips()}</div>`
-          : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число">` +
-            `<button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
+          : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число"><button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
         if (st.msg) h += `<p class="sv ${st.cls}">${st.msg}</p>`;
         if (st.tries >= 3 && !q.chips) h += `<button type="button" class="shelp" data-show="${q.id}">не виходить — показати відповідь</button>`;
       }
@@ -576,13 +534,12 @@ if (typeof document !== "undefined") (function () {
     st.msg = (k > 900 && k < 1100) || (k > 0.0009 && k < 0.0011)
       ? "Не збігається рівно в 1000 разів — перевірте одиниці (кН і Н, Н·м і Н·мм)."
       : k > 1.8 || (k < 0.55 && k > 0) ? "Не збігається, і дуже сильно. Перевірте формулу й порядок дій."
-        : "Не збігається. Перевірте, які саме числа ви підставили.";
+      : "Не збігається. Перевірте, які саме числа ви підставили.";
   }
 
   function solBind(v, spec) {
     $(v + "Solve").addEventListener("click", e => {
-      const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"),
-            ch = e.target.closest(".chips button");
+      const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"), ch = e.target.closest(".chips button");
       if (go) {
         const q = spec().find(x => x.id === go.dataset.go);
         solAnswer(v, q, parseFloat($(v + "Solve").querySelector(`input[data-q="${q.id}"]`).value.replace(",", ".")));
@@ -602,11 +559,7 @@ if (typeof document !== "undefined") (function () {
     });
   }
 
-  function gate(v, ok) {
-    $(v + "Lock").hidden = ok; $(v + "Stage").hidden = !ok;
-  }
-
-  /* ---------- тема й вкладки ---------- */
+  function gate(v, ok) { $(v + "Lock").hidden = ok; $(v + "Stage").hidden = !ok; }
   $("themeBtn").addEventListener("click", () => {
     const root = document.documentElement, cur = root.getAttribute("data-theme");
     const isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
@@ -616,7 +569,6 @@ if (typeof document !== "undefined") (function () {
   function show(k) { for (const x in tabs) { tabs[x][0].setAttribute("aria-selected", x === k); tabs[x][1].hidden = x !== k; } stopA(); }
   $("tabA").addEventListener("click", () => show("a")); $("tabB").addEventListener("click", () => show("b"));
 
-  /* ---------- малювання: дрібні помічники ---------- */
   const P2 = (x, y) => x.toFixed(2) + " " + y.toFixed(2);
   const poly = (pts, attr) => `<path d="M${pts.map(p => P2(p[0], p[1])).join("L")}Z" ${attr} ${NS}/>`;
   const line = (x1, y1, x2, y2, attr) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" ${attr} ${NS}/>`;
@@ -624,53 +576,39 @@ if (typeof document !== "undefined") (function () {
   function arrow(x1, y1, x2, y2, col, hl) {
     const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, px = -uy, py = ux;
     const bx = x2 - ux * hl, by = y2 - uy * hl, hw = hl * 0.42;
-    return line(x1, y1, bx, by, `stroke="${col}" stroke-width="2"`) +
-      `<path d="M${P2(x2, y2)}L${P2(bx + px * hw, by + py * hw)}L${P2(bx - px * hw, by - py * hw)}Z" fill="${col}"/>`;
+    return line(x1, y1, bx, by, `stroke="${col}" stroke-width="2"`) + `<path d="M${P2(x2, y2)}L${P2(bx + px * hw, by + py * hw)}L${P2(bx - px * hw, by - py * hw)}Z" fill="${col}"/>`;
   }
-  function dimV(x, y1, y2, label, fs, side = 1) {      /* вертикальний розмір */
+  function dimV(x, y1, y2, label, fs, side = 1) {
     const t = fs * 0.5;
-    return line(x, y1, x, y2, 'stroke="var(--muted)" stroke-width="1"') +
-      line(x - t, y1, x + t, y1, 'stroke="var(--muted)" stroke-width="1"') +
-      line(x - t, y2, x + t, y2, 'stroke="var(--muted)" stroke-width="1"') +
-      text(x + side * fs * 0.45, (y1 + y2) / 2, label, fs, `fill="var(--muted)" text-anchor="${side > 0 ? "start" : "end"}" dominant-baseline="middle"`);
+    return line(x, y1, x, y2, 'stroke="var(--muted)" stroke-width="1"') + line(x - t, y1, x + t, y1, 'stroke="var(--muted)" stroke-width="1"') +
+      line(x - t, y2, x + t, y2, 'stroke="var(--muted)" stroke-width="1"') + text(x + side * fs * 0.45, (y1 + y2) / 2, label, fs, `fill="var(--muted)" text-anchor="${side > 0 ? "start" : "end"}" dominant-baseline="middle"`);
   }
-  function dimH(x1, x2, y, label, fs, up = true) {     /* горизонтальний розмір */
+  function dimH(x1, x2, y, label, fs, up = true) {
     const t = fs * 0.45;
-    return line(x1, y, x2, y, 'stroke="var(--muted)" stroke-width="1"') +
-      line(x1, y - t, x1, y + t, 'stroke="var(--muted)" stroke-width="1"') +
-      line(x2, y - t, x2, y + t, 'stroke="var(--muted)" stroke-width="1"') +
-      text((x1 + x2) / 2, y + (up ? -fs * 0.35 : fs * 1.05), label, fs, 'fill="var(--muted)" text-anchor="middle"');
+    return line(x1, y, x2, y, 'stroke="var(--muted)" stroke-width="1"') + line(x1, y - t, x1, y + t, 'stroke="var(--muted)" stroke-width="1"') +
+      line(x2, y - t, x2, y + t, 'stroke="var(--muted)" stroke-width="1"') + text((x1 + x2) / 2, y + (up ? -fs * 0.35 : fs * 1.05), label, fs, 'fill="var(--muted)" text-anchor="middle"');
   }
-  const hatchDefs = id => `<pattern id="${id}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <line x1="0" y1="0" x2="0" y2="3" stroke="var(--muted)" stroke-width="0.6" opacity=".55"/></pattern>`;
+  const hatchDefs = id => `<pattern id="${id}" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="var(--muted)" stroke-width="0.6" opacity=".55"/></pattern>`;
 
   /* ======================= А. ГВИНТ-ГАЙКА ======================= */
-  let A = null, AG = null, aPlaying = false, aRaf = 0, aLast = 0, aT = 0;   /* aT — оберти рукоятки (повзунок лише показує їх) */
-
-  /* Зуби гвинта й гайки в осьовому перерізі (праворуч від осі; sx = ±1 — бік).
-     Профіль Tr 30°: на кожному радіусі сума півширин зубів = p/2 − зазор, тому вони
-     завжди входять один в один. Фаза зубів у нерухомій площині стала. */
+  let A = null, AG = null, aPlaying = false, aRaf = 0, aLast = 0, aT = 0;
   function screwTeeth(J, y0, y1, sx) {
-    const t = Math.tan(15 * Math.PI / 180), p = J.p, r3 = J.d3 / 2, rd = J.d / 2;
-    const hs = r => 0.183 * p + (rd - r) * t;
+    const t = Math.tan(15 * Math.PI / 180), p = J.p, r3 = J.d3 / 2, rd = J.d / 2, hs = r => 0.183 * p + (rd - r) * t;
     let out = "";
     for (let k = Math.floor(y0 / p) - 1; k <= Math.ceil(y1 / p) + 1; k++) {
       const yc = (k + 0.5) * p;
-      const pts = [[r3, yc - hs(r3)], [rd, yc - hs(rd)], [rd, yc + hs(rd)], [r3, yc + hs(r3)]]
-        .map(([r, y]) => [sx * r, Math.min(Math.max(y, y0), y1)]);
+      const pts = [[r3, yc - hs(r3)], [rd, yc - hs(rd)], [rd, yc + hs(rd)], [r3, yc + hs(r3)]].map(([r, y]) => [sx * r, Math.min(Math.max(y, y0), y1)]);
       if (yc + hs(r3) < y0 || yc - hs(r3) > y1) continue;
       out += poly(pts, 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.1"');
     }
     return out;
   }
   function nutTeeth(J, y0, y1, sx) {
-    const t = Math.tan(15 * Math.PI / 180), p = J.p, g = 0.04 * p, r1 = J.d1 / 2, r4 = J.d / 2 + 0.25;
-    const hw = r => 0.183 * p - g + (r - r1) * t;
+    const t = Math.tan(15 * Math.PI / 180), p = J.p, g = 0.04 * p, r1 = J.d1 / 2, r4 = J.d / 2 + 0.25, hw = r => 0.183 * p - g + (r - r1) * t;
     let out = "";
     for (let k = Math.ceil(y0 / p); k <= Math.floor(y1 / p); k++) {
       const yc = k * p;
-      const pts = [[r4, yc - hw(r4)], [r1, yc - hw(r1)], [r1, yc + hw(r1)], [r4, yc + hw(r4)]]
-        .map(([r, y]) => [sx * r, Math.min(Math.max(y, y0), y1)]);
+      const pts = [[r4, yc - hw(r4)], [r1, yc - hw(r1)], [r1, yc + hw(r1)], [r4, yc + hw(r4)]].map(([r, y]) => [sx * r, Math.min(Math.max(y, y0), y1)]);
       out += poly(pts, 'fill="var(--wheel-fill)" stroke="var(--wheel)" stroke-width="1.1"');
     }
     return out;
@@ -681,136 +619,100 @@ if (typeof document !== "undefined") (function () {
     const yTop0 = -1.0 * dd, yTop = yTop0 - s, yBot = yTop + G.l_scr, yBot0 = yTop0 + G.l_scr;
     const yBase = yBot0 + 0.6 * dd, wall = Math.max(0.22 * D, 5), baseH = 0.32 * D1;
     const hwTop = D / 2 + wall, hwBot = 1.25 * D1, hwBase = 1.55 * D1;
-    const hShow = Math.min(G.l_hand - 0.6 * dd, 3.0 * D1), cut = hShow < G.l_hand - 0.6 * dd;
-    const yH = yTop + 0.5 * dd;
+    const hShow = Math.min(G.l_hand - 0.6 * dd, 3.0 * D1), yH = yTop + 0.5 * dd;
     const x0 = -hwBase - 0.55 * D1, x1 = Math.max(hwBase, 0.6 * dd + hShow) + 0.35 * D1;
-    const yMin = yTop0 - J.h_lift - 0.3 * dd - 1.6 * dd - 0.15 * D1, yMax = yBase + baseH + 0.25 * D1;
-    const fs = (yMax - yMin) * 0.026;
+    const yMin = yTop0 - J.h_lift - 0.3 * dd - 1.6 * dd - 0.15 * D1, yMax = yBase + baseH + 0.25 * D1, fs = (yMax - yMin) * 0.026;
     let s1 = `<defs>${hatchDefs("aHat")}</defs>`;
-    /* корпус у розрізі: дві стінки зі штрихуванням */
     const bore = dd / 2 + 2;
     const wallL = [[-hwTop, hb], [-D / 2, hb], [-D / 2, H], [-bore, H + 4], [-bore, yBase], [-hwBot, yBase]];
     const wallR = wallL.map(([x, y]) => [-x, y]);
-    s1 += poly(wallL, 'fill="url(#aHat)" stroke="var(--muted)" stroke-width="1.2"') +
-          poly(wallR, 'fill="url(#aHat)" stroke="var(--muted)" stroke-width="1.2"');
-    s1 += poly([[-hwBase, yBase], [hwBase, yBase], [hwBase, yBase + baseH], [-hwBase, yBase + baseH]],
-               'fill="url(#aHat)" stroke="var(--muted)" stroke-width="1.2"');
-    /* гайка в розрізі: тіло + буртик, зуби на внутрішній стороні */
+    s1 += poly(wallL, 'fill="url(#aHat)" stroke="var(--muted)" stroke-width="1.2"') + poly(wallR, 'fill="url(#aHat)" stroke="var(--muted)" stroke-width="1.2"') +
+      poly([[-hwBase, yBase], [hwBase, yBase], [hwBase, yBase + baseH], [-hwBase, yBase + baseH]], 'fill="url(#aHat)" stroke="var(--muted)" stroke-width="1.2"');
     const r4 = dd / 2 + 0.25;
     for (const sx of [-1, 1]) {
-      s1 += poly([[sx * r4, 0], [sx * D1 / 2, 0], [sx * D1 / 2, hb], [sx * D / 2, hb], [sx * D / 2, H], [sx * r4, H]],
-                 'fill="var(--wheel-fill)" stroke="var(--wheel)" stroke-width="1.3"');
-      s1 += nutTeeth(J, 0, H, sx);
+      s1 += poly([[sx * r4, 0], [sx * D1 / 2, 0], [sx * D1 / 2, hb], [sx * D / 2, hb], [sx * D / 2, H], [sx * r4, H]], 'fill="var(--wheel-fill)" stroke="var(--wheel)" stroke-width="1.3"') + nutTeeth(J, 0, H, sx);
     }
-    /* гвинт: серцевина, нарізка (фаза стала), головка, чашка */
     const yHead = yTop + 1.0 * dd;
-    s1 += poly([[-J.d3 / 2, yHead], [J.d3 / 2, yHead], [J.d3 / 2, yBot], [-J.d3 / 2, yBot]],
-               'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.2"');
-    s1 += screwTeeth(J, yHead, yBot - 0.3 * J.p, 1) + screwTeeth(J, yHead, yBot - 0.3 * J.p, -1);
-    s1 += poly([[-dd / 2, yTop], [dd / 2, yTop], [dd / 2, yHead], [-dd / 2, yHead]],
-               'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.3"');
-    s1 += poly([[-0.78 * dd, yTop - 0.3 * dd], [0.78 * dd, yTop - 0.3 * dd], [0.62 * dd, yTop], [-0.62 * dd, yTop]],
-               'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.3"');
-    /* рукоятка в динамічній проєкції обертання */
-    const phiH = aT * 2 * Math.PI, cosH = Math.cos(phiH), sinH = Math.sin(phiH);
-    const hr = G.d_hand / 2, xeFull = 0.6 * dd + hShow, xe = cosH * xeFull, xStart = -cosH * 0.6 * dd;
-    s1 += poly([[xStart, yH - hr], [xe, yH - hr], [xe, yH + hr], [xStart, yH + hr]],
-               'fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"');
-    /* маркер обертання на головці гвинта */
+    s1 += poly([[-J.d3 / 2, yHead], [J.d3 / 2, yHead], [J.d3 / 2, yBot], [-J.d3 / 2, yBot]], 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.2"') +
+      screwTeeth(J, yHead, yBot - 0.3 * J.p, 1) + screwTeeth(J, yHead, yBot - 0.3 * J.p, -1) +
+      poly([[-dd / 2, yTop], [dd / 2, yTop], [dd / 2, yHead], [-dd / 2, yHead]], 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.3"') +
+      poly([[-0.78 * dd, yTop - 0.3 * dd], [0.78 * dd, yTop - 0.3 * dd], [0.62 * dd, yTop], [-0.62 * dd, yTop]], 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.3"');
+    const phiH = aT * 2 * Math.PI, cosH = Math.cos(phiH), sinH = Math.sin(phiH), hr = G.d_hand / 2, xeFull = 0.6 * dd + hShow, xe = cosH * xeFull, xStart = -cosH * 0.6 * dd;
+    s1 += poly([[xStart, yH - hr], [xe, yH - hr], [xe, yH + hr], [xStart, yH + hr]], 'fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.2"');
     const xMark = (dd * 0.36) * cosH;
     s1 += line(xMark, yTop + 0.14 * dd, xMark, yHead - 0.14 * dd, 'stroke="var(--pin)" stroke-width="2.4" stroke-linecap="round"');
-    /* зусилля робітника: ⊗ коли рукоятка йде від нас, ⊙ коли на нас */
     const xF = cosH * (xeFull - 1.6 * hr);
     s1 += `<circle cx="${xF.toFixed(2)}" cy="${yH.toFixed(2)}" r="${(hr * 0.78).toFixed(2)}" fill="var(--surface)" stroke="var(--wheel)" stroke-width="1.4" ${NS}/>`;
-    if (sinH >= 0) {
-      s1 += line(xF - hr * 0.5, yH - hr * 0.5, xF + hr * 0.5, yH + hr * 0.5, 'stroke="var(--wheel)" stroke-width="1.4"') +
-            line(xF - hr * 0.5, yH + hr * 0.5, xF + hr * 0.5, yH - hr * 0.5, 'stroke="var(--wheel)" stroke-width="1.4"');
-    } else {
-      s1 += `<circle cx="${xF.toFixed(2)}" cy="${yH.toFixed(2)}" r="${(hr * 0.28).toFixed(2)}" fill="var(--wheel)" ${NS}/>`;
-    }
-    s1 += text(xe, yH + hr + 1.35 * fs, `F<tspan baseline-shift="sub" font-size="${(fs * 0.7).toFixed(2)}">р</tspan> = ${g(val("aFh"))} Н`, fs * 0.95, 'fill="var(--wheel)" text-anchor="end" font-weight="700"');
-    s1 += text(xe, yH + hr + 2.45 * fs, `l<tspan baseline-shift="sub" font-size="${(fs * 0.7).toFixed(2)}">р</tspan> = ${G.l_hand} мм`, fs * 0.8, 'fill="var(--muted)" text-anchor="end"');
-    /* вантаж */
-    s1 += arrow(0, yTop - 0.3 * dd - 1.6 * dd, 0, yTop - 0.3 * dd - 0.3, "var(--ink)", fs * 0.9);
-    s1 += text(-0.3 * dd, yTop - 0.3 * dd - 1.0 * dd, `F = ${g(J.F / 1000)} кН`, fs, 'fill="var(--ink)" font-weight="700" text-anchor="end"');
-    /* вісь і розміри */
-    s1 += line(0, yMin + fs, 0, yMax - fs * 0.5, 'stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="7 3 1.5 3" opacity=".5"');
+    if (sinH >= 0) { s1 += line(xF - hr * 0.5, yH - hr * 0.5, xF + hr * 0.5, yH + hr * 0.5, 'stroke="var(--wheel)" stroke-width="1.4"') + line(xF - hr * 0.5, yH + hr * 0.5, xF + hr * 0.5, yH - hr * 0.5, 'stroke="var(--wheel)" stroke-width="1.4"'); }
+    else { s1 += `<circle cx="${xF.toFixed(2)}" cy="${yH.toFixed(2)}" r="${(hr * 0.28).toFixed(2)}" fill="var(--wheel)" ${NS}/>`; }
+    s1 += text(xe, yH + hr + 1.35 * fs, `F<tspan baseline-shift="sub" font-size="${(fs * 0.7).toFixed(2)}">р</tspan> = ${g(val("aFh"))} Н`, fs * 0.95, 'fill="var(--wheel)" text-anchor="end" font-weight="700"') +
+      text(xe, yH + hr + 2.45 * fs, `l<tspan baseline-shift="sub" font-size="${(fs * 0.7).toFixed(2)}">р</tspan> = ${G.l_hand} мм`, fs * 0.8, 'fill="var(--muted)" text-anchor="end"') +
+      arrow(0, yTop - 0.3 * dd - 1.6 * dd, 0, yTop - 0.3 * dd - 0.3, "var(--ink)", fs * 0.9) +
+      text(-0.3 * dd, yTop - 0.3 * dd - 1.0 * dd, `F = ${g(J.F / 1000)} кН`, fs, 'fill="var(--ink)" font-weight="700" text-anchor="end"') +
+      line(0, yMin + fs, 0, yMax - fs * 0.5, 'stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="7 3 1.5 3" opacity=".5"');
     if (s > 0.5) s1 += dimV(-0.6 * dd - 1.0 * fs, yTop0, yTop, `s = ${f(s, 1)}`, fs * 0.85, -1);
-    s1 += dimV(D1 / 2 + 0.25 * D1, 0, H, `H = ${g(H)}`, fs * 0.9, 1);
-    s1 += text(-hwBot, yBase - 0.6 * fs, "корпус", fs * 0.85, 'fill="var(--muted)" text-anchor="start"');
+    s1 += dimV(D1 / 2 + 0.25 * D1, 0, H, `H = ${g(H)}`, fs * 0.9, 1) + text(-hwBot, yBase - 0.6 * fs, "корпус", fs * 0.85, 'fill="var(--muted)" text-anchor="start"');
     $("aSvg").setAttribute("viewBox", `${x0.toFixed(1)} ${yMin.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(yMax - yMin).toFixed(1)}`);
     $("aSvg").innerHTML = s1;
   }
 
   function drawThread(J) {
-    /* три кроки осьового перерізу праворуч від осі: радіус по x, вісь по y */
     const p = J.p, rd = J.d / 2, r3 = J.d3 / 2, r1 = J.d1 / 2, r2 = J.d2 / 2, r4 = rd + 0.25;
-    const xa = r3 - 0.55 * p, xb = rd + 0.9 * p, y0 = 0, y1 = 3 * p;
-    const fs = p * 0.19;
-    let s = `<defs>${hatchDefs("aHat2")}</defs>`;
-    s += poly([[xa, y0], [r3, y0], [r3, y1], [xa, y1]], 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.2"');
-    s += screwTeeth(J, y0, y1, 1);
-    s += poly([[r4, y0], [xb, y0], [xb, y1], [r4, y1]], 'fill="var(--wheel-fill)" stroke="var(--wheel)" stroke-width="1.2"');
-    s += nutTeeth(J, y0, y1, 1);
-    /* розрахункові діаметри: штрихові лінії, підписи — кожен у своєму рядку */
+    const xa = r3 - 0.55 * p, xb = rd + 0.9 * p, y0 = 0, y1 = 3 * p, fs = p * 0.19;
+    let s = `<defs>${hatchDefs("aHat2")}</defs>` +
+      poly([[xa, y0], [r3, y0], [r3, y1], [xa, y1]], 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.2"') + screwTeeth(J, y0, y1, 1) +
+      poly([[r4, y0], [xb, y0], [xb, y1], [r4, y1]], 'fill="var(--wheel-fill)" stroke="var(--wheel)" stroke-width="1.2"') + nutTeeth(J, y0, y1, 1);
     const lvl = [[r1, "D₁/2", J.d1], [r3, "d₃/2", J.d3], [r2, "d₂/2", J.d2], [rd, "d/2", J.d]].sort((a, b) => a[0] - b[0]);
     lvl.forEach(([r, nm, v], k) => {
       const yl = y1 + (0.32 + 0.27 * k) * p;
-      s += line(r, y0 - 0.12 * p, r, yl - 0.18 * p, 'stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="4 3" opacity=".55"');
-      s += text(r + 0.04 * p, yl, `${nm} = ${g(v / 2)}`, fs * 0.85, 'fill="var(--ink)"');
+      s += line(r, y0 - 0.12 * p, r, yl - 0.18 * p, 'stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="4 3" opacity=".55"') + text(r + 0.04 * p, yl, `${nm} = ${g(v / 2)}`, fs * 0.85, 'fill="var(--ink)"');
     });
-    /* крок */
     s += dimV(xa - 0.08 * p, 0.5 * p, 1.5 * p, `P = ${g(p)}`, fs, -1);
-    /* кут профілю: продовжуємо боки одного витка гвинта до вершини */
     const t = Math.tan(15 * Math.PI / 180), yc = 2.5 * p, hcr = 0.183 * p, xap = rd + hcr / t;
-    s += line(rd, yc - hcr, xap, yc, 'stroke="var(--bad)" stroke-width="1.1" stroke-dasharray="3 2"') +
-         line(rd, yc + hcr, xap, yc, 'stroke="var(--bad)" stroke-width="1.1" stroke-dasharray="3 2"');
+    s += line(rd, yc - hcr, xap, yc, 'stroke="var(--bad)" stroke-width="1.1" stroke-dasharray="3 2"') + line(rd, yc + hcr, xap, yc, 'stroke="var(--bad)" stroke-width="1.1" stroke-dasharray="3 2"');
     const ar = 0.32 * p, a1 = Math.PI - Math.atan(t), a2 = Math.PI + Math.atan(t);
-    s += `<path d="M${P2(xap + ar * Math.cos(a1), yc - ar * Math.sin(a1))}A${ar.toFixed(2)} ${ar.toFixed(2)} 0 0 0 ${P2(xap + ar * Math.cos(a2), yc - ar * Math.sin(a2))}" fill="none" stroke="var(--bad)" stroke-width="1.1" ${NS}/>`;
-    s += text(xap + 0.08 * p, yc + 0.07 * p, "30°", fs, 'fill="var(--bad)" font-weight="700"');
-    /* робоча висота h — між d₂-зоною: від D₁/2 до d/2 */
-    s += dimH(r1, rd, y0 - 0.06 * p, `h = ${g(J.h)}`, fs * 0.8, true);
-    s += text(xa + 0.06 * p, y0 + 0.3 * p, "гвинт", fs * 0.9, 'fill="var(--pin)" font-weight="700"');
-    s += text(xb - 0.06 * p, y0 + 0.3 * p, "гайка", fs * 0.9, 'fill="var(--wheel)" font-weight="700" text-anchor="end"');
+    s += `<path d="M${P2(xap + ar * Math.cos(a1), yc - ar * Math.sin(a1))}A${ar.toFixed(2)} ${ar.toFixed(2)} 0 0 0 ${P2(xap + ar * Math.cos(a2), yc - ar * Math.sin(a2))}" fill="none" stroke="var(--bad)" stroke-width="1.1" ${NS}/>` +
+      text(xap + 0.08 * p, yc + 0.07 * p, "30°", fs, 'fill="var(--bad)" font-weight="700"') + dimH(r1, rd, y0 - 0.06 * p, `h = ${g(J.h)}`, fs * 0.8, true) +
+      text(xa + 0.06 * p, y0 + 0.3 * p, "гвинт", fs * 0.9, 'fill="var(--pin)" font-weight="700"') + text(xb - 0.06 * p, y0 + 0.3 * p, "гайка", fs * 0.9, 'fill="var(--wheel)" font-weight="700" text-anchor="end"');
     $("aThr").setAttribute("viewBox", `${(xa - 0.8 * p).toFixed(2)} ${(y0 - 0.5 * p).toFixed(2)} ${(xb - xa + 1.0 * p).toFixed(2)} ${(y1 - y0 + 1.75 * p).toFixed(2)}`);
     $("aThr").innerHTML = s;
     $("aThrCap").textContent = `Tr ${J.d}×${J.p}: робоча висота h = 0,5·P = ${g(J.h)} мм, кут профілю 30°`;
   }
 
-  function aInputs() {
-    return { F: val("aF"), h: val("aH"), q: val("aQ"), psiH: val("aPsi"), f: val("aFt"), fT: val("aFf"), Fhand: val("aFh") };
-  }
+  function aInputs() { return { F: val("aF"), h: val("aH"), q: val("aQ"), psiH: val("aPsi"), f: val("aFt"), fT: val("aFf"), Fhand: val("aFh") }; }
 
-  /* ---------- що студент рахує сам у варіанті А ---------- */
   const specA = () => [
     { id: "d2min", short: "d2,min", lbl: "Середній діаметр з умови зносостійкості d₂,min, мм",
-      form: "d₂,min = √(F / (π · ψ_H · ψ_h · [q])),   ψ_h = 0,5",
-      ref: () => A.d2_min, show: () => `d₂,min = ${f(A.d2_min, 2)} мм` },
+      form: "d₂,min = √(F / (π · ψ_H · ψ_h · [q])), ψ_h = 0,5", ref: () => A.d2_min, show: () => `d₂,min = ${f(A.d2_min, 2)} мм` },
     { id: "pick", short: "добір різьби Tr", lbl: "Яку різьбу беремо?",
       form: "першу різьбу ряду ISO 2904, що проходить і за тиском (q ≤ [q]), і за стійкістю (s ≥ 3). Натискайте — симулятор скаже, чи проходить ця різьба",
       ref: () => A.i_pick, show: () => `Tr ${A.d}×${A.p}`,
-      chips: () => A.rows.map((r, k) =>
-        `<button type="button" data-k="${k}"${A.tried && A.tried.has(k) ? ` class="${r.ok ? "" : "fail"}"` : ""}>Tr ${r.d}×${r.p}</button>`).join(""),
+      chips: () => A.rows.map((r, k) => `<button type="button" data-k="${k}"${A.tried && A.tried.has(k) ? ` class="${r.ok ? "" : "fail"}"` : ""}>Tr ${r.d}×${r.p}</button>`).join(""),
       pick: (k, st) => {
-        const r = A.rows[k]; st.tries++;
-        A.tried = A.tried || new Set(); A.tried.add(k);
-        if (!r.ok) {
-          st.cls = "bad";
-          st.msg = `Tr ${r.d}×${r.p} не проходить: ` +
-            (r.q > A.q_all ? "тиск у витках більший за [q] — витки зімнуться."
-              : "замалий запас стійкості — гвинт втратить стійкість.");
-        } else if (k > A.i_pick) {
-          st.cls = "bad";
-          st.msg = `Tr ${r.d}×${r.p} проходить, але в ряду є менша різьба, яка теж проходить. Беруть найменшу з тих, що проходять.`;
-        } else { st.done = true; st.cls = "ok"; st.msg = ""; }
+        const r = A.rows[k]; st.tries++; A.tried = A.tried || new Set(); A.tried.add(k);
+        if (!r.ok) { st.cls = "bad"; st.msg = `Tr ${r.d}×${r.p} не проходить: ` + (r.q > A.q_all ? "тиск у витках більший за [q] — витки зімнуться." : "замалий запас стійкості — гвинт втратить стійкість."); }
+        else if (k > A.i_pick) { st.cls = "bad"; st.msg = `Tr ${r.d}×${r.p} проходить, але в ряду є менша різьба, яка теж проходить. Беруть найменшу з тих, що проходять.`; }
+        else { st.done = true; st.cls = "ok"; st.msg = ""; }
       } },
-    { id: "q", short: "тиск у витках q", lbl: "Тиск у витках q, МПа", form: "q = F / (π · d₂ · h · z)",
-      ref: () => A.q, show: () => `q = ${f(A.q, 2)} МПа` },
-    { id: "psi", short: "кут підйому psi", lbl: "Кут підйому гвинтової лінії ψ, град", form: "tg ψ = P / (π · d₂)",
-      ref: () => A.psi, show: () => `ψ = ${f(A.psi, 3)}°` },
-    { id: "T", short: "момент у різьбі T", lbl: "Момент у різьбі T_різьби, Н·м", form: "T = 0,5 · F · d₂ · tg(ψ + ρ′) / 1000",
-      ref: () => A.T_thr, show: () => `T = ${f(A.T_thr, 2)} Н·м` },
+    { id: "q", short: "тиск у витках q", lbl: "Тиск у витках q, МПа", form: "q = F / (π · d₂ · h · z)", ref: () => A.q, show: () => `q = ${f(A.q, 2)} МПа` },
+    { id: "psi", short: "кут підйому psi", lbl: "Кут підйому гвинтової лінії ψ, град", form: "tg ψ = P / (π · d₂)", ref: () => A.psi, show: () => `ψ = ${f(A.psi, 3)}°` },
+    { id: "T", short: "момент у різьбі T", lbl: "Момент у різьбі T_різьби, Н·м", form: "T = 0,5 · F · d₂ · tg(ψ + ρ′) / 1000", ref: () => A.T_thr, show: () => `T = ${f(A.T_thr, 2)} Н·м` },
   ];
+
+  function aCsvRows() {
+    return [
+      ["d_scr", "mm", d(A.d, 2), "Зовнішній діаметр різьби гвинта"],
+      ["p_scr", "mm", d(A.p, 2), "Крок різьби Tr"],
+      ["l_scr", "mm", String(AG.l_scr), "Повна довжина гвинта"],
+      ["H_nut", "mm", d(A.H, 2), "Висота гайки"],
+      ["D_nut", "mm", String(A.D), "Зовнішній діаметр тіла гайки"],
+      ["D_fl", "mm", String(A.D1), "Діаметр буртика гайки"],
+      ["h_fl", "mm", String(A.h_b), "Висота буртика гайки"],
+      ["l_hand", "mm", String(AG.l_hand), "Довжина рукоятки"],
+      ["d_hand", "mm", String(AG.d_hand), "Діаметр рукоятки"],
+      ["z_hand", "mm", d(AG.z_hand, 2), "Висота осі рукоятки від низу гвинта"]
+    ];
+  }
 
   function calcA() {
     const i = aInputs();
@@ -820,13 +722,9 @@ if (typeof document !== "undefined") (function () {
     drawSolve("a", specA());
     gate("a", done("a", "pick"));
     $("aHint").innerHTML = done("a", "d2min")
-      ? `d₂,min = ${f(A.d2_min, 2)} мм з умови зносостійкості; ` +
-        (done("a", "pick") ? `обрано Tr ${A.d}×${A.p}.` : "тепер доберіть різьбу — пункт 2 нижче.")
+      ? `d₂,min = ${f(A.d2_min, 2)} мм з умови зносостійкості; ` + (done("a", "pick") ? `обрано Tr ${A.d}×${A.p}.` : "тепер доберіть різьбу — пункт 2 нижче.")
       : "Порахуйте d₂,min — пункт 1 нижче. Поки симулятор його не показує.";
-    if (!done("a", "pick")) {
-      $("aChk").innerHTML = '<li class="wait">перевірки з\'являться після добору різьби</li>';
-      return;
-    }
+    if (!done("a", "pick")) { $("aChk").innerHTML = '<li class="wait">перевірки з\'являться після добору різьби</li>'; return; }
     $("aKpis").innerHTML =
       kpi("Різьба", `Tr ${A.d}×${A.p}`) + kpi("Гайка H / витків", `${g(A.H)} мм / ${A.z}`) +
       kpi("Самогальмування", mk("a", "psi", `ψ ${f(A.psi, 2)}° &lt; ρ′ ${f(A.rho, 2)}°`.replace("&lt;", A.self_lock ? "&lt;" : "≥"))) +
@@ -848,10 +746,7 @@ if (typeof document !== "undefined") (function () {
       row("Діаметр рукоятки d<sub>р</sub>, мм / ККД домкрата", mk("a", "T", f(A.d_h, 1)), mk("a", "T", f(A.eta_jack, 3))) +
       row("З упорним підшипником: рукоятка, мм / ККД", mk("a", "T", f(A.l_h_b, 0)), mk("a", "T", f(A.eta_jack_b, 3)));
     $("aChk").innerHTML = chk(A.checks);
-    $("aFp").textContent =
-      `d_scr  = ${d(A.d, 2)} mm\np_scr  = ${d(A.p, 2)} mm\nl_scr  = ${AG.l_scr} mm\nH_nut  = ${d(A.H, 2)} mm\n` +
-      `D_nut  = ${A.D} mm\nD_fl   = ${A.D1} mm\nh_fl   = ${A.h_b} mm\nl_hand = ${AG.l_hand} mm\n` +
-      `d_hand = ${AG.d_hand} mm\nz_hand = ${d(AG.z_hand, 2)} mm`;
+    $("aFp").textContent = aCsvRows().map(r => `${r[0]} = ${r[2]}${r[1] ? " " + r[1] : ""}`).join("\n");
     $("aTurns").max = String(Math.ceil(A.h_lift / A.p));
     if (aT > A.h_lift / A.p) aT = A.h_lift / A.p;
     $("aTurns").value = String(aT);
@@ -872,70 +767,67 @@ if (typeof document !== "undefined") (function () {
   function tickA(t) {
     if (!aLast) aLast = t;
     const dt = (t - aLast) / 1000; aLast = t;
-    aT += dt * 1.2;
-    if (aT >= A.h_lift / A.p) aT = 0;
-    $("aTurns").value = String(aT); frameA();
-    aRaf = requestAnimationFrame(tickA);
+    aT += dt * 1.2; if (aT >= A.h_lift / A.p) aT = 0;
+    $("aTurns").value = String(aT); frameA(); aRaf = requestAnimationFrame(tickA);
   }
   function stopA() {
     aPlaying = false; cancelAnimationFrame(aRaf); aLast = 0; $("aPlay").setAttribute("aria-pressed", "false"); $("aPlay").textContent = "▶ Крутити рукоятку";
     bPlaying = false; cancelAnimationFrame(bRaf); bLast = 0; if ($("bPlay")) { $("bPlay").setAttribute("aria-pressed", "false"); $("bPlay").textContent = "▶ Обертати вал"; }
   }
   $("aPlay").addEventListener("click", () => {
-    aPlaying = !aPlaying; $("aPlay").setAttribute("aria-pressed", String(aPlaying));
-    $("aPlay").textContent = aPlaying ? "❚❚ Пауза" : "▶ Крутити рукоятку";
+    aPlaying = !aPlaying; $("aPlay").setAttribute("aria-pressed", String(aPlaying)); $("aPlay").textContent = aPlaying ? "❚❚ Пауза" : "▶ Крутити рукоятку";
     if (aPlaying) { aLast = 0; aRaf = requestAnimationFrame(tickA); } else stopA();
   });
   $("aTurns").addEventListener("input", () => { aT = val("aTurns"); frameA(); });
-  ["aF", "aH", "aQ", "aPsi", "aFt", "aFf", "aFh"].forEach(id =>
-    $(id).addEventListener("input", () => { solReset("a"); if (A) A.tried = null; calcA(); }));
+  ["aF", "aH", "aQ", "aPsi", "aFt", "aFf", "aFh"].forEach(id => $(id).addEventListener("input", () => { solReset("a"); if (A) A.tried = null; calcA(); }));
   solBind("a", specA);
   copy($("aCopy"), $("aFp"));
+  $("aCsv").addEventListener("click", () => A && saveCsv(`LR5_A_${stuNo ? "N" + stuNo : "example"}_params.csv`, aCsvRows()));
 
   function protoA() {
     const J = A, G = AG, auto = J;
     const around = J.rows.map((r, k) => ({ r, k })).filter(o => Math.abs(o.k - auto.i_pick) <= 2);
     $("aPr").textContent = head("А (передача гвинт-гайка, гвинтовий домкрат)") + `
 0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
-${specA().map(q => `   ${(q.short + " ").padEnd(28, ".")} ${solHow("a", q.id)}`).join("\n")}
+${specA().map(q => ` ${(q.short + " ").padEnd(28, ".")} ${solHow("a", q.id)}`).join("\n")}
 
 1. ВХІДНІ ДАНІ
-   F = ${g(J.F / 1000)} кН      висота підйому h = ${g(J.h_lift)} мм
-   [q] = ${g(J.q_all)} МПа     psi_H = ${g(J.psi_H)}     f у різьбі = ${g(J.f)}     f на торці = ${g(val("aFf"))}
-   зусилля робітника F_р = ${g(val("aFh"))} Н
+ F = ${g(J.F / 1000)} кН висота підйому h = ${g(J.h_lift)} мм
+ [q] = ${g(J.q_all)} МПа psi_H = ${g(J.psi_H)} f у різьбі = ${g(J.f)} f на торці = ${g(val("aFf"))}
+ зусилля робітника F_р = ${g(val("aFh"))} Н
 
 2. ПРОЕКТНИЙ РОЗРАХУНОК І ДОБІР РІЗЬБИ
-   d2,min = ${mkt("a", "d2min", f(J.d2_min, 2))} мм (з умови зносостійкості витків)
-   прийнято Tr ${J.d}×${J.p}
-   d = ${g(J.d)}   d2 = ${g(J.d2)}   d3 = ${g(J.d3)}   D1 = ${g(J.d1)}   робоча висота h = ${g(J.h)} мм
+ d2,min = ${mkt("a", "d2min", f(J.d2_min, 2))} мм (з умови зносостійкості витків)
+ прийнято Tr ${J.d}×${J.p}
+ d = ${g(J.d)} d2 = ${g(J.d2)} d3 = ${g(J.d3)} D1 = ${g(J.d1)} робоча висота h = ${g(J.h)} мм
 
 3. КУТИ Й САМОГАЛЬМУВАННЯ
-   кут підйому psi = ${mkt("a", "psi", f(J.psi, 3))}°      зведений кут тертя rho' = ${f(J.rho, 3)}°
-   самогальмування psi < rho' — ${okw(J.self_lock)}      ККД різьби = ${mkt("a", "psi", f(J.eta_thr, 3))}
+ кут підйому psi = ${mkt("a", "psi", f(J.psi, 3))}° зведений кут тертя rho' = ${f(J.rho, 3)}°
+ самогальмування psi < rho' — ${okw(J.self_lock)} ККД різьби = ${mkt("a", "psi", f(J.eta_thr, 3))}
 
 4. ГАЙКА
-   висота H = ${g(J.H)} мм, витків z = ${J.z}      тиск у витках q = ${mkt("a", "q", f(J.q, 2))} МПа
-   витки: зріз tau = ${f(J.tau_cut, 1)} МПа, згин sigma = ${f(J.sig_bend, 1)} МПа
-   зовнішній діаметр D = ${J.D} мм, буртик D_б = ${J.D1} мм, висота буртика = ${J.h_b} мм
+ висота H = ${g(J.H)} мм, витків z = ${J.z} тиск у витках q = ${mkt("a", "q", f(J.q, 2))} МПа
+ витки: зріз tau = ${f(J.tau_cut, 1)} МПа, згин sigma = ${f(J.sig_bend, 1)} МПа
+ зовнішній діаметр D = ${J.D} мм, буртик D_б = ${J.D1} мм, висота буртика = ${J.h_b} мм
 
 5. ГВИНТ: МІЦНІСТЬ І СТІЙКІСТЬ
-   sigma = ${f(J.sig, 1)}   tau = ${mkt("a", "T", f(J.tau, 1))}   sigma_екв = ${mkt("a", "T", f(J.sig_eq, 1))} МПа
-   l = ${g(J.l_col)} мм   lambda = ${f(J.lam, 1)}   формула ${J.mode}
-   F_кр = ${f(J.F_cr / 1000, 1)} кН      запас стійкості s = ${f(J.s_st, 2)}
+ sigma = ${f(J.sig, 1)} tau = ${mkt("a", "T", f(J.tau, 1))} sigma_екв = ${mkt("a", "T", f(J.sig_eq, 1))} МПа
+ l = ${g(J.l_col)} мм lambda = ${f(J.lam, 1)} формула ${J.mode}
+ F_кр = ${f(J.F_cr / 1000, 1)} кН запас стійкості s = ${f(J.s_st, 2)}
 
 6. РУКОЯТКА
-   моменти: у різьбі ${mkt("a", "T", f(J.T_thr, 2))} + на торці ${f(J.T_face, 2)} = ${mkt("a", "T", f(J.T_tot, 2))} Н·м
-   довжина рукоятки ${mkt("a", "T", f(J.l_h, 0))} мм (прийнято ${G.l_hand}), діаметр ${mkt("a", "T", f(J.d_h, 1))} мм (прийнято ${G.d_hand})
-   ККД домкрата ${mkt("a", "T", f(J.eta_jack, 3))}; з упорним підшипником — рукоятка ${mkt("a", "T", f(J.l_h_b, 0))} мм, ККД ${mkt("a", "T", f(J.eta_jack_b, 3))}
+ моменти: у різьбі ${mkt("a", "T", f(J.T_thr, 2))} + на торці ${f(J.T_face, 2)} = ${mkt("a", "T", f(J.T_tot, 2))} Н·м
+ довжина рукоятки ${mkt("a", "T", f(J.l_h, 0))} мм (прийнято ${G.l_hand}), діаметр ${mkt("a", "T", f(J.d_h, 1))} мм (прийнято ${G.d_hand})
+ ККД домкрата ${mkt("a", "T", f(J.eta_jack, 3))}; з упорним підшипником — рукоятка ${mkt("a", "T", f(J.l_h_b, 0))} мм, ККД ${mkt("a", "T", f(J.eta_jack_b, 3))}
 
 7. ПЕРЕВІРКИ
-${J.checks.map(c => "   " + (c[0] ? "+" : "-") + " " + c[1] + " — " + okw(c[0])).join("\n")}
+${J.checks.map(c => " " + (c[0] ? "+" : "-") + " " + c[1] + " — " + okw(c[0])).join("\n")}
 
 8. ПАРАМЕТРИ ДЛЯ FUSION (Modify -> Change Parameters)
-${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
+${$("aFp").textContent.split("\n").map(l => " " + l).join("\n")}
 
 9. ДОСЛІД: СУСІДНІ РІЗЬБИ РЯДУ
-${around.map(o => `   Tr ${String(o.r.d + "×" + o.r.p).padEnd(7)} q = ${String(f(o.r.q, 2)).padStart(6)} МПа   s = ${String(f(o.r.s, 2)).padStart(6)}   ${o.r.ok ? "проходить" : "не проходить"}${o.k === auto.i_pick ? "   <- ваш добір" : ""}`).join("\n")}
+${around.map(o => ` Tr ${String(o.r.d + "×" + o.r.p).padEnd(7)} q = ${String(f(o.r.q, 2)).padStart(6)} МПа s = ${String(f(o.r.s, 2)).padStart(6)} ${o.r.ok ? "проходить" : "не проходить"}${o.k === auto.i_pick ? " <- ваш добір" : ""}`).join("\n")}
 
 ВИСНОВОК (написати самому): ________________________________________
 `;
@@ -943,75 +835,77 @@ ${around.map(o => `   Tr ${String(o.r.d + "×" + o.r.p).padEnd(7)} q = ${String(
 
   /* ======================= Б. СТУПІНЧАСТИЙ ВАЛ ======================= */
   let B = null, BG = null, bPlaying = false, bRaf = 0, bLast = 0, bAngle = 0;
-
-  /* ---------- що студент рахує сам у варіанті Б ---------- */
-  const bCand = () => {
-    const lo = B.d_min - 10, hi = B.d_min + 25;
-    return SIM.R40.filter(v => v >= lo && v <= hi);
-  };
+  const bCand = () => { const lo = B.d_min - 10, hi = B.d_min + 25; return SIM.R40.filter(v => v >= lo && v <= hi); };
   const specB = () => [
     { id: "dmin", short: "d_min", lbl: "Найменший діаметр із кручення d_min, мм",
-      form: "d_min = ∛(M · 10³ / (0,2 · [τ])) · 1,05,   [τ] = 25 МПа",
-      ref: () => B.d_min, show: () => `d_min = ${f(B.d_min, 2)} мм` },
+      form: "d_min = ∛(M · 10³ / (0,2 · [τ])) · 1,05, [τ] = 25 МПа", ref: () => B.d_min, show: () => `d_min = ${f(B.d_min, 2)} мм` },
     { id: "d1", short: "вибір діаметра d1", lbl: "Який діаметр d₁ беремо?",
       form: "найближчий більший за d_min розмір ряду Ra40 (табл. А2.2). Натискайте — симулятор скаже, чи годиться",
       ref: () => B.d1, show: () => `d₁ = ${B.d1} мм`,
-      chips: () => bCand().map(v =>
-        `<button type="button" data-k="${v}"${B.tried && B.tried.has(v) ? ` class="${v >= B.d_min ? "" : "fail"}"` : ""}>${g(v)}</button>`).join(""),
+      chips: () => bCand().map(v => `<button type="button" data-k="${v}"${B.tried && B.tried.has(v) ? ` class="${v >= B.d_min ? "" : "fail"}"` : ""}>${g(v)}</button>`).join(""),
       pick: (v, st) => {
         st.tries++; B.tried = B.tried || new Set(); B.tried.add(v);
         if (v < B.d_min) { st.cls = "bad"; st.msg = `${g(v)} мм менше за d_min — вал не витримає кручення.`; }
         else if (v > B.d1) { st.cls = "bad"; st.msg = `${g(v)} мм витримає, але в ряду Ra40 є менший розмір, який теж більший за d_min. Беруть найближчий більший.`; }
         else { st.done = true; st.cls = "ok"; st.msg = ""; }
       } },
-    { id: "MB", short: "момент згину M_B", lbl: "Момент згину в опорі B, Н·м", form: "M_B = F_в · l₁ / 1000",
-      ref: () => B.M_B, show: () => `M_B = ${f(B.M_B, 2)} Н·м` },
+    { id: "MB", short: "момент згину M_B", lbl: "Момент згину в опорі B, Н·м", form: "M_B = F_в · l₁ / 1000", ref: () => B.M_B, show: () => `M_B = ${f(B.M_B, 2)} Н·м` },
     { id: "MK", short: "сумарний момент M_K", lbl: "Сумарний момент згину в колесі, Н·м",
-      form: "M_K = √((R_Aв · l₃)² + (R_Aг · l₃)²) / 1000 — реакції опор у таблиці результатів",
-      ref: () => B.M_K, show: () => `M_K = ${f(B.M_K, 2)} Н·м` },
+      form: "M_K = √((R_Aв · l₃)² + (R_Aг · l₃)²) / 1000 — реакції опор у таблиці результатів", ref: () => B.M_K, show: () => `M_K = ${f(B.M_K, 2)} Н·м` },
     { id: "Meq", short: "еквівалентний момент M_екв", lbl: "Еквівалентний момент M_екв, Н·м",
-      form: "M_екв = √(M²_зг + 0,75 · M²) у небезпечному перерізі",
-      ref: () => B.M_eq, show: () => `M_екв = ${f(B.M_eq, 2)} Н·м` },
+      form: "M_екв = √(M²_зг + 0,75 · M²) у небезпечному перерізі", ref: () => B.M_eq, show: () => `M_екв = ${f(B.M_eq, 2)} Н·м` },
   ];
+
+  function bCsvRows() {
+    return [
+      ["d_1", "mm", String(B.d1), "Ділянка 1 (під шків / муфту)"],
+      ["d_2", "mm", String(B.d2), "Ділянка 2 (під ущільнення)"],
+      ["d_3", "mm", String(B.d3), "Ділянки 3 і 6 (під підшипники)"],
+      ["d_4", "mm", String(B.d4), "Ділянка 4 (під колесо)"],
+      ["d_5", "mm", String(B.d5), "Ділянка 5 (буртик)"],
+      ["L_1", "mm", d(BG.L1, 2), "Довжина ділянки 1"],
+      ["L_2", "mm", d(BG.L2, 2), "Довжина ділянки 2"],
+      ["L_3", "mm", d(BG.L3, 2), "Довжина ділянки 3 (підшипник B)"],
+      ["L_4", "mm", d(BG.L4, 2), "Довжина ділянки 4 (під колесо)"],
+      ["L_5", "mm", d(BG.L5, 2), "Довжина ділянки 5 (буртик)"],
+      ["L_6", "mm", d(BG.L6, 2), "Довжина ділянки 6 (підшипник A)"],
+      ["b_key", "mm", String(BG.kb), "Ширина шпонки (ISO 773)"],
+      ["t_key", "mm", d(BG.kt, 2), "Глибина шпонкового паза на валу"],
+      ["l_key", "mm", String(BG.kl), "Довжина шпонки"],
+      ["b_w", "mm", d(B.b_wheel, 2), "Ширина вінця колеса"]
+    ];
+  }
 
   function drawShaft(S, G) {
     const showL = $("bShowL").checked, parts = $("bShowParts").checked;
     const segs = [[S.d1, G.L1, "1"], [S.d2, G.L2, "2"], [S.d3, G.L3, "3"], [S.d4, G.L4, "4"], [S.d5, G.L5, "5"], [S.d3, G.L6, "6"]];
-    const Lt = G.L_tot, Dm = S.d5, fs = Lt * 0.024;
-    const yA = 0;                                         /* вісь вала */
-    const yWheel = 1.35 * S.d4;                           /* півдіаметр умовного колеса */
+    const Lt = G.L_tot, Dm = S.d5, fs = Lt * 0.024, yWheel = 1.35 * S.d4;
     const top = -(Math.max(yWheel, Dm / 2) + 4.6 * fs), shaftBot = Math.max(yWheel, Dm / 2) + 1.2 * fs;
-    /* епюри: чотири смуги під валом */
-    const bandH = Lt * 0.11, gap = fs * 2.0, y0p = shaftBot + 4.2 * fs;
-    const bottom = y0p + 4 * (bandH + gap) + fs;
+    const bandH = Lt * 0.11, gap = fs * 2.0, y0p = shaftBot + 4.2 * fs, bottom = y0p + 4 * (bandH + gap) + fs;
     const xL = -0.06 * Lt, xR = Lt * 1.07;
     let s = `<defs>${hatchDefs("bHat")}</defs>`;
-    /* деталі на валу */
     if (parts) {
       const hubR = 0.85 * S.d1;
-      s += poly([[0, -hubR], [G.L1, -hubR], [G.L1, hubR], [0, hubR]], 'fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 3"');
-      s += text(G.L1 / 2, hubR + 1.05 * fs, "шків / муфта", fs * 0.85, 'fill="var(--muted)" text-anchor="middle"');
+      s += poly([[0, -hubR], [G.L1, -hubR], [G.L1, hubR], [0, hubR]], 'fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 3"') +
+        text(G.L1 / 2, hubR + 1.05 * fs, "шків / муфта", fs * 0.85, 'fill="var(--muted)" text-anchor="middle"');
       const xK = G.x_K, b = S.b_wheel;
-      s += poly([[xK - b / 2, -yWheel], [xK + b / 2, -yWheel], [xK + b / 2, yWheel], [xK - b / 2, yWheel]], 'fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 3"');
-      s += text(xK + b / 2 + 0.4 * fs, yWheel - 0.4 * fs, `колесо, b = ${g(b)}`, fs * 0.85, 'fill="var(--muted)" text-anchor="start"');
-      for (const [xc, nm] of [[G.x_B, "B"], [G.x_A, "A"]]) {
+      s += poly([[xK - b / 2, -yWheel], [xK + b / 2, -yWheel], [xK + b / 2, yWheel], [xK - b / 2, yWheel]], 'fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="5 3"') +
+        text(xK + b / 2 + 0.4 * fs, yWheel - 0.4 * fs, `колесо, b = ${g(b)}`, fs * 0.85, 'fill="var(--muted)" text-anchor="start"');
+      for (const [xc] of [[G.x_B, "B"], [G.x_A, "A"]]) {
         const Ro = S.d3 * 0.95, ri = S.d3 / 2;
         for (const sy of [-1, 1]) {
-          s += poly([[xc - G.bp / 2, sy * ri], [xc + G.bp / 2, sy * ri], [xc + G.bp / 2, sy * Ro], [xc - G.bp / 2, sy * Ro]],
-                    'fill="url(#bHat)" stroke="var(--ink)" stroke-width="1"');
-          s += line(xc - G.bp / 2, sy * ri, xc + G.bp / 2, sy * Ro, 'stroke="var(--ink)" stroke-width="0.8"') +
-               line(xc + G.bp / 2, sy * ri, xc - G.bp / 2, sy * Ro, 'stroke="var(--ink)" stroke-width="0.8"');
+          s += poly([[xc - G.bp / 2, sy * ri], [xc + G.bp / 2, sy * ri], [xc + G.bp / 2, sy * Ro], [xc - G.bp / 2, sy * Ro]], 'fill="url(#bHat)" stroke="var(--ink)" stroke-width="1"') +
+            line(xc - G.bp / 2, sy * ri, xc + G.bp / 2, sy * Ro, 'stroke="var(--ink)" stroke-width="0.8"') +
+            line(xc + G.bp / 2, sy * ri, xc - G.bp / 2, sy * Ro, 'stroke="var(--ink)" stroke-width="0.8"');
         }
       }
     }
-    /* сам вал: ступені */
     let x = 0, prof = [];
     for (const [dd, L] of segs) { prof.push([x, -dd / 2], [x + L, -dd / 2]); x += L; }
     const outline = prof.concat(prof.slice().reverse().map(([px, py]) => [px, -py]));
     s += poly(outline, 'fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.4"');
     x = 0;
     for (const [dd, L] of segs.slice(0, -1)) { x += L; s += line(x, -Math.min(dd, 999) / 2, x, Math.min(dd, 999) / 2, 'stroke="var(--pin)" stroke-width="0.8" opacity=".6"'); }
-    /* шпонковий паз та твірні обертання вала */
     const phiB = bAngle * Math.PI / 180;
     let xxRot = 0;
     for (const [dd, L] of segs) {
@@ -1027,56 +921,42 @@ ${around.map(o => `   Tr ${String(o.r.d + "×" + o.r.p).padEnd(7)} q = ${String(
       s += `<rect x="${kx.toFixed(2)}" y="${(ky - khVis / 2).toFixed(2)}" width="${G.kl.toFixed(2)}" height="${khVis.toFixed(2)}" rx="${(khVis / 2).toFixed(2)}" fill="var(--ink)" opacity="${(0.35 + 0.5 * Math.max(kVis, 0)).toFixed(2)}"/>`;
     }
     s += line(xL + 0.02 * Lt, 0, xR - 0.02 * Lt, 0, 'stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="7 3 1.5 3" opacity=".55"');
-    /* опори */
-    const tri = (xc, nm) => poly([[xc, S.d3 * 0.95 + 0.2 * fs], [xc - fs * 0.9, S.d3 * 0.95 + 1.6 * fs], [xc + fs * 0.9, S.d3 * 0.95 + 1.6 * fs]],
-      'fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2"') + text(xc, S.d3 * 0.95 + 2.7 * fs, nm, fs, 'fill="var(--ink)" text-anchor="middle" font-weight="700"');
+    const tri = (xc, nm) => poly([[xc, S.d3 * 0.95 + 0.2 * fs], [xc - fs * 0.9, S.d3 * 0.95 + 1.6 * fs], [xc + fs * 0.9, S.d3 * 0.95 + 1.6 * fs]], 'fill="var(--surface)" stroke="var(--ink)" stroke-width="1.2"') +
+      text(xc, S.d3 * 0.95 + 2.7 * fs, nm, fs, 'fill="var(--ink)" text-anchor="middle" font-weight="700"');
     s += tri(G.x_B, "B") + tri(G.x_A, "A");
-    /* сили */
     const ya = top + 2.4 * fs;
-    s += arrow(G.x_Fv, ya, G.x_Fv, -S.d1 / 2 - 0.3, "var(--wheel)", fs * 0.8) + text(G.x_Fv + 0.5 * fs, ya + 0.6 * fs, "F<tspan baseline-shift='sub' font-size='" + (fs * 0.7).toFixed(2) + "'>в</tspan>", fs, 'fill="var(--wheel)" font-weight="700"');
-    s += arrow(G.x_K, ya, G.x_K, -S.d4 / 2 - 0.3, "var(--wheel)", fs * 0.8) + text(G.x_K + 0.5 * fs, ya + 0.6 * fs, "F<tspan baseline-shift='sub' font-size='" + (fs * 0.7).toFixed(2) + "'>r</tspan>, F<tspan baseline-shift='sub' font-size='" + (fs * 0.7).toFixed(2) + "'>t</tspan> ⊗", fs, 'fill="var(--wheel)" font-weight="700"');
-    /* розміри */
+    s += arrow(G.x_Fv, ya, G.x_Fv, -S.d1 / 2 - 0.3, "var(--wheel)", fs * 0.8) + text(G.x_Fv + 0.5 * fs, ya + 0.6 * fs, "F<tspan baseline-shift='sub' font-size='" + (fs * 0.7).toFixed(2) + "'>в</tspan>", fs, 'fill="var(--wheel)" font-weight="700"') +
+      arrow(G.x_K, ya, G.x_K, -S.d4 / 2 - 0.3, "var(--wheel)", fs * 0.8) + text(G.x_K + 0.5 * fs, ya + 0.6 * fs, "F<tspan baseline-shift='sub' font-size='" + (fs * 0.7).toFixed(2) + "'>r</tspan>, F<tspan baseline-shift='sub' font-size='" + (fs * 0.7).toFixed(2) + "'>t</tspan> ⊗", fs, 'fill="var(--wheel)" font-weight="700"');
     if (showL) {
       let xx = 0; const yL = top + 1.1 * fs;
-      segs.forEach(([dd, L, nm], k) => { s += dimH(xx, xx + L, yL, `L${"₁₂₃₄₅₆"[k]}=${g(L)}`, fs * 0.72, true); xx += L; });
+      segs.forEach(([dd, L], k) => { s += dimH(xx, xx + L, yL, `L${"₁₂₃₄₅₆"[k]}=${g(L)}`, fs * 0.72, true); xx += L; });
     }
     const yl = shaftBot + 1.7 * fs;
-    s += dimH(G.x_Fv, G.x_B, yl, `l₁ = ${g(S.l1)}`, fs * 0.85, false) + dimH(G.x_B, G.x_K, yl, `l₂ = ${g(S.l2)}`, fs * 0.85, false) +
-         dimH(G.x_K, G.x_A, yl, `l₃ = ${g(S.l3)}`, fs * 0.85, false);
-    /* епюри */
-    const Mv = xx => xx <= G.x_Fv ? 0 : xx <= G.x_B ? S.M_B_v * (xx - G.x_Fv) / (G.x_B - G.x_Fv)
-      : xx <= G.x_K ? S.M_B_v + (S.M_K_v - S.M_B_v) * (xx - G.x_B) / (G.x_K - G.x_B)
-      : xx <= G.x_A ? S.M_K_v * (G.x_A - xx) / (G.x_A - G.x_K) : 0;
-    const Mh = xx => xx <= G.x_B ? 0 : xx <= G.x_K ? S.M_K_h * (xx - G.x_B) / (G.x_K - G.x_B)
-      : xx <= G.x_A ? S.M_K_h * (G.x_A - xx) / (G.x_A - G.x_K) : 0;
+    s += dimH(G.x_Fv, G.x_B, yl, `l₁ = ${g(S.l1)}`, fs * 0.85, false) + dimH(G.x_B, G.x_K, yl, `l₂ = ${g(S.l2)}`, fs * 0.85, false) + dimH(G.x_K, G.x_A, yl, `l₃ = ${g(S.l3)}`, fs * 0.85, false);
+    const Mv = xx => xx <= G.x_Fv ? 0 : xx <= G.x_B ? S.M_B_v * (xx - G.x_Fv) / (G.x_B - G.x_Fv) : xx <= G.x_K ? S.M_B_v + (S.M_K_v - S.M_B_v) * (xx - G.x_B) / (G.x_K - G.x_B) : xx <= G.x_A ? S.M_K_v * (G.x_A - xx) / (G.x_A - G.x_K) : 0;
+    const Mh = xx => xx <= G.x_B ? 0 : xx <= G.x_K ? S.M_K_h * (xx - G.x_B) / (G.x_K - G.x_B) : xx <= G.x_A ? S.M_K_h * (G.x_A - xx) / (G.x_A - G.x_K) : 0;
     const Ms = xx => Math.hypot(Mv(xx), Mh(xx));
     const Tq = xx => (xx >= G.x_Fv && xx <= G.x_K) ? S.M : 0;
     const plots = [["M<tspan baseline-shift='sub'>зг</tspan> у вертикальній площині, Н·м", Mv, [[G.x_B, S.M_B_v], [G.x_K, S.M_K_v]]],
-                   ["M<tspan baseline-shift='sub'>зг</tspan> у горизонтальній площині, Н·м", Mh, [[G.x_K, S.M_K_h]]],
-                   ["сумарний M<tspan baseline-shift='sub'>зг</tspan>, Н·м", Ms, [[G.x_B, S.M_B], [G.x_K, S.M_K]]],
-                   ["крутний момент T, Н·м", Tq, [[(G.x_Fv + G.x_K) / 2, S.M]]]];
+      ["M<tspan baseline-shift='sub'>зг</tspan> у горизонтальній площині, Н·м", Mh, [[G.x_K, S.M_K_h]]],
+      ["сумарний M<tspan baseline-shift='sub'>зг</tspan>, Н·м", Ms, [[G.x_B, S.M_B], [G.x_K, S.M_K]]],
+      ["крутний момент T, Н·м", Tq, [[(G.x_Fv + G.x_K) / 2, S.M]]]];
     const mx = Math.max(...plots.slice(0, 3).map(p => Math.max(...Array.from({ length: 81 }, (_, i) => Math.abs(p[1](G.x_Fv + (G.x_A - G.x_Fv) * i / 80)))))) || 1;
     plots.forEach(([lbl, fn, marks], k) => {
       const yb = y0p + k * (bandH + gap) + bandH * 0.62, sc = (bandH * 0.55) / (k === 3 ? S.M || 1 : mx);
-      s += text(0, yb - bandH * 0.68, lbl, fs * 0.8, 'fill="var(--muted)"');
-      s += line(0, yb, Lt, yb, 'stroke="var(--ink)" stroke-width="0.9" opacity=".6"');
+      s += text(0, yb - bandH * 0.68, lbl, fs * 0.8, 'fill="var(--muted)"') + line(0, yb, Lt, yb, 'stroke="var(--ink)" stroke-width="0.9" opacity=".6"');
       let pts;
       if (k === 3) pts = [[G.x_Fv, yb], [G.x_Fv, yb - S.M * sc], [G.x_K, yb - S.M * sc], [G.x_K, yb]];
-      else {
-        const N = 160; pts = [[G.x_Fv, yb]];
-        for (let i = 0; i <= N; i++) { const xx = G.x_Fv + (G.x_A - G.x_Fv) * i / N; pts.push([xx, yb - fn(xx) * sc]); }
-        pts.push([G.x_A, yb]);
-      }
+      else { const N = 160; pts = [[G.x_Fv, yb]]; for (let i = 0; i <= N; i++) { const xx = G.x_Fv + (G.x_A - G.x_Fv) * i / N; pts.push([xx, yb - fn(xx) * sc]); } pts.push([G.x_A, yb]); }
       s += poly(pts, 'fill="var(--wheel-fill)" stroke="var(--wheel)" stroke-width="1.2"');
       for (const [xm, v] of marks) {
         const lab = k === 3 || (done("b", "MB") && done("b", "MK")) || Math.abs(v) < 1e-9 ? f(v, 1) : "?";
         s += text(xm, yb - v * sc + (v >= 0 ? -0.35 * fs : 0.95 * fs), lab, fs * 0.8, 'fill="var(--ink)" text-anchor="middle" font-weight="700"');
       }
     });
-    /* небезпечний переріз */
     const xD = S.dang === "колесо" ? G.x_K : G.x_B, dD = S.dang === "колесо" ? S.d4 : S.d3;
-    s += `<circle cx="${xD.toFixed(2)}" cy="0" r="${(dD * 0.62).toFixed(2)}" fill="none" stroke="var(--bad)" stroke-width="2.4" ${NS}/>`;
-    s += line(xD, dD * 0.62, xD, bottom - fs, 'stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="4 3"');
+    s += `<circle cx="${xD.toFixed(2)}" cy="0" r="${(dD * 0.62).toFixed(2)}" fill="none" stroke="var(--bad)" stroke-width="2.4" ${NS}/>` +
+      line(xD, dD * 0.62, xD, bottom - fs, 'stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="4 3"');
     $("bSvg").setAttribute("viewBox", `${xL.toFixed(1)} ${top.toFixed(1)} ${(xR - xL).toFixed(1)} ${(bottom - top).toFixed(1)}`);
     $("bSvg").innerHTML = s;
   }
@@ -1088,10 +968,7 @@ ${around.map(o => `   Tr ${String(o.r.d + "×" + o.r.p).padEnd(7)} q = ${String(
     B = SIM.shaft(i); BG = SIM.shaftGeom(B); B.tried = btried;
     drawSolve("b", specB());
     gate("b", done("b", "d1"));
-    if (!done("b", "d1")) {
-      $("bChk").innerHTML = '<li class="wait">перевірки з\'являться після вибору d₁</li>';
-      return;
-    }
+    if (!done("b", "d1")) { $("bChk").innerHTML = '<li class="wait">перевірки з\'являться після вибору d₁</li>'; return; }
     $("bKpis").innerHTML =
       kpi("Ступені d₁…d₅", `${B.d1}/${B.d2}/${B.d3}/${B.d4}/${B.d5}`) + kpi("Довжина вала", `${g(BG.L_tot)} мм`) +
       kpi("Небезпечний переріз", mk2("b", "MB", "MK", B.dang)) + kpi("Запас витривалості s", mk2("b", "MB", "MK", f(B.s_tot, 2)));
@@ -1110,86 +987,76 @@ ${around.map(o => `   Tr ${String(o.r.d + "×" + o.r.p).padEnd(7)} q = ${String(
       row("Амплітуди σ<sub>a</sub> / τ<sub>a</sub>, МПа", mk2("b", "MB", "MK", f(B.sig_a, 2)), f(B.tau_a, 2)) +
       row("Запаси s<sub>σ</sub> / s<sub>τ</sub> / загальний s", mk2("b", "MB", "MK", `${f(B.s_sig, 2)} / ${f(B.s_tau, 2)}`), mk2("b", "MB", "MK", f(B.s_tot, 2)));
     $("bChk").innerHTML = chk(B.checks);
-    $("bFp").textContent =
-      `d_1   = ${B.d1} mm\nd_2   = ${B.d2} mm\nd_3   = ${B.d3} mm\nd_4   = ${B.d4} mm\nd_5   = ${B.d5} mm\n` +
-      `L_1   = ${d(BG.L1, 2)} mm\nL_2   = ${d(BG.L2, 2)} mm\nL_3   = ${d(BG.L3, 2)} mm\nL_4   = ${d(BG.L4, 2)} mm\n` +
-      `L_5   = ${d(BG.L5, 2)} mm\nL_6   = ${d(BG.L6, 2)} mm\nb_key = ${BG.kb} mm\nt_key = ${d(BG.kt, 2)} mm\n` +
-      `l_key = ${BG.kl} mm\nb_w   = ${d(B.b_wheel, 2)} mm`;
+    $("bFp").textContent = bCsvRows().map(r => `${r[0]} = ${r[2]}${r[1] ? " " + r[1] : ""}`).join("\n");
     const bad = B.checks.filter(c => !c[0]).length;
     $("bStatus").className = "status" + (bad ? " bad" : "");
     $("bStatus").textContent = bad ? `Не виконано перевірок: ${bad} — дивіться список ліворуч` :
       `Небезпечний переріз — ${B.dang}: M_зг = ${mkt("b", B.dang === "колесо" ? "MK" : "MB", f(B.M_z, 1))} Н·м, M_екв = ${mkt("b", "Meq", f(B.M_eq, 1))} Н·м; потрібно d ≥ ${f(B.d_req, 1)} мм, прийнято ${B.d_dang} мм; запас витривалості ${f(B.s_tot, 2)} ≥ 2,5.`;
     drawShaft(B, BG); protoB();
   }
-  ["bM", "bFt", "bFr", "bFv", "bB", "bSb"].forEach(id =>
-    $(id).addEventListener("input", () => { solReset("b"); if (B) B.tried = null; calcB(); }));
+  ["bM", "bFt", "bFr", "bFv", "bB", "bSb"].forEach(id => $(id).addEventListener("input", () => { solReset("b"); if (B) B.tried = null; calcB(); }));
   solBind("b", specB);
   ["bShowL", "bShowParts"].forEach(id => $(id).addEventListener("input", () => drawShaft(B, BG)));
   function tickB(t) {
     if (!bPlaying) return;
     if (!bLast) bLast = t;
     const dt = Math.min(t - bLast, 80); bLast = t;
-    bAngle += dt * 0.08;
-    $("bPhi").value = ((bAngle % 360) + 360) % 360;
+    bAngle += dt * 0.08; $("bPhi").value = ((bAngle % 360) + 360) % 360;
     drawShaft(B, BG); bRaf = requestAnimationFrame(tickB);
   }
   $("bPlay").addEventListener("click", () => {
-    bPlaying = !bPlaying; $("bPlay").setAttribute("aria-pressed", String(bPlaying));
-    $("bPlay").textContent = bPlaying ? "❚❚ Пауза" : "▶ Обертати вал";
+    bPlaying = !bPlaying; $("bPlay").setAttribute("aria-pressed", String(bPlaying)); $("bPlay").textContent = bPlaying ? "❚❚ Пауза" : "▶ Обертати вал";
     if (bPlaying) { bLast = 0; bRaf = requestAnimationFrame(tickB); } else stopA();
   });
-  $("bPhi").addEventListener("input", () => {
-    const cur = ((bAngle % 360) + 360) % 360;
-    bAngle += val("bPhi") - cur;
-    drawShaft(B, BG);
-  });
+  $("bPhi").addEventListener("input", () => { const cur = ((bAngle % 360) + 360) % 360; bAngle += val("bPhi") - cur; drawShaft(B, BG); });
   copy($("bCopy"), $("bFp"));
+  $("bCsv").addEventListener("click", () => B && saveCsv(`LR5_B_${stuNo ? "N" + stuNo : "example"}_params.csv`, bCsvRows()));
 
   function protoB() {
     const S = B, G = BG;
     const T2 = SIM.shaft({ M: S.M, Ft: S.Ft, Fr: S.Fr, Fv: 2 * S.Fv, b: S.b_wheel, sigB: val("bSb") });
     $("bPr").textContent = head("Б (ступінчастий вал)") + `
 0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
-${specB().map(q => `   ${(q.short + " ").padEnd(32, ".")} ${solHow("b", q.id)}`).join("\n")}
+${specB().map(q => ` ${(q.short + " ").padEnd(32, ".")} ${solHow("b", q.id)}`).join("\n")}
 
 1. ВХІДНІ ДАНІ
-   M = ${g(S.M)} Н·м      F_t = ${g(S.Ft)} Н      F_r = ${g(S.Fr)} Н      F_в = ${g(S.Fv)} Н      b = ${g(S.b_wheel)} мм
-   сталь: sigma_в = ${g(val("bSb"))} МПа
+ M = ${g(S.M)} Н·м F_t = ${g(S.Ft)} Н F_r = ${g(S.Fr)} Н F_в = ${g(S.Fv)} Н b = ${g(S.b_wheel)} мм
+ сталь: sigma_в = ${g(val("bSb"))} МПа
 
 2. ДІАМЕТРИ СТУПЕНІВ, мм
-   d_min = ${mkt("b", "dmin", f(S.d_min, 2))} (умовний розрахунок на кручення, [tau] = 25 МПа, +5 % на шпонку)
-   d1 = ${S.d1} (шків/муфта)   d2 = ${S.d2} (ущільнення)   d3 = ${S.d3} (підшипники)
-   d4 = ${S.d4} (колесо)        d5 = ${S.d5} (буртик)
+ d_min = ${mkt("b", "dmin", f(S.d_min, 2))} (умовний розрахунок на кручення, [tau] = 25 МПа, +5 % на шпонку)
+ d1 = ${S.d1} (шків/муфта) d2 = ${S.d2} (ущільнення) d3 = ${S.d3} (підшипники)
+ d4 = ${S.d4} (колесо) d5 = ${S.d5} (буртик)
 
 3. СХЕМА Й ДОВЖИНИ, мм
-   l1 = ${S.l1} (F_в — опора B)   l2 = ${S.l2} (B — колесо)   l3 = ${S.l3} (колесо — A)
-   ділянки: L1 = ${g(G.L1)}  L2 = ${g(G.L2)}  L3 = ${g(G.L3)}  L4 = ${g(G.L4)}  L5 = ${g(G.L5)}  L6 = ${g(G.L6)}
-   довжина вала ${g(G.L_tot)}; ширина посадки підшипника ${g(G.bp)}
-   шпонка на ділянці 1 (ISO 773): ${G.kb}×${G.kh}, глибина паза t1 = ${g(G.kt)}, довжина ${G.kl}
+ l1 = ${S.l1} (F_в — опора B) l2 = ${S.l2} (B — колесо) l3 = ${S.l3} (колесо — A)
+ ділянки: L1 = ${g(G.L1)} L2 = ${g(G.L2)} L3 = ${g(G.L3)} L4 = ${g(G.L4)} L5 = ${g(G.L5)} L6 = ${g(G.L6)}
+ довжина вала ${g(G.L_tot)}; ширина посадки підшипника ${g(G.bp)}
+ шпонка на ділянці 1 (ISO 773): ${G.kb}×${G.kh}, глибина паза t1 = ${g(G.kt)}, довжина ${G.kl}
 
 4. РЕАКЦІЇ ОПОР, Н
-   вертикальна площина: R_A = ${f(S.RA_v, 0)}   R_B = ${f(S.RB_v, 0)}
-   горизонтальна площина: R_A = ${f(S.RA_h, 0)}   R_B = ${f(S.RB_h, 0)}
+ вертикальна площина: R_A = ${f(S.RA_v, 0)} R_B = ${f(S.RB_v, 0)}
+ горизонтальна площина: R_A = ${f(S.RA_h, 0)} R_B = ${f(S.RB_h, 0)}
 
 5. МОМЕНТИ, Н·м
-   в опорі B: ${mkt("b", "MB", f(S.M_B, 2))}      у колесі: верт. ${mkt("b", "MK", f(S.M_K_v, 2))}, гор. ${mkt("b", "MK", f(S.M_K_h, 2))}, сумарний ${mkt("b", "MK", f(S.M_K, 2))}
-   небезпечний переріз — ${mkt2("b", "MB", "MK", S.dang)} (d = ${mkt2("b", "MB", "MK", S.d_dang)} мм)
-   M_екв = sqrt(M_зг² + 0,75·T²) = ${mkt("b", "Meq", f(S.M_eq, 2))}
+ в опорі B: ${mkt("b", "MB", f(S.M_B, 2))} у колесі: верт. ${mkt("b", "MK", f(S.M_K_v, 2))}, гор. ${mkt("b", "MK", f(S.M_K_h, 2))}, сумарний ${mkt("b", "MK", f(S.M_K, 2))}
+ небезпечний переріз — ${mkt2("b", "MB", "MK", S.dang)} (d = ${mkt2("b", "MB", "MK", S.d_dang)} мм)
+ M_екв = sqrt(M_зг² + 0,75·T²) = ${mkt("b", "Meq", f(S.M_eq, 2))}
 
 6. МІЦНІСТЬ І ВИТРИВАЛІСТЬ
-   потрібний діаметр d = ${mkt("b", "Meq", f(S.d_req, 2))} мм при [sigma] = 60 МПа — прийнято ${mkt2("b", "MB", "MK", S.d_dang)} мм
-   sigma_a = ${mkt2("b", "MB", "MK", f(S.sig_a, 2))} МПа   tau_a = ${f(S.tau_a, 2)} МПа
-   s_sigma = ${mkt2("b", "MB", "MK", f(S.s_sig, 2))}   s_tau = ${f(S.s_tau, 2)}   s = ${mkt2("b", "MB", "MK", f(S.s_tot, 2))} при [s] = 2,5
+ потрібний діаметр d = ${mkt("b", "Meq", f(S.d_req, 2))} мм при [sigma] = 60 МПа — прийнято ${mkt2("b", "MB", "MK", S.d_dang)} мм
+ sigma_a = ${mkt2("b", "MB", "MK", f(S.sig_a, 2))} МПа tau_a = ${f(S.tau_a, 2)} МПа
+ s_sigma = ${mkt2("b", "MB", "MK", f(S.s_sig, 2))} s_tau = ${f(S.s_tau, 2)} s = ${mkt2("b", "MB", "MK", f(S.s_tot, 2))} при [s] = 2,5
 
 7. ПЕРЕВІРКИ
-${S.checks.map(c => "   " + (c[0] ? "+" : "-") + " " + c[1] + " — " + okw(c[0])).join("\n")}
+${S.checks.map(c => " " + (c[0] ? "+" : "-") + " " + c[1] + " — " + okw(c[0])).join("\n")}
 
 8. ПАРАМЕТРИ ДЛЯ FUSION (Modify -> Change Parameters)
-${$("bFp").textContent.split("\n").map(l => "   " + l).join("\n")}
+${$("bFp").textContent.split("\n").map(l => " " + l).join("\n")}
 
 9. ДОСЛІД: СИЛА F_в УДВІЧІ БІЛЬША (${g(2 * S.Fv)} Н)
-   момент в опорі B ${f(T2.M_B, 2)} Н·м, у колесі ${f(T2.M_K, 2)} Н·м
-   небезпечний переріз — ${T2.dang}; запас витривалості ${f(T2.s_tot, 2)}
+ момент в опорі B ${f(T2.M_B, 2)} Н·м, у колесі ${f(T2.M_K, 2)} Н·м
+ небезпечний переріз — ${T2.dang}; запас витривалості ${f(T2.s_tot, 2)}
 
 ВИСНОВОК (написати самому): ________________________________________
 `;
@@ -1198,7 +1065,6 @@ ${$("bFp").textContent.split("\n").map(l => "   " + l).join("\n")}
   $("bPrSave").addEventListener("click", () => saveTxt(`ЛР5_варіант_Б_№${stuNo || "__"}.txt`, $("bPr").textContent));
   copy($("aPrCopy"), $("aPr")); copy($("bPrCopy"), $("bPr"));
 
-  /* ---------- варіант за номером у списку ---------- */
   $("vGo").addEventListener("click", () => {
     const n = Math.round(parseFloat($("vNo").value));
     if (!(n >= 1 && n <= 40)) { $("vBadge").className = "vbadge"; $("vBadge").textContent = "Введіть номер у списку від 1 до 40."; return; }
@@ -1225,21 +1091,14 @@ ${$("bFp").textContent.split("\n").map(l => "   " + l).join("\n")}
     if (pwd === null) return;
     const s = pwd.trim() + "dm_unum_salt";
     let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 0x01000193) >>> 0;
-    }
-    if (h !== 3102783417) {
-      alert("Невірний пароль!");
-      return;
-    }
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    if (h !== 3102783417) { alert("Невірний пароль!"); return; }
     specA().forEach(q => { const st = sv("a", q.id); st.done = true; });
     specB().forEach(q => { const st = sv("b", q.id); st.done = true; });
     calcA(); calcB();
   });
   calcA(); calcB();
 })();
-
 </script>
 </body>
 </html>

@@ -7,24 +7,24 @@
 <style>
 /* Макет: шапка з двома вкладками; у кожній — колонка вхідних даних і колонка інтерактивного креслення, KPI та результатів. */
 :root{
-  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --field:#f1f5f9;
-  --pin:#1d4ed8; --pin-2:#3b82f6; --pin-fill:#dbeafe; --wheel:#b45309; --wheel-2:#d97706; --wheel-fill:#fef3c7;
-  --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --clash:#dc2626; --code:#0f172a; --code-ink:#e2e8f0;
-  --shadow:0 4px 18px -4px rgba(15,23,42,.08),0 2px 6px -2px rgba(15,23,42,.04);
-  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+ --bg:#eef2f7; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --field:#f1f5f9;
+ --pin:#1d4ed8; --pin-2:#3b82f6; --pin-fill:#dbeafe; --wheel:#b45309; --wheel-2:#d97706; --wheel-fill:#fef3c7;
+ --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --clash:#dc2626; --code:#0f172a; --code-ink:#e2e8f0;
+ --shadow:0 4px 18px -4px rgba(15,23,42,.08),0 2px 6px -2px rgba(15,23,42,.04);
+ --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
-  --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
-  --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
-  --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}}
+ --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
+ --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
+ --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
-  --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
-  --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
-  --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}
+ --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
+ --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --clash:#ef4444; --code:#090d16; --code-ink:#e2e8f0;
+ --shadow:0 8px 24px -4px rgba(0,0,0,.45); color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -56,27 +56,30 @@ sub{font-size:.72em;line-height:0}
 .pane{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:860px){.pane{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow);transition:transform .16s ease,box-shadow .16s ease}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fields .wide{grid-column:1/-1}
 label{display:block;font-size:.82rem;font-weight:600;color:var(--muted)}
 label>input,label>select{display:block;margin-top:4px;font-weight:500}
-input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
+input[type=number],select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s}
 input[type=number]:focus,select:focus{outline:none;border-color:var(--pin);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
 input[type=range]{width:100%;accent-color:var(--pin);cursor:pointer}
 button.btn{font:inherit;font-size:.88rem;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;transition:all .15s ease}
 button.btn:hover{border-color:var(--pin);background:var(--surface-2)}
 .variant .go:hover{background:var(--pin);border-color:var(--pin);color:#fff;filter:brightness(1.12)}
-button.btn[aria-pressed="true"]{background:var(--pin);border-color:var(--pin);color:#ffffff}
+button.btn[aria-pressed="true"]{background:var(--pin);border-color:var(--pin);color:#ffffff;box-shadow:0 2px 10px rgba(29,78,216,.32)}
+button.btn.csv-btn{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+button.btn.csv-btn:hover{background:var(--ok);color:#fff}
 :focus-visible{outline:2px solid var(--pin);outline-offset:2px}
 .hint{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.kpi{position:relative;overflow:hidden;border:1px solid var(--line);border-left:3.5px solid var(--pin);background:linear-gradient(135deg,var(--surface-2),var(--surface));border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
 .kpi span{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
 .kpi strong{font-size:1.05rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.stage-wrap{position:relative;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--field)}
+.stage-wrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 42%,var(--surface),var(--field) 90%);box-shadow:inset 0 1px 4px rgba(15,23,42,.06)}
 .stage svg{display:block;width:100%;height:auto;max-height:460px;background:transparent}
+.stage svg text{user-select:none;font-family:var(--font)}
 #bPoly{display:block;width:100%;height:auto;background:var(--field);border:1px solid var(--line);border-radius:10px}
 .legend-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;background:var(--surface-2);border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
 .legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
@@ -101,6 +104,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-weight:600;font-family:va
 .checks li{padding:7px 10px;border-radius:8px;font-weight:600;display:flex;align-items:center;gap:6px}
 .checks .ok{color:var(--ok);background:var(--ok-bg)}
 .checks .bad{color:var(--bad);background:var(--bad-bg)}
+.checks li.wait{color:var(--muted);font-weight:400}
 pre{margin:0;padding:13px 15px;background:var(--code);color:var(--code-ink);border-radius:9px;font:.84rem/1.55 var(--mono);overflow-x:auto;border:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .solve{list-style:none;margin:0;padding:0;display:grid;gap:9px;counter-reset:st}
@@ -132,54 +136,8 @@ b.q{color:var(--bad);font-weight:800}
 footer{font-size:.82rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;line-height:1.5}
 .svg-ink{fill:var(--ink)} .svg-muted{fill:var(--muted)}
 .svg-halo{paint-order:stroke;stroke:var(--field);stroke-width:3px;stroke-linejoin:round}
-
-.variant .go:hover{background:var(--pin);border-color:var(--pin);color:#fff;filter:brightness(1.12)}
-.card.stage > svg{border:1px solid var(--line);border-radius:11px;background:var(--field);width:100%;max-height:560px}
-.card > svg{border:1px solid var(--line);border-radius:11px;background:var(--field)}
-
-/* === Покращення візуальної складової (v2) === */
-.stage-wrap, .card.stage > svg, .card > svg {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: radial-gradient(circle at 50% 42%, var(--surface), var(--field) 90%);
-  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.06);
-}
-.card {
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.kpi {
-  position: relative;
-  overflow: hidden;
-  border-left: 3.5px solid var(--pin);
-  background: linear-gradient(135deg, var(--surface-2), var(--surface));
-}
-button.btn[aria-pressed="true"] {
-  background: var(--pin);
-  border-color: var(--pin);
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(29, 78, 216, 0.32);
-}
-.stage svg text {
-  user-select: none;
-  font-family: var(--font);
-}
-.teacher-unlock {
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 600;
-  padding: 7px 12px;
-  border: 1px dashed var(--pin);
-  border-radius: 8px;
-  background: var(--pin-fill);
-  color: var(--pin);
-  cursor: pointer;
-  transition: all .15s ease;
-}
-.teacher-unlock:hover {
-  background: var(--pin);
-  color: #fff;
-  border-style: solid;
-}
+.teacher-unlock{font:inherit;font-size:.82rem;font-weight:600;padding:7px 12px;border:1px dashed var(--pin);border-radius:8px;background:var(--pin-fill);color:var(--pin);cursor:pointer;transition:all .15s ease}
+.teacher-unlock:hover{background:var(--pin);color:#fff;border-style:solid}
 
 </style>
 </head>
@@ -193,9 +151,7 @@ button.btn[aria-pressed="true"] {
     </div>
     <div class="row" style="gap:8px"><button type="button" class="teacher-unlock" id="unlockBtn" title="Розблокувати всі розрахунки та креслення (лише для викладача)">🔒 Викладач</button><button type="button" class="theme-btn" id="themeBtn" title="Перемкнути тему">◐ Тема</button></div>
   </div>
-  <p class="lead">Введіть свій номер у списку — симулятор відкриє ваш варіант, порахує всі числа роботи
-    й збере їх у «Протокол для звіту». Ці самі числа ви перевіряєте в Excel-шаблоні й уводите
-    в параметри Fusion. Зараз показано приклад із методичних вказівок.</p>
+  <p class="lead">Введіть свій номер у списку — симулятор відкриє ваш варіант, порахує всі числа роботи й збере їх у «Протокол для звіту». Ці самі числа ви перевіряєте в Excel-шаблоні й уводите в параметри Fusion. Зараз показано приклад із методичних вказівок.</p>
   <div class="variant">
     <label>№ у списку групи<input id="vNo" type="number" min="1" max="40" step="1" placeholder="напр. 7"></label>
     <button type="button" class="btn go" id="vGo">Відкрити мій варіант</button>
@@ -228,52 +184,52 @@ button.btn[aria-pressed="true"] {
       <p class="hint">Ці числа симулятор не показує: ви рахуєте їх самі за формулами таблиці 2.3 методички — калькулятором або в Excel. Правильна відповідь відкриває наступний пункт, а добір модуля — креслення, результати, параметри Fusion і протокол.</p>
       <ol class="solve" id="aSolve"></ol>
     </div>
-      </div>
+  </div>
   <div class="col">
     <div class="card lock" id="aLock" hidden>
       <h2>Відкриється після добору модуля</h2>
       <p class="hint">Зачеплення в русі, таблиця результатів, параметри для Fusion і протокол з'являться, щойно ви виконаєте пункти 1 і 2 ліворуч: порахуєте a<sub>w,min</sub> і доберете стандартний модуль m.</p>
     </div>
     <div id="aStage" class="col">
-    <div class="card stage">
-      <div class="kpis" id="aKpis"></div>
-      <div class="stage-wrap">
-        <svg id="aSvg" role="img" aria-label="Зачеплення шестірні й колеса"></svg>
-        <div class="legend-bar">
-          <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Шестірня (z₁, d₁)</span>
-          <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>Колесо (z₂, d₂)</span>
-          <span class="legend-item"><i class="swatch" style="background:var(--clash);border-color:var(--clash)"></i>Зона інтерференції (перетину)</span>
+      <div class="card stage">
+        <div class="kpis" id="aKpis"></div>
+        <div class="stage-wrap">
+          <svg id="aSvg" role="img" aria-label="Зачеплення шестірні й колеса"></svg>
+          <div class="legend-bar">
+            <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Шестірня (z₁, d₁)</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>Колесо (z₂, d₂)</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--clash);border-color:var(--clash)"></i>Зона інтерференції (перетину)</span>
+          </div>
         </div>
-      </div>
-      <div class="row">
-        <button type="button" class="btn" id="aPlay" aria-pressed="false">▶ Обертати</button>
-        <label class="grow">Кут повороту шестірні<input id="aPhi" type="range" min="0" max="360" step="any" value="0"></label>
-      </div>
-      <div class="row">
-        <div class="seg" role="group" aria-label="Масштаб">
-          <button type="button" id="aViewAll" aria-pressed="true">Уся пара</button><button type="button" id="aViewMesh" aria-pressed="false">Зачеплення</button>
+        <div class="row">
+          <button type="button" class="btn" id="aPlay" aria-pressed="false">▶ Обертати</button>
+          <label class="grow">Кут повороту шестірні<input id="aPhi" type="range" min="0" max="360" step="any" value="0"></label>
         </div>
-        <label class="check"><input type="checkbox" id="aForces"> Показати сили на колесі</label>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Масштаб">
+            <button type="button" id="aViewAll" aria-pressed="true">Уся пара</button><button type="button" id="aViewMesh" aria-pressed="false">Зачеплення</button>
+          </div>
+          <label class="check"><input type="checkbox" id="aForces"> Показати сили на колесі</label>
+        </div>
+        <label>Дослід: зменшити міжосьову відстань на <b id="aDaVal">0,0 мм</b><input id="aDa" type="range" min="0" max="1.5" step="0.1" value="0"></label>
+        <p class="status" id="aStatus"></p>
       </div>
-      <label>Дослід: зменшити міжосьову відстань на <b id="aDaVal">0,0 мм</b><input id="aDa" type="range" min="0" max="1.5" step="0.1" value="0"></label>
-      <p class="status" id="aStatus"></p>
-    </div>
-    <div class="card">
-      <h2>Результат</h2>
-      <div class="tablewrap"><table id="aOut"></table></div>
-      <ul class="checks" id="aChk"></ul>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn" id="aCopy">Копіювати</button></div>
-      <pre id="aFp"></pre>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Протокол для звіту</h2>
-        <button type="button" class="btn" id="aPrCopy">Копіювати</button>
-        <button type="button" class="btn" id="aPrSave">Зберегти .txt</button></div>
-      <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
-      <pre class="proto" id="aPr"></pre>
-    </div>
+      <div class="card">
+        <h2>Результат</h2>
+        <div class="tablewrap"><table id="aOut"></table></div>
+        <ul class="checks" id="aChk"></ul>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn csv-btn" id="aCsv">Завантажити параметри (.csv)</button><button type="button" class="btn" id="aCopy">Копіювати</button></div>
+        <pre id="aFp"></pre>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Протокол для звіту</h2>
+          <button type="button" class="btn" id="aPrCopy">Копіювати</button>
+          <button type="button" class="btn" id="aPrSave">Зберегти .txt</button></div>
+        <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
+        <pre class="proto" id="aPr"></pre>
+      </div>
     </div>
   </div>
 </section>
@@ -298,52 +254,52 @@ button.btn[aria-pressed="true"] {
       <p class="hint">Ці числа симулятор не показує: ви рахуєте їх самі за формулами таблиці 2.4 методички — калькулятором або в Excel. Правильна відповідь відкриває наступний пункт, а добір модуля — креслення, результати, параметри Fusion і протокол.</p>
       <ol class="solve" id="bSolve"></ol>
     </div>
-      </div>
+  </div>
   <div class="col">
     <div class="card lock" id="bLock" hidden>
       <h2>Відкриється після добору модуля</h2>
       <p class="hint">Осьовий переріз, таблиці точок, параметри для Fusion і протокол з'являться, щойно ви виконаєте пункти 1 і 2 ліворуч: порахуєте d<sub>e2,min</sub> і доберете стандартний модуль m<sub>e</sub>.</p>
     </div>
     <div id="bStage" class="col">
-    <div class="card stage">
-      <div class="kpis" id="bKpis"></div>
-      <div class="stage-wrap">
-        <svg id="bSvg" role="img" aria-label="Осьовий переріз конічної пари"></svg>
-        <div class="legend-bar">
-          <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Шестірня конічна (z₁, δ₁)</span>
-          <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>Колесо конічне (z₂, δ₂)</span>
-          <span class="legend-item"><i class="swatch" style="background:var(--ok);border-color:var(--ok)"></i>Твірна зачеплення (ширина вінця b)</span>
+      <div class="card stage">
+        <div class="kpis" id="bKpis"></div>
+        <div class="stage-wrap">
+          <svg id="bSvg" role="img" aria-label="Осьовий переріз конічної пари"></svg>
+          <div class="legend-bar">
+            <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Шестірня конічна (z₁, δ₁)</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--wheel-fill);border-color:var(--wheel)"></i>Колесо конічне (z₂, δ₂)</span>
+            <span class="legend-item"><i class="swatch" style="background:var(--ok);border-color:var(--ok)"></i>Твірна зачеплення (ширина вінця b)</span>
+          </div>
         </div>
+        <div class="row">
+          <button type="button" class="btn" id="bPlay" aria-pressed="false">▶ Обертати</button>
+          <label class="grow">Кут повороту шестірні<input id="bPhi" type="range" min="0" max="360" step="any" value="0"></label>
+        </div>
+        <p class="hint">Осьовий переріз у масштабі. Точки P1–P5 — заготовка шестірні; колесо будують за своїми точками так само, а в складанні повертають на 90°.</p>
       </div>
-      <div class="row">
-        <button type="button" class="btn" id="bPlay" aria-pressed="false">▶ Обертати</button>
-        <label class="grow">Кут повороту шестірні<input id="bPhi" type="range" min="0" max="360" step="any" value="0"></label>
+      <div class="card">
+        <h2>Результат</h2>
+        <div class="tablewrap"><table id="bOut"></table></div>
+        <ul class="checks" id="bChk"></ul>
       </div>
-      <p class="hint">Осьовий переріз у масштабі. Точки P1–P5 — заготовка шестірні; колесо будують за своїми точками так само, а в складанні повертають на 90°.</p>
-    </div>
-    <div class="card">
-      <h2>Результат</h2>
-      <div class="tablewrap"><table id="bOut"></table></div>
-      <ul class="checks" id="bChk"></ul>
-    </div>
-    <div class="card">
-      <h2>Точки заготовки (x; r), мм</h2>
-      <div class="tablewrap"><table id="bPts"></table></div>
-      <h2>Трапеції западини, мм</h2>
-      <div class="tablewrap"><table id="bTrap"></table></div>
-      <p class="hint">X — відстань площини від площини YZ; r — відстань від осі колеса до основи трапеції, s — довжина основи; індекс «к» — коротка основа, «д» — довга.</p>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn" id="bCopy">Копіювати</button></div>
-      <pre id="bFp"></pre>
-    </div>
-    <div class="card">
-      <div class="row"><h2 class="grow">Протокол для звіту</h2>
-        <button type="button" class="btn" id="bPrCopy">Копіювати</button>
-        <button type="button" class="btn" id="bPrSave">Зберегти .txt</button></div>
-      <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
-      <pre class="proto" id="bPr"></pre>
-    </div>
+      <div class="card">
+        <h2>Точки заготовки (x; r), мм</h2>
+        <div class="tablewrap"><table id="bPts"></table></div>
+        <h2>Трапеції западини, мм</h2>
+        <div class="tablewrap"><table id="bTrap"></table></div>
+        <p class="hint">X — відстань площини від площини YZ; r — відстань від осі колеса до основи трапеції, s — довжина основи; індекс «к» — коротка основа, «д» — довга.</p>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn csv-btn" id="bCsv">Завантажити параметри (.csv)</button><button type="button" class="btn" id="bCopy">Копіювати</button></div>
+        <pre id="bFp"></pre>
+      </div>
+      <div class="card">
+        <div class="row"><h2 class="grow">Протокол для звіту</h2>
+          <button type="button" class="btn" id="bPrCopy">Копіювати</button>
+          <button type="button" class="btn" id="bPrSave">Зберегти .txt</button></div>
+        <p class="hint">Усі числа цієї роботи в одному блоці: перенесіть їх у звіт і в Excel-шаблон для самоперевірки.</p>
+        <pre class="proto" id="bPr"></pre>
+      </div>
     </div>
   </div>
 </section>
@@ -410,7 +366,6 @@ var SIM = (function () {
     return r;
   }
 
-  /* Евольвентний контур колеса: зуб № 0 дивиться вздовж осі +x. */
   function gearPoly(z, m, backlash) {
     const r = m * z / 2, rb = r * Math.cos(AL), ra = r + m, rf = r - 1.25 * m, inv = a => Math.tan(a) - a;
     const psi = (Math.PI * m / 2 - backlash / 2) / (m * z);
@@ -431,7 +386,6 @@ var SIM = (function () {
   const place = (pts, ang, dx) => { const c = Math.cos(ang), s = Math.sin(ang); return pts.map(([x, y]) => [x * c - y * s + dx, x * s + y * c]); };
   const phase2 = (phi1, z1, z2) => Math.PI - Math.PI / z2 - phi1 * z1 / z2;
 
-  /* Площа перекриття двох контурів у смузі |y| ≤ H: рядками, з точними межами по x. */
   function overlapArea(p1, p2, H, rows) {
     const band = p => { const e = []; for (let k = 0; k < p.length; k++) { const a = p[k], b = p[(k + 1) % p.length]; if (Math.max(a[1], b[1]) >= -H && Math.min(a[1], b[1]) <= H) e.push([a[0], a[1], b[0], b[1]]); } return e; };
     const e1 = band(p1), e2 = band(p2), dy = 2 * H / rows; let area = 0;
@@ -446,7 +400,6 @@ var SIM = (function () {
     }
     return area;
   }
-  /* Найменша й найбільша площа перекриття за один крок зубців. */
   function clash(g, da) {
     const a = g.a - da, ra1 = g.da1 / 2, ra2 = g.da2 / 2;
     if (a >= ra1 + ra2) return { min: 0, max: 0 };
@@ -458,7 +411,7 @@ var SIM = (function () {
     }
     return { min: mn, max: mx };
   }
-  return { MODS, cyl, bevel, gearPoly, place, phase2, overlapArea, clash, BACKLASH };
+  return { MODS, RA40, cyl, bevel, gearPoly, place, phase2, overlapArea, clash, BACKLASH };
 })();
 
 /* ============================== ІНТЕРФЕЙС ============================== */
@@ -474,6 +427,27 @@ if (typeof document !== "undefined") (function () {
     try { navigator.clipboard.writeText(pre.textContent).then(done, sel); } catch (e) { sel(); }
   });
 
+  /* Експорт параметрів у форматі CSV для Autodesk Fusion (Modify -> Change Parameters -> Import) */
+  function saveCsv(filename, rows) {
+    if (rows.some(r => String(r[2]).includes("?"))) {
+      alert("Спершу завершіть усі 5 пунктів у картці «Ваш розрахунок», щоб відкрилися всі значення параметрів.");
+      return;
+    }
+    const esc = v => {
+      const s = String(v == null ? "" : v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = ["Name,Unit,Expression,Comments"].concat(
+      rows.map(r => [r[0], r[1], r[2], r[3] || ""].map(esc).join(","))
+    );
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
   let stuNo = null;
   const saveTxt = (name, text) => {
     const a = document.createElement("a");
@@ -482,7 +456,7 @@ if (typeof document !== "undefined") (function () {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   };
   const head = (v) => `ЛАБОРАТОРНА РОБОТА № 2 — ВАРІАНТ ${v}\n` +
-    `Студент: ____________________   Група: __________   № у списку: ${stuNo === null ? "____" : stuNo}\n` +
+    `Студент: ____________________ Група: __________ № у списку: ${stuNo === null ? "____" : stuNo}\n` +
     `Дата: ____________\n`;
   const okw = b => b ? "так" : "НІ";
   const plain = t => t.replace(/<sub>(.*?)<\/sub>/g, "_$1").replace(/<[^>]+>/g, "");
@@ -492,13 +466,12 @@ if (typeof document !== "undefined") (function () {
     const isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
     root.setAttribute("data-theme", isDark ? "light" : "dark");
   });
-  /* ---------- вкладки ---------- */
-  /* ================= самостійний розрахунок ================= */
+
   const SOL = { a: {}, b: {} };
   const sv = (v, id) => SOL[v][id] || (SOL[v][id] = { done: false, shown: false, tries: 0, msg: "", cls: "" });
   const done = (v, id) => !!(SOL[v][id] && SOL[v][id].done);
-  const mk = (v, id, x) => done(v, id) ? x : '<b class="q">?</b>';     /* у таблиці й KPI */
-  const mkt = (v, id, x) => done(v, id) ? String(x) : "?";             /* у протоколі */
+  const mk = (v, id, x) => done(v, id) ? x : '<b class="q">?</b>';
+  const mkt = (v, id, x) => done(v, id) ? String(x) : "?";
   const mk2 = (v, i1, i2, x) => done(v, i1) && done(v, i2) ? x : '<b class="q">?</b>';
   const mkt2 = (v, i1, i2, x) => done(v, i1) && done(v, i2) ? String(x) : "?";
   const solReset = v => { SOL[v] = {}; };
@@ -506,21 +479,19 @@ if (typeof document !== "undefined") (function () {
     const st = SOL[v][id];
     return !st || !st.done ? "НЕ ПОРАХОВАНО" :
       st.shown ? `з підказкою після ${st.tries} спроб` :
-        `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
+      `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
   }
 
   function drawSolve(v, spec) {
     let open = true, h = "";
     spec.forEach(q => {
       const st = sv(v, q.id);
-      h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}` +
-           `<span class="sform">${q.form}</span></div>`;
+      h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}<span class="sform">${q.form}</span></div>`;
       if (st.done) h += `<p class="sv ok">${q.show()} — ${solHow(v, q.id)}</p>`;
       else if (!open) h += `<p class="sv note">спершу виконайте пункт вище</p>`;
       else {
         h += q.chips ? `<div class="chips" data-q="${q.id}">${q.chips()}</div>`
-          : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число">` +
-            `<button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
+          : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число"><button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
         if (st.msg) h += `<p class="sv ${st.cls}">${st.msg}</p>`;
         if (st.tries >= 3 && !q.chips) h += `<button type="button" class="shelp" data-show="${q.id}">не виходить — показати відповідь</button>`;
       }
@@ -540,13 +511,12 @@ if (typeof document !== "undefined") (function () {
     st.msg = (k > 900 && k < 1100) || (k > 0.0009 && k < 0.0011)
       ? "Не збігається рівно в 1000 разів — перевірте одиниці (Н·м і Н·мм)."
       : k > 1.8 || (k < 0.55 && k > 0) ? "Не збігається, і дуже сильно. Перевірте формулу й порядок дій."
-        : "Не збігається. Перевірте, які саме числа ви підставили.";
+      : "Не збігається. Перевірте, які саме числа ви підставили.";
   }
 
   function solBind(v, spec) {
     $(v + "Solve").addEventListener("click", e => {
-      const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"),
-            ch = e.target.closest(".chips button");
+      const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"), ch = e.target.closest(".chips button");
       if (go) {
         const q = spec().find(x => x.id === go.dataset.go);
         solAnswer(v, q, parseFloat($(v + "Solve").querySelector(`input[data-q="${q.id}"]`).value.replace(",", ".")));
@@ -576,7 +546,6 @@ if (typeof document !== "undefined") (function () {
   let A = null, view = "all", playing = false, raf = 0, last = 0, aTried = null, aAngle = 0;
   let bPlaying = false, bRaf = 0, bLast = 0, bAngle = 0;
 
-  /* ---------- що студент рахує сам у варіанті А ---------- */
   const aCand = () => SIM.MODS.filter(v => v >= 0.5 * A.mMin && v <= 2 * A.mMax);
   const specA = () => [
     { id: "awmin", short: "a_w,min, мм", lbl: "Міжосьова відстань з умови контактної міцності a_w,min, мм",
@@ -585,8 +554,7 @@ if (typeof document !== "undefined") (function () {
     { id: "m", short: "добір модуля m", lbl: "Який модуль беремо?",
       form: "стандартний модуль (ряд ISO 54), найближчий до 0,015 · a_w,min і в межах (0,01…0,02) · a_w,min. Натискайте — симулятор скаже, чи годиться",
       ref: () => A.mRec, show: () => `m = ${g(A.mRec)} мм`,
-      chips: () => aCand().map(v =>
-        `<button type="button" data-k="${v}"${aTried && aTried.has(v) ? ` class="${v === A.mRec ? "" : "fail"}"` : ""}>${g(v)}</button>`).join(""),
+      chips: () => aCand().map(v => `<button type="button" data-k="${v}"${aTried && aTried.has(v) ? ` class="${v === A.mRec ? "" : "fail"}"` : ""}>${g(v)}</button>`).join(""),
       pick: (v, st) => {
         st.tries++; aTried = aTried || new Set(); aTried.add(v);
         if (v < A.mMin - 1e-9) { st.cls = "bad"; st.msg = `${g(v)} мм замалий: модуль не може бути менший за 0,01 · a_w,min = ${f(A.mMin, 2)} мм — зуб вийде заслабкий.`; }
@@ -599,10 +567,24 @@ if (typeof document !== "undefined") (function () {
       ref: () => A.z1, show: () => `z₁ = ${A.z1} (тоді z₂ = u · z₁ = ${A.z2})` },
     { id: "a", short: "a_w, мм", lbl: "Міжосьова відстань a_w, мм", form: "a_w = m · (z₁ + z₂) / 2",
       ref: () => A.a, show: () => `a_w = ${g(A.a)} мм` },
-    { id: "Ft", short: "F_t, Н", lbl: "Колова сила F_t, Н", form: "F_t = 2000 · M₂ / d₂,   d₂ = m · z₂",
+    { id: "Ft", short: "F_t, Н", lbl: "Колова сила F_t, Н", form: "F_t = 2000 · M₂ / d₂, d₂ = m · z₂",
       ref: () => A.Ft, show: () => `F_t = ${f(A.Ft, 1)} Н` },
   ];
   const path = pts => "M" + pts.map(p => p[0].toFixed(3) + " " + p[1].toFixed(3)).join("L") + "Z";
+
+  function aCsvRows() {
+    const h1 = mkt("a", "z1", A.z1), h2 = mkt("a", "z1", A.z2), ha = mkt("a", "a", A.a);
+    return [
+      ["m_n", "mm", String(A.m), "Модуль передачі (ISO 54)"],
+      ["z_1", "", h1, "Число зубців шестірні"],
+      ["z_2", "", h2, "Число зубців колеса"],
+      ["a_w", "mm", ha, "Міжосьова відстань"],
+      ["b_1", "mm", mkt("a", "a", A.b1), "Ширина вінця шестірні"],
+      ["b_2", "mm", mkt("a", "a", A.b2), "Ширина вінця колеса"],
+      ["dv_1", "mm", h1 === "?" ? "?" : String(A.dv1), "Діаметр отвору шестірні"],
+      ["dv_2", "mm", h1 === "?" ? "?" : String(A.dv2), "Діаметр отвору колеса"]
+    ];
+  }
 
   function calcA() {
     const i = { M2: val("aM"), u: val("aU"), sH: val("aS"), psi: val("aPsi"), KH: val("aK"), m: 0, z1: 0 };
@@ -611,8 +593,7 @@ if (typeof document !== "undefined") (function () {
     drawSolve("a", specA());
     gate("a", done("a", "m"));
     $("aModHint").innerHTML = done("a", "awmin")
-      ? `a_w,min = ${f(A.awmin, 2)} мм з умови контактної міцності; ` +
-        (done("a", "m") ? `прийнято m = ${g(A.mRec)} мм.` : "тепер доберіть модуль — пункт 2 нижче.")
+      ? `a_w,min = ${f(A.awmin, 2)} мм з умови контактної міцності; ` + (done("a", "m") ? `прийнято m = ${g(A.mRec)} мм.` : "тепер доберіть модуль — пункт 2 нижче.")
       : "Порахуйте a_w,min — пункт 1 нижче. Поки симулятор його не показує.";
     if (!done("a", "m")) return;
     const q1 = x => mk("a", "z1", x), qa = x => mk("a", "a", x);
@@ -622,8 +603,7 @@ if (typeof document !== "undefined") (function () {
       row("d<sub>f1</sub> / d<sub>f2</sub>, мм", q1(g(A.df1) + " / " + g(A.df2))) + row("Сили F<sub>t</sub> / F<sub>r</sub> / F<sub>n</sub>, Н", mk("a", "Ft", f(A.Ft, 0) + " / " + f(A.Fr, 0) + " / " + f(A.Fn, 0))) +
       row("Момент шестірні M₁, Н·м", q1(f(A.M1))) + row("Отвори d<sub>в1</sub> / d<sub>в2</sub>, мм", q1(A.dv1 + " / " + A.dv2));
     $("aChk").innerHTML = chk(A.checks);
-    const h1 = mkt("a", "z1", A.z1), h2 = mkt("a", "z1", A.z2), ha = mkt("a", "a", A.a);
-    $("aFp").textContent = `m_n  = ${A.m} mm\nz_1  = ${h1}\nz_2  = ${h2}\na_w  = ${ha} mm\nb_1  = ${mkt("a", "a", A.b1)} mm\nb_2  = ${mkt("a", "a", A.b2)} mm\ndv_1 = ${h1 === "?" ? "?" : A.dv1} mm\ndv_2 = ${h1 === "?" ? "?" : A.dv2} mm`;
+    $("aFp").textContent = aCsvRows().map(r => `${r[0]} = ${r[2]}${r[1] ? " " + r[1] : ""}`).join("\n");
     $("aKpis").innerHTML = kpi("Модуль m", g(A.m) + " мм") + kpi("z₁ / z₂", q1(A.z1 + " / " + A.z2)) +
       kpi("Міжосьова a_w", qa(g(A.a) + " мм")) + kpi("Сила F_t", mk("a", "Ft", f(A.Ft, 0) + " Н"));
     buildA(); clashA(); protoA();
@@ -635,39 +615,39 @@ if (typeof document !== "undefined") (function () {
     const t1 = x => mkt("a", "z1", x), ta = x => mkt("a", "a", x), tf = x => mkt("a", "Ft", x);
     $("aPr").textContent = head("А (циліндрична прямозуба передача)") + `
 0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
-${specA().map(q => `   ${q.short.padEnd(18)} — ${solHow("a", q.id)}`).join("\n")}
+${specA().map(q => ` ${q.short.padEnd(18)} — ${solHow("a", q.id)}`).join("\n")}
 
 1. ВХІДНІ ДАНІ
-   M2 = ${g(i.M2)} Н·м      u = ${g(i.u)}
-   [sigma_H] = ${g(i.sH)} МПа   psi_ba = ${g(i.psi)}   K_Hb = ${g(i.KH)}   [tau] = 25 МПа
+ M2 = ${g(i.M2)} Н·м u = ${g(i.u)}
+ [sigma_H] = ${g(i.sH)} МПа psi_ba = ${g(i.psi)} K_Hb = ${g(i.KH)} [tau] = 25 МПа
 
 2. МІЖОСЬОВА ВІДСТАНЬ І МОДУЛЬ
-   a_w,min = ${f(A.awmin, 2)} мм
-   модуль: від ${f(A.mMin, 2)} до ${f(A.mMax, 2)} мм, найближчий до 0,015·a_w,min — прийнято m = ${g(A.m)} мм
+ a_w,min = ${f(A.awmin, 2)} мм
+ модуль: від ${f(A.mMin, 2)} до ${f(A.mMax, 2)} мм, найближчий до 0,015·a_w,min — прийнято m = ${g(A.m)} мм
 
 3. ЧИСЛА ЗУБЦІВ І РОЗМІРИ, мм
-   z1 = ${t1(A.z1)}   z2 = ${t1(A.z2)}   u_д = ${t1(f(A.ud, 3))} (відхилення ${t1(f(A.du, 2))} %)
-   a_w = ${ta(g(A.a))}   b1 = ${ta(A.b1)}   b2 = ${ta(A.b2)}
-   d1 = ${t1(g(A.d1))}   da1 = ${t1(g(A.da1))}   df1 = ${t1(g(A.df1))}
-   d2 = ${t1(g(A.d2))}   da2 = ${t1(g(A.da2))}   df2 = ${t1(g(A.df2))}
+ z1 = ${t1(A.z1)} z2 = ${t1(A.z2)} u_д = ${t1(f(A.ud, 3))} (відхилення ${t1(f(A.du, 2))} %)
+ a_w = ${ta(g(A.a))} b1 = ${ta(A.b1)} b2 = ${ta(A.b2)}
+ d1 = ${t1(g(A.d1))} da1 = ${t1(g(A.da1))} df1 = ${t1(g(A.df1))}
+ d2 = ${t1(g(A.d2))} da2 = ${t1(g(A.da2))} df2 = ${t1(g(A.df2))}
 
 4. СИЛИ В ЗАЧЕПЛЕННІ, Н
-   F_t = ${tf(f(A.Ft, 1))}   F_r = ${tf(f(A.Fr, 1))}   F_n = ${tf(f(A.Fn, 1))}
+ F_t = ${tf(f(A.Ft, 1))} F_r = ${tf(f(A.Fr, 1))} F_n = ${tf(f(A.Fn, 1))}
 
 5. ВАЛИ
-   момент шестірні M1 = ${t1(f(A.M1, 2))} Н·м
-   отвори: d_в1 = ${t1(A.dv1)} мм   d_в2 = ${t1(A.dv2)} мм
+ момент шестірні M1 = ${t1(f(A.M1, 2))} Н·м
+ отвори: d_в1 = ${t1(A.dv1)} мм d_в2 = ${t1(A.dv2)} мм
 
 6. ПЕРЕВІРКИ
-${A.checks.map(c => "   " + (c[0] ? "+" : "-") + " " + plain(c[1]) + " — " + okw(c[0])).join("\n")}
+${A.checks.map(c => " " + (c[0] ? "+" : "-") + " " + plain(c[1]) + " — " + okw(c[0])).join("\n")}
 
 7. ПАРАМЕТРИ ДЛЯ FUSION (Modify -> Change Parameters)
-${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
+${$("aFp").textContent.split("\n").map(l => " " + l).join("\n")}
 
 8. ДОСЛІДИ
-   сусідні модулі: ${nb.map(m => { const r = SIM.cyl(Object.assign({}, i, { m: m, z1: 0 }));
-     return `m = ${g(m)} -> z1 = ${mkt2("a", "z1", "a", r.z1)}, a_w = ${mkt2("a", "z1", "a", g(r.a))} мм`; }).join(";  ")}
-   a_w зменшено на 0,5 мм: об'єм перетину зубців ≈ ${f(c5.max * A.b2, 0)} мм³ (оцінка)
+ сусідні модулі: ${nb.map(m => { const r = SIM.cyl(Object.assign({}, i, { m: m, z1: 0 }));
+  return `m = ${g(m)} -> z1 = ${mkt2("a", "z1", "a", r.z1)}, a_w = ${mkt2("a", "z1", "a", g(r.a))} мм`; }).join("; ")}
+ a_w зменшено на 0,5 мм: об'єм перетину зубців ≈ ${f(c5.max * A.b2, 0)} мм³ (оцінка)
 
 ВИСНОВОК (написати самому): ________________________________________
 `;
@@ -700,8 +680,7 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
   }
 
   function frameA() {
-    if (!$("aG1")) return;
-    if (!A) return;
+    if (!$("aG1") || !A) return;
     const da = val("aDa"), a = A.a - da, phi = aAngle * Math.PI / 180, p2 = SIM.phase2(phi, A.z1, A.z2), deg = x => x * 180 / Math.PI;
     const t1 = `rotate(${deg(phi)})`, t2 = `translate(${a} 0) rotate(${deg(p2)})`, r1 = A.d1 / 2, r2 = A.d2 / 2, px = r1 - da / 2;
     $("aG1").setAttribute("transform", t1); $("aC1").setAttribute("transform", t1); $("aG2").setAttribute("transform", t2); $("aG2c").setAttribute("transform", t2);
@@ -709,7 +688,7 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
     if (view === "all") { const pad = A.m * 2 + 4, h = A.da2 / 2 + pad; vb = [-A.da1 / 2 - pad, -h, a + A.da2 / 2 + A.da1 / 2 + 2 * pad, 2 * h]; }
     else { const w = 11 * A.m, h = 9 * A.m; vb = [px - w / 2, -h / 2, w, h]; }
     $("aSvg").setAttribute("viewBox", vb.map(v => v.toFixed(2)).join(" "));
-    const u = vb[2] / 100;                                             // 1 % ширини виду
+    const u = vb[2] / 100;
     $("aAux").innerHTML = `<circle cx="0" cy="0" r="${r1}" vector-effect="non-scaling-stroke"/><circle cx="${a}" cy="0" r="${r2}" vector-effect="non-scaling-stroke"/>
       <line x1="${-A.da1 / 2}" y1="0" x2="${a + A.da2 / 2}" y2="0" vector-effect="non-scaling-stroke"/>`;
     const txt = (x, y, s, cls = "svg-ink", anchor = "middle") => `<text x="${x}" y="${y}" font-size="${3.1 * u}" text-anchor="${anchor}" class="${cls} svg-halo" font-weight="600" font-family="var(--font)">${s}</text>`;
@@ -756,22 +735,16 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
   });
   const setView = v => { view = v; $("aViewAll").setAttribute("aria-pressed", v === "all"); $("aViewMesh").setAttribute("aria-pressed", v === "mesh"); frameA(); };
   $("aViewAll").addEventListener("click", () => setView("all")); $("aViewMesh").addEventListener("click", () => setView("mesh"));
-  $("aPhi").addEventListener("input", () => {
-    const cur = ((aAngle % 360) + 360) % 360;
-    aAngle += val("aPhi") - cur;
-    frameA();
-  });
+  $("aPhi").addEventListener("input", () => { const cur = ((aAngle % 360) + 360) % 360; aAngle += val("aPhi") - cur; frameA(); });
   $("aForces").addEventListener("input", frameA);
   $("aDa").addEventListener("input", () => { if (val("aDa") > 0 && view === "all") setView("mesh"); frameA(); clashA(); });
-  ["aM", "aU", "aS", "aPsi", "aK"].forEach(id =>
-    $(id).addEventListener("input", () => { solReset("a"); aTried = null; calcA(); }));
+  ["aM", "aU", "aS", "aPsi", "aK"].forEach(id => $(id).addEventListener("input", () => { solReset("a"); aTried = null; calcA(); }));
   solBind("a", specA);
   copy($("aCopy"), $("aFp"));
+  $("aCsv").addEventListener("click", () => A && saveCsv(`LR2_A_${stuNo ? "N" + stuNo : "example"}_params.csv`, aCsvRows()));
 
   /* ---------- Б: конічна ---------- */
   let B = null, bTried = null;
-
-  /* ---------- що студент рахує сам у варіанті Б ---------- */
   const bCand = () => SIM.MODS.filter(v => v >= 0.5 * B.meMin && v <= 3 * B.meMin);
   const specB = () => [
     { id: "de2min", short: "d_e2,min, мм", lbl: "Зовнішній діаметр колеса з умови контактної міцності d_e2,min, мм",
@@ -780,8 +753,7 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
     { id: "me", short: "добір модуля m_e", lbl: "Який зовнішній коловий модуль m_e беремо?",
       form: "найменший стандартний модуль (ряд ISO 54), не менший за m_e,min = d_e2,min / z₂. Натискайте — симулятор скаже, чи годиться",
       ref: () => B.me, show: () => `m_e = ${g(B.me)} мм (m_e,min = ${f(B.meMin, 3)} мм)`,
-      chips: () => bCand().map(v =>
-        `<button type="button" data-k="${v}"${bTried && bTried.has(v) ? ` class="${v === B.me ? "" : "fail"}"` : ""}>${g(v)}</button>`).join(""),
+      chips: () => bCand().map(v => `<button type="button" data-k="${v}"${bTried && bTried.has(v) ? ` class="${v === B.me ? "" : "fail"}"` : ""}>${g(v)}</button>`).join(""),
       pick: (v, st) => {
         st.tries++; bTried = bTried || new Set(); bTried.add(v);
         if (v < B.meMin - 1e-9) { st.cls = "bad"; st.msg = `${g(v)} мм замалий: тоді d_e2 = ${g(v * B.z2)} мм — менше за d_e2,min, міцність не забезпечено.`; }
@@ -789,15 +761,24 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
         else { st.done = true; st.cls = "ok"; st.msg = ""; }
       } },
     { id: "delta1", short: "δ₁, град", lbl: "Кут початкового конуса шестірні δ₁, град",
-      form: "tg δ₁ = z₁ / z₂   (δ₂ = 90° − δ₁)",
+      form: "tg δ₁ = z₁ / z₂ (δ₂ = 90° − δ₁)",
       ref: () => B.delta1, show: () => `δ₁ = ${f(B.delta1, 3)}°` },
     { id: "Re", short: "R_e, мм", lbl: "Зовнішня конусна відстань R_e, мм",
       form: "R_e = 0,5 · m_e · √(z₁² + z₂²)",
       ref: () => B.Re, show: () => `R_e = ${f(B.Re, 2)} мм (тоді b = 0,285 · R_e = ${B.b} мм)` },
     { id: "Ft", short: "F_t, Н", lbl: "Колова сила F_t, Н",
-      form: "F_t = 2000 · M₂ / d_m2,   d_m2 = d_e2 · (1 − 0,5 · b / R_e)",
+      form: "F_t = 2000 · M₂ / d_m2, d_m2 = d_e2 · (1 − 0,5 · b / R_e)",
       ref: () => B.Ft, show: () => `F_t = ${f(B.Ft, 1)} Н` },
   ];
+
+  function bCsvRows() {
+    return [
+      ["zk_1", "", String(B.z1), "Число зубців конічної шестірні"],
+      ["zk_2", "", String(B.z2), "Число зубців конічного колеса"],
+      ["dvk_1", "mm", String(B.dv1), "Діаметр отвору конічної шестірні"],
+      ["dvk_2", "mm", String(B.dv2), "Діаметр отвору конічного колеса"]
+    ];
+  }
 
   function calcB() {
     const i = { M2: val("bM"), u: val("bU"), sH: val("bS"), KH: val("bK"), z1: parseInt($("bZ").value) || 0 };
@@ -823,7 +804,7 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
     const names = [["X", "X"], ["rb", "r<sub>к</sub>"], ["sb", "s<sub>к</sub>"], ["rt", "r<sub>д</sub>"], ["st", "s<sub>д</sub>"]];
     $("bTrap").innerHTML = `<tr><th>Розмір</th><th class="num">Шестірня, зовн.</th><th class="num">Шестірня, внутр.</th><th class="num">Колесо, зовн.</th><th class="num">Колесо, внутр.</th></tr>` +
       names.map(([k, t]) => `<tr><td>${t}</td>` + [[0, 0], [0, 1], [1, 0], [1, 1]].map(([gI, s]) => `<td class="num">${done("b", "Re") ? f(B.trap[gI][s][k], 2) : "?"}</td>`).join("") + "</tr>").join("");
-    $("bFp").textContent = `zk_1  = ${B.z1}\nzk_2  = ${B.z2}\ndvk_1 = ${B.dv1} mm\ndvk_2 = ${B.dv2} mm`;
+    $("bFp").textContent = bCsvRows().map(r => `${r[0]} = ${r[2]}${r[1] ? " " + r[1] : ""}`).join("\n");
     $("bKpis").innerHTML = kpi("Модуль m_e", g(B.me) + " мм") + kpi("z₁ / z₂", B.z1 + " / " + B.z2) +
       kpi("d_e2 / R_e", qr(g(B.de2) + " / " + f(B.Re, 1) + " мм")) + kpi("Сила F_t", mk("b", "Ft", f(B.Ft, 0) + " Н"));
     drawB(B); protoB(B, i, all);
@@ -831,48 +812,48 @@ ${$("aFp").textContent.split("\n").map(l => "   " + l).join("\n")}
   function protoB(B, i, all) {
     const pt = (k, n) => done("b", "Re") ? `(${f(B.P[k][n][0], 2)}; ${f(B.P[k][n][1], 2)})` : "( ?; ? )";
     const tr = (k, s) => { const t = B.trap[k][s], q = x => mkt("b", "Re", x);
-      return `X = ${q(f(t.X, 2))}   r_к = ${q(f(t.rb, 2))}   s_к = ${q(f(t.sb, 2))}   r_д = ${q(f(t.rt, 2))}   s_д = ${q(f(t.st, 2))}`; };
+      return `X = ${q(f(t.X, 2))} r_к = ${q(f(t.rb, 2))} s_к = ${q(f(t.sb, 2))} r_д = ${q(f(t.rt, 2))} s_д = ${q(f(t.st, 2))}`; };
     const d1t = x => mkt("b", "delta1", x), rt = x => mkt("b", "Re", x), ft = x => mkt("b", "Ft", x);
     $("bPr").textContent = head("Б (конічна прямозуба передача)") + `
 0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
-${specB().map(q => `   ${q.short.padEnd(18)} — ${solHow("b", q.id)}`).join("\n")}
+${specB().map(q => ` ${q.short.padEnd(18)} — ${solHow("b", q.id)}`).join("\n")}
 
 1. ВХІДНІ ДАНІ
-   M2 = ${g(i.M2)} Н·м      u = ${g(i.u)}      z1 = ${i.z1}
-   [sigma_H] = ${g(i.sH)} МПа   K_Hb = ${g(i.KH)}   [tau] = 25 МПа
+ M2 = ${g(i.M2)} Н·м u = ${g(i.u)} z1 = ${i.z1}
+ [sigma_H] = ${g(i.sH)} МПа K_Hb = ${g(i.KH)} [tau] = 25 МПа
 
 2. РОЗМІРИ
-   d_e2,min = ${f(B.de2min, 2)} мм      z2 = ${B.z2}   u_д = ${f(B.ud, 3)} (відхилення ${f(B.du, 2)} %)
-   m_e: найменший ${f(B.meMin, 3)} -> стандартний ${g(B.me)} мм
-   d_e1 = ${g(B.de1)}   d_e2 = ${g(B.de2)} мм
-   delta1 = ${d1t(f(B.delta1, 3))}°   delta2 = ${d1t(f(B.delta2, 3))}°
-   R_e = ${rt(f(B.Re, 2))} мм   b = ${rt(B.b)} мм   d_m1 = ${rt(f(B.dm1, 2))}   d_m2 = ${rt(f(B.dm2, 2))} мм
+ d_e2,min = ${f(B.de2min, 2)} мм z2 = ${B.z2} u_д = ${f(B.ud, 3)} (відхилення ${f(B.du, 2)} %)
+ m_e: найменший ${f(B.meMin, 3)} -> стандартний ${g(B.me)} мм
+ d_e1 = ${g(B.de1)} d_e2 = ${g(B.de2)} мм
+ delta1 = ${d1t(f(B.delta1, 3))}° delta2 = ${d1t(f(B.delta2, 3))}°
+ R_e = ${rt(f(B.Re, 2))} мм b = ${rt(B.b)} мм d_m1 = ${rt(f(B.dm1, 2))} d_m2 = ${rt(f(B.dm2, 2))} мм
 
 3. СИЛИ, Н
-   F_t = ${ft(f(B.Ft, 1))}   F_r1 = F_a2 = ${mkt2("b", "Ft", "delta1", f(B.Fr1, 1))}   F_a1 = F_r2 = ${mkt2("b", "Ft", "delta1", f(B.Fa1, 1))}
+ F_t = ${ft(f(B.Ft, 1))} F_r1 = F_a2 = ${mkt2("b", "Ft", "delta1", f(B.Fr1, 1))} F_a1 = F_r2 = ${mkt2("b", "Ft", "delta1", f(B.Fa1, 1))}
 
 4. ВАЛИ
-   момент шестірні M1 = ${f(B.M1, 2)} Н·м;  отвори: d_в1 = ${B.dv1} мм   d_в2 = ${B.dv2} мм
+ момент шестірні M1 = ${f(B.M1, 2)} Н·м; отвори: d_в1 = ${B.dv1} мм d_в2 = ${B.dv2} мм
 
 5. ПЕРЕВІРКИ
-${B.checks.map(c => "   " + (c[0] ? "+" : "-") + " " + plain(c[1]) + " — " + okw(c[0])).join("\n")}
+${B.checks.map(c => " " + (c[0] ? "+" : "-") + " " + plain(c[1]) + " — " + okw(c[0])).join("\n")}
 
 6. ЗАГОТОВКИ: ТОЧКИ ОСЬОВОГО ПЕРЕРІЗУ (x; r), мм
-   шестірня: P1 ${pt(0, 0)}  P2 ${pt(0, 1)}  P3 ${pt(0, 2)}  P4 ${pt(0, 3)}  P5 ${pt(0, 4)}
-   колесо:   P1 ${pt(1, 0)}  P2 ${pt(1, 1)}  P3 ${pt(1, 2)}  P4 ${pt(1, 3)}  P5 ${pt(1, 4)}
-   для ескізу: x12 = x(P1), r2, x3, r3, x45 = x(P5), r4
+ шестірня: P1 ${pt(0, 0)} P2 ${pt(0, 1)} P3 ${pt(0, 2)} P4 ${pt(0, 3)} P5 ${pt(0, 4)}
+ колесо: P1 ${pt(1, 0)} P2 ${pt(1, 1)} P3 ${pt(1, 2)} P4 ${pt(1, 3)} P5 ${pt(1, 4)}
+ для ескізу: x12 = x(P1), r2, x3, r3, x45 = x(P5), r4
 
 7. ЗАПАДИНИ: ТРАПЕЦІЇ, мм
-   шестірня, зовнішня:  ${tr(0, 0)}
-   шестірня, внутрішня: ${tr(0, 1)}
-   колесо, зовнішня:    ${tr(1, 0)}
-   колесо, внутрішня:   ${tr(1, 1)}
+ шестірня, зовнішня: ${tr(0, 0)}
+ шестірня, внутрішня: ${tr(0, 1)}
+ колесо, зовнішня: ${tr(1, 0)}
+ колесо, внутрішня: ${tr(1, 1)}
 
 8. ПАРАМЕТРИ ДЛЯ FUSION (Modify -> Change Parameters)
-${$("bFp").textContent.split("\n").map(l => "   " + l).join("\n")}
+${$("bFp").textContent.split("\n").map(l => " " + l).join("\n")}
 
 9. ДОСЛІД: z1 ВІД 17 ДО 25
-${all.map(c => `   z1 = ${c.z}:  d_e2 = ${g(c.de2)} мм  ${c.ok ? "" : "(не проходить перевірок)"}`).join("\n")}
+${all.map(c => ` z1 = ${c.z}: d_e2 = ${g(c.de2)} мм ${c.ok ? "" : "(не проходить перевірок)"}`).join("\n")}
 
 ВИСНОВОК (написати самому): ________________________________________
 `;
@@ -885,7 +866,6 @@ ${all.map(c => `   z1 = ${c.z}:  d_e2 = ${g(c.de2)} мм  ${c.ok ? "" : "(не �
     const d1 = B.delta1 * Math.PI / 180, ex = B.Re * Math.cos(d1), ey = B.Re * Math.sin(d1), k = 1 - B.b / B.Re, dash = `stroke="var(--ink)" stroke-width="${.25 * u}" stroke-dasharray="${3 * u} ${u} ${.5 * u} ${u}" opacity="0.65"`;
     const gs = (B.me * 4).toFixed(2);
     const phi1 = bAngle * Math.PI / 180, phi2 = -phi1 * (B.z1 / B.z2);
-    // Твірні зубців на конусах шестірні та колеса для візуалізації обертання
     let lines1 = "", lines2 = "";
     for (let t = 0; t < B.z1; t++) {
       const a = phi1 + 2 * Math.PI * t / B.z1, sA = Math.sin(a);
@@ -923,18 +903,13 @@ ${all.map(c => `   z1 = ${c.z}:  d_e2 = ${g(c.de2)} мм  ${c.ok ? "" : "(не �
     if (bPlaying) return stop();
     bPlaying = true; bLast = performance.now(); $("bPlay").setAttribute("aria-pressed", "true"); $("bPlay").textContent = "❚❚ Зупинити"; bRaf = requestAnimationFrame(tickB);
   });
-  $("bPhi").addEventListener("input", () => {
-    const cur = ((bAngle % 360) + 360) % 360;
-    bAngle += val("bPhi") - cur;
-    drawB(B);
-  });
-  ["bM", "bU", "bS", "bK", "bZ"].forEach(id =>
-    $(id).addEventListener("input", () => { solReset("b"); bTried = null; calcB(); }));
+  $("bPhi").addEventListener("input", () => { const cur = ((bAngle % 360) + 360) % 360; bAngle += val("bPhi") - cur; drawB(B); });
+  ["bM", "bU", "bS", "bK", "bZ"].forEach(id => $(id).addEventListener("input", () => { solReset("b"); bTried = null; calcB(); }));
   solBind("b", specB);
   $("bChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("bZ").value = b.dataset.z; solReset("b"); bTried = null; calcB(); } });
   copy($("bCopy"), $("bFp"));
+  $("bCsv").addEventListener("click", () => B && saveCsv(`LR2_B_${stuNo ? "N" + stuNo : "example"}_params.csv`, bCsvRows()));
 
-  /* ---------- варіант за номером у списку ---------- */
   $("vGo").addEventListener("click", () => {
     const n = Math.round(parseFloat($("vNo").value));
     if (!(n >= 1 && n <= 40)) { $("vBadge").className = "vbadge"; $("vBadge").textContent = "Введіть номер у списку від 1 до 40."; return; }
@@ -955,14 +930,8 @@ ${all.map(c => `   z1 = ${c.z}:  d_e2 = ${g(c.de2)} мм  ${c.ok ? "" : "(не �
     if (pwd === null) return;
     const s = pwd.trim() + "dm_unum_salt";
     let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 0x01000193) >>> 0;
-    }
-    if (h !== 3102783417) {
-      alert("Невірний пароль!");
-      return;
-    }
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    if (h !== 3102783417) { alert("Невірний пароль!"); return; }
     specA().forEach(q => { const st = sv("a", q.id); st.done = true; });
     specB().forEach(q => { const st = sv("b", q.id); st.done = true; });
     calcA(); calcB();
