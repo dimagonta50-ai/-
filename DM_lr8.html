@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛР 8 · Симулятор запобіжної муфти та корпусної деталі</title>
+<style>
+:root{
+ --bg:#eef2f7; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --field:#f1f5f9;
+ --pin:#1d4ed8; --pin-2:#3b82f6; --pin-fill:#dbeafe; --wheel:#b45309; --wheel-2:#d97706; --wheel-fill:#fef3c7;
+ --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --warn:#b45309; --warn-bg:#fef3c7;
+ --code:#0f172a; --code-ink:#e2e8f0;
+ --shadow:0 6px 22px -6px rgba(15,23,42,.09),0 2px 6px -2px rgba(15,23,42,.05);
+ --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+ --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
+ --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --warn:#fbbf24; --warn-bg:#422006;
+ --code:#090d16; --code-ink:#e2e8f0; --shadow:0 8px 26px -4px rgba(0,0,0,.5); color-scheme:dark
+}}
+:root[data-theme="dark"]{
+ --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
+ --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --warn:#fbbf24; --warn-bg:#422006;
+ --code:#090d16; --code-ink:#e2e8f0; --shadow:0 8px 26px -4px rgba(0,0,0,.5); color-scheme:dark
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 36px;display:flex;flex-direction:column;gap:18px}
+header.top-header{
+ background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--pin);
+ border-radius:14px;padding:18px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px
+}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.eyebrow{margin:0;font-size:.75rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--pin)}
+h1{margin:2px 0 4px;font-size:1.5rem;line-height:1.22;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:78ch;font-size:.92rem}
+h2{margin:0;font-size:.98rem;font-weight:750;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h2::before{content:"";display:inline-block;width:4px;height:15px;border-radius:2px;background:var(--pin);flex:0 0 auto}
+sub,sup{font-size:.72em;line-height:0}
+.variant{
+ display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:4px;
+ padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--field)
+}
+.variant label{display:block;font-size:.8rem;font-weight:650;color:var(--muted)}
+.variant input{width:130px;margin-top:4px}
+.variant .go{background:var(--pin);border-color:var(--pin);color:#fff;padding:8px 16px}
+.variant .go:hover{filter:brightness(1.1)}
+.vbadge{margin:0;flex:1 1 300px;min-width:240px;font-size:.87rem;color:var(--muted)}
+.vbadge b{color:var(--ink)}
+.vbadge.set{color:var(--ink);font-weight:600}
+.tabs-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
+.tabs{display:inline-flex;gap:5px;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:11px;flex-wrap:wrap}
+.tabs button{
+ font:inherit;font-size:.9rem;font-weight:650;padding:8px 16px;border:0;border-radius:8px;
+ background:transparent;color:var(--muted);cursor:pointer;transition:all .16s ease
+}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--pin);color:#fff;box-shadow:0 2px 8px rgba(29,78,216,.28)}
+.theme-btn{
+ font:inherit;font-size:.83rem;font-weight:650;padding:7px 12px;border:1px solid var(--line);
+ border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;transition:all .15s ease
+}
+.theme-btn:hover{border-color:var(--pin)}
+.pane{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.pane{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{
+ background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px;
+ display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:var(--shadow)
+}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields .wide{grid-column:1/-1}
+label{display:block;font-size:.8rem;font-weight:650;color:var(--muted)}
+label>input,label>select{display:block;margin-top:4px;font-weight:550}
+input[type=number],select{
+ width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
+ background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;
+ transition:border-color .15s,box-shadow .15s
+}
+input[type=number]:focus,select:focus{outline:none;border-color:var(--pin);box-shadow:0 0 0 3px rgba(59,130,246,.22)}
+input[type=range]{width:100%;accent-color:var(--pin);cursor:pointer}
+button.btn{
+ font:inherit;font-size:.87rem;font-weight:650;padding:8px 14px;border:1px solid var(--line);
+ border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;transition:all .15s ease
+}
+button.btn:hover{border-color:var(--pin);background:var(--surface-2)}
+button.btn[aria-pressed="true"]{background:var(--pin);border-color:var(--pin);color:#fff}
+:focus-visible{outline:2px solid var(--pin);outline-offset:2px}
+.hint{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{
+ background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+ display:flex;flex-direction:column;gap:2px
+}
+.kpi span{font-size:.75rem;font-weight:650;color:var(--muted);letter-spacing:.01em}
+.kpi strong{font-size:1.05rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.stage-box{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--field)}
+.stage-box svg{display:block;width:100%;height:auto;background:transparent}
+.card>svg{display:block;width:100%;height:auto;max-height:240px;background:var(--field);border:1px solid var(--line);border-radius:10px}
+.legend-bar{
+ display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:8px 12px;
+ background:var(--surface-2);border-top:1px solid var(--line);font-size:.77rem;color:var(--muted)
+}
+.legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.swatch{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(15,23,42,.2)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.row .grow{flex:1 1 180px;min-width:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:nth-child(even) td{background:var(--surface-2)}
+th{font-size:.77rem;color:var(--muted);font-weight:650;background:var(--surface-2)}
+td.num,th.num{text-align:right;white-space:nowrap;font-weight:650;font-family:var(--mono);font-size:.85rem}
+tr.good td{color:var(--ok);font-weight:650;background:var(--ok-bg)}
+tr.no td{color:var(--muted)}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;font-size:.85rem}
+.checks li{padding:8px 11px;border-radius:9px;font-weight:650;display:flex;align-items:center;gap:7px}
+.checks .ok{color:var(--ok);background:var(--ok-bg)}
+.checks .bad{color:var(--bad);background:var(--bad-bg)}
+.checks li.wait{color:var(--muted);font-weight:500;background:var(--field);border:1px dashed var(--line)}
+pre.proto{
+ margin:0;padding:13px 15px;background:var(--code);color:var(--code-ink);border-radius:10px;
+ font:.82rem/1.55 var(--mono);overflow-x:auto;border:1px solid var(--line);white-space:pre-wrap
+}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{
+ font:inherit;font-size:.82rem;line-height:1.3;padding:7px 10px;border:1px solid var(--line);
+ border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;text-align:center;
+ font-variant-numeric:tabular-nums;transition:all .15s ease
+}
+.chips button:hover{border-color:var(--pin)}
+.chips button small{display:block;color:var(--muted);font-size:.73rem;margin-top:2px}
+.chips button[aria-pressed="true"]{border-color:var(--pin);background:var(--pin-fill);box-shadow:inset 0 0 0 1px var(--pin)}
+.chips button.fail{opacity:.55}
+/* Step progress tracker (крокомір) */
+.prog-wrap{display:flex;flex-direction:column;gap:6px}
+.prog-head{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
+.prog-head strong{color:var(--pin)}
+.prog-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.prog-seg{height:7px;border-radius:99px;background:var(--line);transition:background .25s ease}
+.prog-seg.done{background:var(--ok)}
+.prog-seg.now{background:var(--pin)}
+/* Safety & utilization gauges */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.meter{
+ background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+ display:flex;flex-direction:column;gap:5px
+}
+.meter-top{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:650}
+.meter-top span{color:var(--muted)}
+.meter-top strong{font-family:var(--mono);font-size:.8rem}
+.meter-bar{height:7px;border-radius:99px;background:var(--field);overflow:hidden;border:1px solid var(--line)}
+.meter-fill{height:100%;border-radius:99px;transition:width .3s ease}
+.meter-fill.ok{background:var(--ok)}
+.meter-fill.warn{background:var(--warn)}
+.meter-fill.bad{background:var(--bad)}
+/* Solve list */
+.solve{list-style:none;margin:0;padding:0;display:grid;gap:9px;counter-reset:st}
+.solve li{counter-increment:st;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface-2);transition:border-color .2s,background .2s}
+.solve li.now{border-color:var(--pin);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
+.solve li.locked{opacity:.52}
+.solve li.done{border-color:var(--ok);background:var(--ok-bg)}
+.solve .slab{font-weight:700;font-size:.89rem;color:var(--ink)}
+.solve .slab::before{content:counter(st) ". "}
+.solve .sform{display:block;font-weight:450;color:var(--muted);font-size:.79rem;margin-top:2px;font-variant-numeric:tabular-nums}
+.solve .srow{display:flex;gap:6px;align-items:center;margin-top:7px}
+.solve .srow input{flex:1 1 80px;min-width:0;padding:7px 9px}
+.solve .srow .btn{padding:7px 12px;font-size:.83rem;white-space:nowrap;background:var(--pin);border-color:var(--pin);color:#fff}
+.solve .srow .btn:hover{filter:brightness(1.1)}
+.solve .chips{margin-top:7px}
+.solve .sv{margin:6px 0 0;font-size:.83rem;font-weight:650}
+.solve .sv.ok{color:var(--ok)}
+.solve .sv.bad{color:var(--bad)}
+.solve .sv.note{color:var(--muted);font-weight:450}
+.solve .shelp{display:block;margin-top:6px;background:none;border:0;padding:0;color:var(--muted);font:inherit;font-size:.79rem;text-decoration:underline;cursor:pointer}
+.solve .shelp:hover{color:var(--bad)}
+.lock{border-style:dashed;border-width:1.5px;align-items:flex-start}
+.lock h2{color:var(--muted)}
+.jump-btn{display:none;align-self:flex-start;background:var(--ok);border-color:var(--ok);color:#fff}
+@media(max-width:900px){.jump-btn.show{display:inline-flex}}
+b.q{color:var(--bad);font-weight:800}
+.exp-summary{width:100%;margin:6px 0 0;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:.83rem;color:var(--ink)}
+.svg-ink{fill:var(--ink)} .svg-muted{fill:var(--muted)}
+.svg-halo{paint-order:stroke;stroke:var(--field);stroke-width:3px;stroke-linejoin:round}
+footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 16px;text-align:center}
+@media(max-width:540px){
+ main{padding:10px 10px 26px}
+ header.top-header,.card{padding:13px}
+ h1{font-size:1.25rem}
+ .fields{grid-template-columns:1fr}
+ .tabs{width:100%}.tabs button{flex:1 1 auto;text-align:center;padding:8px 10px;font-size:.84rem}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top-header">
+ <div class="header-top">
+ <div>
+ <p class="eyebrow">Деталі машин та ПТМ · лабораторна робота № 8</p>
+ <h1>Симулятор запобіжної муфти та корпусної деталі</h1>
+ </div>
+ <button type="button" class="theme-btn" id="themeBtn" title="Перемкнути тему">◐ Тема</button>
+ </div>
+ <p class="lead">Введіть свій номер у списку — симулятор відкриє ваш варіант і підставить вихідні дані.
+ П'ять ключових величин ви рахуєте самі за таблицею 8.2 (варіант А) або 8.3 (Б) і вводите в картку
+ «Ваш розрахунок». Добір зі стандартного ряду відкриває креслення, шкали запасів, параметри Fusion і протокол.</p>
+ <div class="variant">
+ <label>№ у списку групи<input id="vNo" type="number" min="1" max="40" step="1" placeholder="напр. 7"></label>
+ <button type="button" class="btn go" id="vGo">Відкрити мій варіант</button>
+ <p class="vbadge" id="vBadge">Непарний номер у списку — <b>варіант А</b> (запобіжна муфта зі зрізним штифтом і Motion Study), парний — <b>варіант Б</b> (корпусна деталь редуктора).</p>
+ </div>
+ <div class="tabs-bar">
+ <div class="tabs" role="tablist">
+ <button type="button" role="tab" id="tabA" aria-controls="paneA" aria-selected="true">А. Запобіжна муфта</button>
+ <button type="button" role="tab" id="tabB" aria-controls="paneB" aria-selected="false">Б. Корпусна деталь</button>
+ </div>
+ </div>
+</header>
+
+<!-- ================= А. ЗАПОБІЖНА МУФТА ================= -->
+<section class="pane" id="paneA" role="tabpanel" aria-labelledby="tabA">
+ <div class="col">
+ <div class="card">
+ <h2>Вхідні дані</h2>
+ <div class="fields">
+ <label>Номінальний момент T, Н·м<input id="aT" type="number" value="124" step="10" min="30"></label>
+ <label>Частота обертання n, об/хв<input id="aN" type="number" value="270" step="10" min="50"></label>
+ <label>Коефіцієнт пуску K<sub>п</sub><input id="aKp" type="number" value="1.35" step="0.05" min="1" max="1.6"></label>
+ <label>Коефіцієнт захисту K<sub>з</sub><input id="aKz" type="number" value="2.5" step="0.1" min="1.5" max="3"></label>
+ <label>Діаметр вала d, мм<input id="aD" type="number" value="30" step="1" min="16" max="90"></label>
+ <label>Матеріал штифта<select id="aMat"></select></label>
+ </div>
+ <p class="hint" id="aHint"></p>
+ </div>
+ <div class="card">
+ <h2>Вікно спрацювання</h2>
+ <svg id="aScheme" role="img" aria-label="Вікно моменту спрацювання запобіжної муфти"></svg>
+ <p class="hint">Штифт не має зрізатися на пуску (T<sub>р</sub> = K<sub>п</sub>·T), але мусить зрізатися раніше за межу міцності привода (T<sub>доп</sub> = K<sub>з</sub>·T).</p>
+ </div>
+ <div class="card">
+ <h2>Ваш розрахунок</h2>
+ <div class="prog-wrap" id="aProg"></div>
+ <p class="hint">Рахуйте за формулами таблиці 8.2 методички. Добір діаметра штифта з ISO 2338 відкриває праву колонку.</p>
+ <ol class="solve" id="aSolve"></ol>
+ <button type="button" class="btn jump-btn" id="aJump">↓ Перейти до креслення і протоколу</button>
+ </div>
+ </div>
+
+ <div class="col">
+ <div class="card lock" id="aLock" hidden>
+ <h2>Відкриється після добору діаметра штифта</h2>
+ <p class="hint">Креслення муфти, ряд штифтів, індикатори вікна, завдання Motion Study, параметри Fusion і протокол з'являться після пунктів 1–3 ліворуч.</p>
+ </div>
+ <div id="aStage" class="col">
+ <div class="card">
+ <div class="kpis" id="aKpis"></div>
+ <div class="stage-box">
+ <svg id="aSvg" role="img" aria-label="Запобіжна муфта зі зрізним штифтом: вид з торця і розріз"></svg>
+ <div class="legend-bar">
+ <span class="legend-item"><i class="swatch" style="background:var(--surface-2)"></i>Півмуфти (фланець D_muf + маточина d_flan)</span>
+ <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Загартовані втулки</span>
+ <span class="legend-item"><i class="swatch" style="background:var(--bad)"></i>Зрізний штифт і площина зрізу</span>
+ </div>
+ </div>
+ <p class="hint">Півмуфти стикаються фланцями без зазору: площина стику є площиною зрізу штифта.</p>
+ </div>
+ <div class="card">
+ <h2>Індикатори вікна спрацювання та зминання</h2>
+ <div class="meters" id="aMeters"></div>
+ <ul class="checks" id="aChk"></ul>
+ </div>
+ <div class="card">
+ <h2>Ряд штифтів за ISO 2338 (табл. А2.9)</h2>
+ <div class="tablewrap"><table id="aTab"><tbody></tbody></table></div>
+ <p class="hint">Зеленим — діаметри у вікні T<sub>р</sub>…T<sub>доп</sub>. Беруть <b>найменший</b> із них.</p>
+ </div>
+ <div class="card">
+ <h2>Дослід: коефіцієнт захисту</h2>
+ <p class="hint">Клацайте інші значення K<sub>з</sub> (ваш розрахунок не скидається), щоб перевірити, коли вікно зникає:</p>
+ <div class="chips" id="aChips"></div>
+ </div>
+ <div class="card">
+ <h2>Результати розрахунку</h2>
+ <div class="tablewrap"><table><tbody id="aOut"></tbody></table></div>
+ </div>
+ <div class="card">
+ <h2>Динамічна симуляція (Motion Study у Fusion)</h2>
+ <pre class="proto" id="aMot"></pre>
+ </div>
+ <div class="card">
+ <h2>Параметри для Fusion</h2>
+ <pre class="proto" id="aFp"></pre>
+ </div>
+ <div class="card">
+ <h2>Протокол для звіту</h2>
+ <div class="row">
+ <button type="button" class="btn" id="aCopy">Копіювати</button>
+ <button type="button" class="btn" id="aSave">Зберегти .txt</button>
+ </div>
+ <pre class="proto" id="aPr"></pre>
+ </div>
+ </div>
+ </div>
+</section>
+
+<!-- ================= Б. КОРПУСНА ДЕТАЛЬ ================= -->
+<section class="pane" id="paneB" role="tabpanel" aria-labelledby="tabB" hidden>
+ <div class="col">
+ <div class="card">
+ <h2>Вхідні дані</h2>
+ <div class="fields">
+ <label>Міжосьова відстань a<sub>w</sub>, мм<input id="bAw" type="number" value="71" step="5" min="50" max="500"></label>
+ <label>Момент на тихохідному валу T₂, Н·м<input id="bT2" type="number" value="100" step="10" min="30"></label>
+ <label>Тип корпусу<select id="bHt"></select></label>
+ <label>Клас міцності болтів<select id="bCl"></select></label>
+ </div>
+ <p class="hint" id="bHint"></p>
+ </div>
+ <div class="card">
+ <h2>Розрахункова схема</h2>
+ <svg id="bScheme" role="img" aria-label="Схема навантаження фундаментних болтів корпусу"></svg>
+ <p class="hint">Реактивний момент T₂ врівноважується парою сил на двох рядах фундаментних болтів (відстань L<sub>б</sub>).</p>
+ </div>
+ <div class="card">
+ <h2>Ваш розрахунок</h2>
+ <div class="prog-wrap" id="bProg"></div>
+ <p class="hint">Рахуйте за таблицею 8.3 методички. Добір різьби болтів із табл. А2.8 відкриває праву колонку.</p>
+ <ol class="solve" id="bSolve"></ol>
+ <button type="button" class="btn jump-btn" id="bJump">↓ Перейти до креслення і протоколу</button>
+ </div>
+ </div>
+
+ <div class="col">
+ <div class="card lock" id="bLock" hidden>
+ <h2>Відкриється після добору різьби фундаментних болтів</h2>
+ <p class="hint">Розріз корпусу, таблиця різьб, конструктивні розміри, параметри Fusion і протокол з'являться після пунктів 1–3 ліворуч.</p>
+ </div>
+ <div id="bStage" class="col">
+ <div class="card">
+ <div class="kpis" id="bKpis"></div>
+ <div class="stage-box">
+ <svg id="bSvg" role="img" aria-label="Корпус редуктора в розрізі: стінка, фланці, лапи, болти"></svg>
+ <div class="legend-bar">
+ <span class="legend-item"><i class="swatch" style="background:var(--surface-2)"></i>Корпус (δ) і кришка (δ₁)</span>
+ <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Фланці роз'єму (b, b₁)</span>
+ <span class="legend-item"><i class="swatch" style="background:var(--bad)"></i>Фундаментні болти (L_б)</span>
+ </div>
+ </div>
+ <p class="hint">Площина роз'єму проходить по осях валів (a<sub>w</sub>); усі товщини корпусу прив'язані до δ.</p>
+ </div>
+ <div class="card">
+ <h2>Індикатори кріплення й стику</h2>
+ <div class="meters" id="bMeters"></div>
+ <ul class="checks" id="bChk"></ul>
+ </div>
+ <div class="card">
+ <h2>Метричні різьби ISO 261/724 (табл. А2.8)</h2>
+ <div class="tablewrap"><table id="bTab"><tbody></tbody></table></div>
+ <p class="hint">У формулі M<sub>зат</sub> = 0,2·d₁·F<sub>зат</sub>/1000 підставляють зовнішній діаметр d (наприклад, 16 мм для M16).</p>
+ </div>
+ <div class="card">
+ <h2>Дослід: міжосьова відстань</h2>
+ <p class="hint">Клацайте інші значення a<sub>w</sub> (ваш розрахунок не скидається), щоб перевірити ріст товщини стінки й різьби:</p>
+ <div class="chips" id="bChips"></div>
+ </div>
+ <div class="card">
+ <h2>Результати розрахунку</h2>
+ <div class="tablewrap"><table><tbody id="bOut"></tbody></table></div>
+ </div>
+ <div class="card">
+ <h2>Конструктивні розміри корпусу</h2>
+ <div class="tablewrap"><table><tbody id="bGeo"></tbody></table></div>
+ </div>
+ <div class="card">
+ <h2>Параметри для Fusion</h2>
+ <pre class="proto" id="bFp"></pre>
+ </div>
+ <div class="card">
+ <h2>Протокол для звіту</h2>
+ <div class="row">
+ <button type="button" class="btn" id="bCopy">Копіювати</button>
+ <button type="button" class="btn" id="bSave">Зберегти .txt</button>
+ </div>
+ <pre class="proto" id="bPr"></pre>
+ </div>
+ </div>
+ </div>
+</section>
+<footer>Уманський національний університет · Кафедра агроінженерії · Деталі машин та ПТМ · Працює офлайн після збереження</footer>
+</main>
+
+<script>var SIM = (function () {
+ var LAB = 8;
+ var R40 = [16,17,18,19,20,21,22,24,25,26,28,30,32,34,36,38,40,42,45,48,50,52,55,60,
+ 63,65,70,71,75,80,85,90];
+ var PINS = [2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 25];
+ var THREADS = [["M8", 8, 1.25, 6.647, 36.6], ["M10", 10, 1.5, 8.376, 58.0],
+ ["M12", 12, 1.75, 10.106, 84.3], ["M14", 14, 2.0, 11.835, 115.0],
+ ["M16", 16, 2.0, 13.835, 157.0], ["M20", 20, 2.5, 17.294, 245.0],
+ ["M24", 24, 3.0, 20.752, 353.0], ["M30", 30, 3.5, 26.211, 561.0],
+ ["M36", 36, 4.0, 31.670, 817.0]];
+ var PIN_MATS = [["сталь 20", 240], ["сталь 45", 360], ["сталь 40Х", 480]];
+ var BOLT_CL = [["4.6", 400, 240], ["5.8", 500, 400], ["8.8", 800, 640]];
+ var HTYPES = [["ливарний", 0.025, 1.0, 8], ["зварний", 0.040, 2.0, 6]];
+ var AW = [63, 71, 80, 90, 100, 112, 125, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400];
+ var C = { SM: 150, KZAT: 1.5, CHI: 0.25, KTORS: 1.3, KFZ: 0.6 };
+ var KP_SET = [1.25, 1.30, 1.20, 1.35];
+ var KZ_SET = [2.00, 2.20, 1.90, 2.50];
+ var T2_K = [0.90, 1.00, 1.15];
+ var TARGET = [4, 5, 6, 8, 10];
+ function nf(x, k) { return x.toFixed(k).replace(".", ","); }
+ function rh(x) { return Math.round(x); }
+ function nearPin(x) {
+ var best = PINS[0];
+ for (var i = 0; i < PINS.length; i++) if (Math.abs(PINS[i] - x) < Math.abs(best - x)) best = PINS[i];
+ return best;
+ }
+ function geomA(d) {
+ var D0 = 5 * rh(2.2 * d / 5);
+ return { D0: D0, lv: Math.max(10, 5 * rh(0.3 * D0 / 5)),
+ D: 5 * rh(1.6 * D0 / 5), L: 5 * rh(2.6 * d / 5) };
+ }
+ function fuse(i) {
+ var T = i.T, nr = i.nr, Kp = i.Kp, Kz = i.Kz, d = i.d, m = i.mat;
+ var o = { T: T, nr: nr, Kp: Kp, Kz: Kz, d: d, mat: m[0], tau: m[1] };
+ var gg = geomA(d);
+ o.D0 = gg.D0; o.lv = gg.lv; o.D = gg.D; o.L = gg.L;
+ o.Tr = Kp * T; o.Tdop = Kz * T;
+ o.d_req = Math.sqrt(8000 * o.Tdop / (Math.PI * o.tau * o.D0));
+ o.rows = [];
+ for (var j = 0; j < PINS.length; j++) {
+ var dp = PINS[j], F = Math.PI * dp * dp / 4 * o.tau, Ts = F * o.D0 / 2000;
+ o.rows.push({ dp: dp, F: F, Ts: Ts, ok_lo: Ts >= o.Tr - 1e-9,
+ ok_hi: Ts <= o.Tdop + 1e-9, ok: Ts >= o.Tr - 1e-9 && Ts <= o.Tdop + 1e-9 });
+ }
+ var pick = o.rows[o.rows.length - 1];
+ o.found = false;
+ for (var q = 0; q < o.rows.length; q++) if (o.rows[q].ok) { pick = o.rows[q]; o.found = true; break; }
+ o.dp = pick.dp; o.F = pick.F; o.Ts = pick.Ts;
+ o.sig_sm = o.F / (o.dp * o.lv);
+ o.k_sm = C.SM / o.sig_sm; o.k_lo = o.Ts / o.Tr; o.k_hi = o.Tdop / o.Ts;
+ o.checks = [
+ [o.Ts >= o.Tr - 1e-9, "не зрізається в роботі: T_спр = " + nf(o.Ts, 2) + " ≥ T_р = " + nf(o.Tr, 2) + " Н·м"],
+ [o.Ts <= o.Tdop + 1e-9, "спрацює вчасно: T_спр = " + nf(o.Ts, 2) + " ≤ T_доп = " + nf(o.Tdop, 2) + " Н·м"],
+ [o.sig_sm <= C.SM + 1e-9, "зминання втулки: σ_зм = " + nf(o.sig_sm, 2) + " ≤ [σ_зм] = 150 МПа"]
+ ];
+ o.l_pm = rh(0.5 * o.L);
+ o.d_vt = 5 * rh(2 * o.dp / 5);
+ o.d_fl = 5 * rh(1.25 * o.D0 / 5);
+ return o;
+ }
+ function housing(i) {
+ var aw = i.aw, T2 = i.T2, cl = i.cl, ht = i.ht;
+ var o = { aw: aw, T2: T2, cl: cl[0], sig_v: cl[1], sig_t: cl[2], ht: ht[0] };
+ o.Lb = 10 * rh(1.6 * aw / 10);
+ o.zb = aw <= 160 ? 4 : 6;
+ o.dl = Math.max(ht[3], rh(ht[1] * aw + ht[2]));
+ o.d1_req = 0.036 * aw + 12;
+ o.rows = THREADS.map(function (t) {
+ return { name: t[0], d: t[1], P: t[2], d1: t[3], As: t[4], ok: t[1] >= o.d1_req - 1e-9 };
+ });
+ var pick = o.rows[o.rows.length - 1];
+ for (var q = 0; q < o.rows.length; q++) if (o.rows[q].ok) { pick = o.rows[q]; break; }
+ o.name = pick.name; o.d1 = pick.d; o.P = pick.P; o.As = pick.As;
+ o.Fv = 2000 * T2 / (o.Lb * o.zb);
+ o.Fzat = C.KFZ * o.sig_t * o.As;
+ o.Fmin = C.KZAT * (1 - C.CHI) * o.Fv;
+ o.Fcalc = o.Fzat + C.CHI * o.Fv;
+ o.sig_r = C.KTORS * o.Fcalc / o.As;
+ o.sig_lim = 0.8 * o.sig_t;
+ o.M_zat = 0.2 * o.d1 * o.Fzat / 1000;
+ o.k_st = o.Fzat / o.Fmin; o.k_r = o.sig_lim / o.sig_r;
+ o.checks = [
+ [o.Fzat >= o.Fmin - 1e-9, "стик не розкривається: F_зат = " + nf(o.Fzat, 0) + " ≥ " + nf(o.Fmin, 1) + " Н"],
+ [o.sig_r <= o.sig_lim + 1e-9, "болт не перевантажений: σ_р = " + nf(o.sig_r, 2) + " ≤ 0,8·σ_т = " + nf(o.sig_lim, 0) + " МПа"],
+ [o.d1 >= o.d1_req - 1e-9, "різьба не менша за розрахункову: " + o.d1 + " ≥ " + nf(o.d1_req, 3) + " мм"]
+ ];
+ o.dl1 = rh(0.9 * o.dl); o.b = rh(1.5 * o.dl); o.b1 = rh(1.35 * o.dl);
+ o.p = rh(2.35 * o.dl);
+ var near = function (x) {
+ var best = THREADS[0];
+ for (var k = 0; k < THREADS.length; k++)
+ if (Math.abs(THREADS[k][1] - x) < Math.abs(best[1] - x)) best = THREADS[k];
+ return best[0];
+ };
+ o.d2 = near(0.7 * o.d1); o.d3 = near(0.6 * o.d1);
+ o.d2_num = parseFloat(String(o.d2).slice(1));
+ o.d_pin = 0.8 * o.d2_num;
+ o.d_pin_std = nearPin(o.d_pin);
+ o.H = 10 * rh((0.9 * aw + 3 * o.dl) / 10);
+ return o;
+ }
+ function pickDA(T, Kp, Kz, m, tgt) {
+ var dt = Math.pow(T * 1000 / (0.2 * 25), 1 / 3), fit = [];
+ for (var j = 0; j < R40.length; j++) {
+ var d = R40[j];
+ if (d < 0.9 * dt || d > 1.9 * dt) continue;
+ var r = fuse({ T: T, nr: 300, Kp: Kp, Kz: Kz, d: d, mat: m });
+ if (r.Ts >= r.Tr - 1e-9 && r.Ts <= r.Tdop + 1e-9 && r.sig_sm <= C.SM + 1e-9 &&
+ (tgt === null || Math.abs(r.dp - tgt) < 1e-9)) fit.push(d);
+ }
+ return fit.length ? fit[Math.floor(fit.length / 2)] : null;
+ }
+ function inputs(n) {
+ var T = 40 + 12 * n, nr = 200 + 10 * n;
+ var Kp = KP_SET[n % 4], Kz = KZ_SET[n % 4], mat = null, d = null;
+ var tgts = [TARGET[n % 5], null];
+ for (var t = 0; t < tgts.length && d === null; t++)
+ for (var off = 0; off < 3; off++) {
+ var m = PIN_MATS[(n + off) % 3], dd = pickDA(T, Kp, Kz, m, tgts[t]);
+ if (dd !== null) { mat = m; d = dd; break; }
+ }
+ var aw = AW[rh((n - 1) * (AW.length - 1) / 39)];
+ var T2 = 5 * rh(0.02 * aw * aw * T2_K[n % 3] / 5);
+ var cl = BOLT_CL[n % 3], ht = HTYPES[Math.floor(n / 2) % 2];
+ return { n: n, T: T, nr: nr, Kp: Kp, Kz: Kz, d: d, mat: mat,
+ mi: PIN_MATS.indexOf(mat), aw: aw, T2: T2, cl: cl,
+ ci: BOLT_CL.indexOf(cl), ht: ht, hi: HTYPES.indexOf(ht) };
+ }
+ return { LAB: LAB, R40: R40, PINS: PINS, THREADS: THREADS, PIN_MATS: PIN_MATS,
+ BOLT_CL: BOLT_CL, HTYPES: HTYPES, AW: AW, C: C, KP_SET: KP_SET,
+ KZ_SET: KZ_SET, geomA: geomA, inputs: inputs, fuse: fuse, housing: housing };
+})();
+if (typeof module !== "undefined") module.exports = SIM;
+
+if (typeof document !== "undefined") (function () {
+ function svgDefs(uid) {
+ return `<defs>
+ <pattern id="hS_${uid}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+ <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>
+ </pattern>
+ <pattern id="hB_${uid}" width="6" height="6" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+ <line x1="0" y1="0" x2="0" y2="6" stroke="var(--pin)" stroke-opacity=".35" stroke-width="1.2"/>
+ </pattern>
+ <pattern id="hG_${uid}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+ <line x1="0" y1="0" x2="0" y2="7" stroke="var(--wheel)" stroke-opacity=".38" stroke-width="1.3"/>
+ </pattern>
+ <pattern id="hR_${uid}" width="5" height="5" patternUnits="userSpaceOnUse">
+ <path d="M 0 5 L 5 0 M -1 1 L 1 -1 M 4 6 L 6 4" stroke="var(--pin)" stroke-opacity=".42" stroke-width="1"/>
+ </pattern>
+ </defs>`;
+}
+
+ const $ = id => document.getElementById(id);
+const f = (x, k = 1) => x.toFixed(k).replace(".", ",");
+const g = x => String(+x.toFixed(4)).replace(".", ",");
+const d = (x, k) => String(+x.toFixed(k));
+const val = id => parseFloat($(id).value);
+const row = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td>${c === undefined ? "" : `<td class="num">${c}</td>`}</tr>`;
+const kpi = (lbl, v) => `<div class="kpi"><span>${lbl}</span><strong>${v}</strong></div>`;
+const chk = list => list.map(([ok, t, wait]) => wait
+  ? `<li class="wait">… ${t}</li>`
+  : `<li class="${ok ? "ok" : "bad"}">${ok ? "✔" : "✘"} ${t}</li>`).join("");
+const meter = (lbl, valTxt, ratio, wait, invert) => {
+  if (wait) return `<div class="meter"><div class="meter-top"><span>${lbl}</span><strong>?</strong></div><div class="meter-bar"><div class="meter-fill" style="width:0%"></div></div></div>`;
+  const pct = Math.max(4, Math.min(100, ratio * 100));
+  const cls = invert ? (ratio >= 1 ? "ok" : "bad") : (ratio <= 0.8 ? "ok" : ratio <= 1.0001 ? "warn" : "bad");
+  return `<div class="meter"><div class="meter-top"><span>${lbl}</span><strong>${valTxt}</strong></div><div class="meter-bar"><div class="meter-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+};
+const okw = b => b ? "так" : "НІ";
+const NS = 'vector-effect="non-scaling-stroke"';
+const copy = (btn, pre) => btn.addEventListener("click", () => {
+  const done = () => { const t = btn.textContent; btn.textContent = "✔ Скопійовано"; setTimeout(() => btn.textContent = t, 1500); };
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  try { navigator.clipboard.writeText(pre.textContent).then(done, sel); } catch (e) { sel(); }
+});
+const saveTxt = (name, text) => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+};
+let stuNo = null;
+const head = v => `ЛАБОРАТОРНА РОБОТА № ${SIM.LAB} — ВАРІАНТ ${v}\n` +
+  `Студент: ____________________   Група: __________   № у списку: ${stuNo === null ? "____" : stuNo}\n` +
+  `Дата: ____________\n`;
+
+const SOL = { a: {}, b: {} };
+const sv = (v, id) => SOL[v][id] || (SOL[v][id] = { done: false, shown: false, tries: 0, msg: "", cls: "" });
+const done = (v, id) => !!(SOL[v][id] && SOL[v][id].done);
+const mk = (v, id, s) => done(v, id) ? s : '<b class="q">?</b>';
+const mkt = (v, id, s) => done(v, id) ? String(s) : "?";
+const mk2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? s : '<b class="q">?</b>';
+const mkt2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? String(s) : "?";
+const solReset = v => { SOL[v] = {}; };
+function solHow(v, id) {
+  const st = SOL[v][id];
+  return !st || !st.done ? "НЕ ПОРАХОВАНО" :
+    st.shown ? `з підказкою після ${st.tries} спроб` :
+    `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
+}
+function drawSolve(v, spec) {
+  let open = true, h = "", doneCnt = 0;
+  const segs = [];
+  spec.forEach(q => {
+    const st = sv(v, q.id);
+    if (st.done) { doneCnt++; segs.push("done"); }
+    else if (open) { segs.push("now"); }
+    else { segs.push(""); }
+    h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}` +
+      `<span class="sform">${q.form}</span></div>`;
+    if (st.done) h += `<p class="sv ok">${q.show()} — ${solHow(v, q.id)}</p>`;
+    else if (!open) h += `<p class="sv note">спершу виконайте пункт вище</p>`;
+    else {
+      h += q.chips ? `<div class="chips" data-q="${q.id}">${q.chips()}</div>`
+        : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число">` +
+          `<button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
+      if (st.msg) h += `<p class="sv ${st.cls}">${st.msg}</p>`;
+      if (st.tries >= 3 && !q.chips) h += `<button type="button" class="shelp" data-show="${q.id}">не виходить — показати відповідь</button>`;
+    }
+    h += "</li>";
+    if (!st.done) open = false;
+  });
+  $(v + "Solve").innerHTML = h;
+  const pw = $(v + "Prog");
+  if (pw) {
+    pw.innerHTML = `<div class="prog-head"><span>Кроки самостійного розрахунку</span><strong>${doneCnt} / ${spec.length}</strong></div>` +
+      `<div class="prog-steps">${segs.map(c => `<div class="prog-seg ${c}"></div>`).join("")}</div>`;
+  }
+}
+function solBind(v, spec, recalc) {
+  $(v + "Solve").addEventListener("click", e => {
+    const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"),
+      ch = e.target.closest(".chips button");
+    if (go) {
+      const q = spec().find(x => x.id === go.dataset.go);
+      solAnswer(v, q, parseFloat($(v + "Solve").querySelector(`input[data-q="${q.id}"]`).value.replace(",", ".")));
+    } else if (sh) {
+      const st = sv(v, sh.dataset.show); st.done = true; st.shown = true;
+    } else if (ch) {
+      const q = spec().find(x => x.id === ch.closest(".chips").dataset.q);
+      q.pick(ch.dataset.k, sv(v, q.id));
+    } else return;
+    recalc();
+  });
+  $(v + "Solve").addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.dataset.q) {
+      e.preventDefault();
+      $(v + "Solve").querySelector(`[data-go="${e.target.dataset.q}"]`).click();
+    }
+  });
+}
+function gate(v, ok) {
+  $(v + "Lock").hidden = ok;
+  $(v + "Stage").hidden = !ok;
+  const jb = $(v + "Jump");
+  if (jb) jb.classList.toggle("show", ok);
+}
+const sol0 = (v, spec, w) => spec().map(q => `  ${q.short.padEnd(w || 18)} — ${solHow(v, q.id)}`).join("\n");
+
+(function initTheme() {
+  try {
+    const saved = localStorage.getItem("dm_sim_theme");
+    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {}
+  const btn = $("themeBtn");
+  const syncLabel = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
+    btn.textContent = isDark ? "☀ Світла тема" : "☾ Темна тема";
+  };
+  syncLabel();
+  btn.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
+    const next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("dm_sim_theme", next); } catch (e) {}
+    syncLabel();
+  });
+})();
+const tabs = { a: [$("tabA"), $("paneA")], b: [$("tabB"), $("paneB")] };
+function show(k) { for (const x in tabs) { tabs[x][0].setAttribute("aria-selected", x === k); tabs[x][1].hidden = x !== k; } }
+$("tabA").addEventListener("click", () => show("a"));
+$("tabB").addEventListener("click", () => show("b"));
+["a", "b"].forEach(v => {
+  const jb = $(v + "Jump");
+  if (jb) jb.addEventListener("click", () => $(v + "Stage").scrollIntoView({ behavior: "smooth" }));
+});
+
+  function solAnswer(v, q, x) {
+ const st = sv(v, q.id), ref = q.ref();
+ st.tries++;
+ if (!isFinite(x)) { st.cls = "bad"; st.msg = "Уведіть число."; return; }
+ const tol = Math.max(0.005 * Math.abs(ref), q.atol === undefined ? 1e-7 : q.atol);
+ if (Math.abs(x - ref) <= tol) { st.done = true; st.cls = "ok"; st.msg = ""; return; }
+ st.cls = "bad";
+ const k = Math.abs(ref) > 1e-9 ? x / ref : 0;
+ st.msg = (k > 900 && k < 1100) || (k > 0.0009 && k < 0.0011)
+ ? "Не збігається рівно в 1000 разів — перевірте одиниці (Н·м і Н·мм)."
+ : k > 1.8 || (k < 0.55 && k > 0) ? "Не збігається, і дуже сильно. Перевірте формулу й порядок дій."
+ : "Не збігається. Перевірте підставлені числа.";
+ }
+
+ /* ================= А. ЗАПОБІЖНА МУФТА ================= */
+ $("aMat").innerHTML = SIM.PIN_MATS.map((m, k) =>
+ `<option value="${k}">${m[0]} — τ_в = ${g(m[1])} МПа</option>`).join("");
+
+ let A = null, aTried = null, aExpKz = null;
+ const specA = () => [
+ { id: "Tr", short: "T_р, Н·м", lbl: "Робочий максимум T_р, Н·м (нижня межа вікна)",
+ form: "T_р = K_п·T, де K_п — коефіцієнт пускового перевантаження (табл. А3.8)",
+ ref: () => A.Tr, show: () => `T_р = ${f(A.Tr, 2)} Н·м, T_доп = K_з·T = ${f(A.Tdop, 2)} Н·м` },
+ { id: "dreq", short: "d_розр, мм", atol: 0.005,
+ lbl: "Розрахунковий діаметр штифта d_розр, мм (за верхньою межею)",
+ form: "d_розр = √(8000·T_доп / (π·τ_в·D₀))",
+ ref: () => A.d_req, show: () => `d_розр = ${f(A.d_req, 3)} мм при D₀ = ${g(A.D0)} мм` },
+ { id: "dp", short: "добір штифта", lbl: "Який діаметр штифта беремо зі стандартного ряду?",
+ form: "T_спр = (π·d²/4)·τ_в·D₀ / 2000. Оберіть найменший d (ISO 2338), де T_р ≤ T_спр ≤ T_доп",
+ ref: () => A.dp, show: () => `штифт ⌀${g(A.dp)} мм, T_спр = ${f(A.Ts, 2)} Н·м`,
+ chips: () => A.rows.map(r =>
+ `<button type="button" data-k="${r.dp}"${aTried && aTried.has(r.dp) ? ` class="${r.dp === A.dp ? "" : "fail"}"` : ""}>⌀${g(r.dp)} мм<small>${done("a", "dp") ? f(r.Ts, 0) + " Н·м" : "?"}</small></button>`).join(""),
+ pick: (k, st) => {
+ const v = +k, r = A.rows.find(x => Math.abs(x.dp - v) < 1e-9);
+ st.tries++; aTried = aTried || new Set(); aTried.add(v);
+ if (!r.ok_lo)
+ { st.cls = "bad"; st.msg = `⌀${g(v)} мм замалий: зріжеться вже при ${f(r.Ts, 1)} Н·м < T_р = ${f(A.Tr, 1)} Н·м (на пуску).`; }
+ else if (!r.ok_hi)
+ { st.cls = "bad"; st.msg = `⌀${g(v)} мм завеликий: T_спр = ${f(r.Ts, 1)} Н·м > T_доп = ${f(A.Tdop, 1)} Н·м — захист спізниться.`; }
+ else if (v > A.dp + 1e-9)
+ { st.cls = "bad"; st.msg = `⌀${g(v)} мм у вікні, але є менший придатний штифт — він спрацює раніше й надійніше захистить привід.`; }
+ else { st.done = true; st.cls = "ok"; st.msg = ""; }
+ } },
+ { id: "Ts", short: "T_спр, Н·м", lbl: "Фактичний момент спрацювання T_спр, Н·м",
+ form: "T_спр = (π·d_шт²/4)·τ_в·D₀ / 2000",
+ ref: () => A.Ts, show: () => `T_спр = ${f(A.Ts, 2)} Н·м (вікно ${f(A.Tr, 1)}…${f(A.Tdop, 1)})` },
+ { id: "sm", short: "σ_зм, МПа", lbl: "Напруження зминання втулки під штифтом σ_зм, МПа",
+ form: "F_зр = π·d_шт²·τ_в/4; σ_зм = F_зр / (d_шт·l_в) ≤ 150 МПа",
+ ref: () => A.sig_sm, show: () => `σ_зм = ${f(A.sig_sm, 2)} МПа (запас ${f(A.k_sm, 2)})` }
+ ];
+
+ function schemeA() {
+ if (!A) return;
+ const W = 320, H = 152, x0 = 22, y0 = 102, w = 272, p = [];
+ const vis = done("a", "Tr");
+ const hi = Math.max(A.Tdop * 1.25, A.Ts * 1.1);
+ const sx = v => x0 + w * Math.min(1, v / hi);
+ p.push(`<line x1="${x0}" y1="${y0}" x2="${x0 + w}" y2="${y0}" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
+ p.push(`<polygon points="${x0 + w + 7},${y0} ${x0 + w},${y0 - 3.5} ${x0 + w},${y0 + 3.5}" fill="currentColor"/>`);
+ p.push(`<text x="${x0 + w}" y="${y0 + 16}" font-size="8.8" text-anchor="end" class="svg-muted">момент T, Н·м</text>`);
+ if (vis) {
+ p.push(`<rect x="${sx(A.Tr)}" y="${y0 - 48}" width="${sx(A.Tdop) - sx(A.Tr)}" height="48" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.3" ${NS}/>`);
+ p.push(`<text x="${(sx(A.Tr) + sx(A.Tdop)) / 2}" y="${y0 - 54}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--ok)">ВІКНО СПРАЦЮВАННЯ</text>`);
+ [[A.T, "T", "var(--muted)"], [A.Tr, "T_р", "var(--pin)"], [A.Tdop, "T_доп", "var(--bad)"]].forEach(([v, t, c], k) => {
+ p.push(`<line x1="${sx(v)}" y1="${y0}" x2="${sx(v)}" y2="${y0 - 50}" stroke="${c}" stroke-width="1.3" stroke-dasharray="4 3" ${NS}/>`);
+ p.push(`<text x="${sx(v)}" y="${y0 + 28 + (k % 2) * 13}" font-size="8.8" font-weight="700" text-anchor="middle" fill="${c}">${t}=${f(v, 0)}</text>`);
+ });
+ if (done("a", "dp")) {
+ p.push(`<circle cx="${sx(A.Ts)}" cy="${y0 - 24}" r="5" fill="var(--pin)"/>`);
+ p.push(`<text x="${sx(A.Ts)}" y="${y0 - 33}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--pin)" class="svg-halo">T_спр=${f(A.Ts, 0)}</text>`);
+ }
+ } else {
+ p.push(`<text x="${x0 + w / 2}" y="${y0 - 26}" font-size="10" text-anchor="middle" class="svg-muted">порахуйте T_р — і вікно з'явиться</text>`);
+ }
+ $("aScheme").setAttribute("viewBox", `0 0 ${W} ${H}`);
+ $("aScheme").innerHTML = p.join("");
+ }
+
+ function calcA() {
+ const i = { T: val("aT"), nr: val("aN"), Kp: val("aKp"), Kz: val("aKz"),
+ d: val("aD"), mat: SIM.PIN_MATS[+$("aMat").value] };
+ if (!(i.T > 0 && i.nr > 0 && i.Kp > 0 && i.Kz > 0 && i.d > 0 && i.mat)) return;
+ A = SIM.fuse(i);
+ drawSolve("a", specA());
+ gate("a", done("a", "dp"));
+ schemeA();
+ $("aHint").innerHTML = done("a", "Tr")
+ ? `D₀ = ${g(A.D0)} мм, втулка l_в = ${g(A.lv)} мм; вікно ${f(A.Tr, 1)}…${f(A.Tdop, 1)} Н·м` +
+ (done("a", "dp") ? `; прийнято штифт ⌀${g(A.dp)} мм.` : "; далі — пункти 2 і 3 нижче.")
+ : `Конструктивно: D₀ = ${g(A.D0)} мм, l_в = ${g(A.lv)} мм, D × L = ${g(A.D)} × ${g(A.L)} мм. Порахуйте T_р — пункт 1 нижче.`;
+ if (!done("a", "dp")) return;
+
+ const qt = x => mk("a", "Ts", x), qs = x => mk("a", "sm", x);
+ $("aKpis").innerHTML =
+ kpi("Штифт (ISO 2338)", `⌀${g(A.dp)} мм, ${A.mat}`) +
+ kpi("T_спр", qt(f(A.Ts, 2) + " Н·м")) +
+ kpi("Вікно T_р…T_доп", `${f(A.Tr, 0)}…${f(A.Tdop, 0)} Н·м`) +
+ kpi("σ_зм / 150 МПа", qs(f(A.sig_sm, 2)));
+ const winPos = Math.max(0, Math.min(1, (A.Ts - A.Tr) / Math.max(1e-9, A.Tdop - A.Tr)));
+ $("aMeters").innerHTML =
+ meter("Положення у вікні T_р→T_доп", `${f(A.Ts, 1)} Н·м (${Math.round(winPos * 100)}%)`, winPos, !done("a", "Ts"), false) +
+ meter("Запас до пуску T_спр / T_р", `${f(A.k_lo, 2)}× (≥ 1,0×)`, Math.min(1, A.k_lo), !done("a", "Ts"), true) +
+ meter("Зминання втулки σ_зм / 150", `${f(A.sig_sm, 2)} / 150 МПа`, A.sig_sm / 150, !done("a", "sm"), false);
+ $("aTab").innerHTML = "<tbody>" +
+ `<tr><th class="num">d<sub>шт</sub>, мм</th><th class="num">A<sub>зр</sub>, мм²</th><th class="num">F<sub>зр</sub>, Н</th>` +
+ `<th class="num">T<sub>спр</sub>, Н·м</th><th>Висновок</th></tr>` +
+ A.rows.map(r => `<tr class="${r.ok ? "good" : "no"}"><td class="num">${g(r.dp)}</td>` +
+ `<td class="num">${f(Math.PI * r.dp * r.dp / 4, 2)}</td>` +
+ `<td class="num">${qt(f(r.F, 1))}</td><td class="num">${qt(f(r.Ts, 2))}</td>` +
+ `<td>${r.ok ? "у вікні" : !r.ok_lo ? "зріжеться на пуску" : "спрацює запізно"}</td></tr>`).join("") +
+ "</tbody>";
+ $("aOut").innerHTML =
+ row("Номінальний момент T, Н·м", g(A.T)) +
+ row("Робочий максимум T<sub>р</sub> = K<sub>п</sub>·T, Н·м", f(A.Tr, 2)) +
+ row("Межа привода T<sub>доп</sub> = K<sub>з</sub>·T, Н·м", f(A.Tdop, 2)) +
+ row("Діаметр розташування штифта D₀, мм", g(A.D0)) +
+ row("Розрахунковий діаметр штифта d<sub>розр</sub>, мм", f(A.d_req, 3)) +
+ row("Прийнятий штифт", `⌀${g(A.dp)} мм (${A.mat}, τ_в = ${g(A.tau)} МПа)`) +
+ row("Сила зрізу F<sub>зр</sub>, Н", qt(f(A.F, 1))) +
+ row("Момент спрацювання T<sub>спр</sub>, Н·м", qt(f(A.Ts, 2))) +
+ row("Запас до нижньої межі T<sub>спр</sub> / T<sub>р</sub>", qt(f(A.k_lo, 2))) +
+ row("Запас до верхньої межі T<sub>доп</sub> / T<sub>спр</sub>", qt(f(A.k_hi, 2))) +
+ row("Зминання втулки σ<sub>зм</sub> / [σ<sub>зм</sub>], МПа", qs(`${f(A.sig_sm, 2)} / 150`)) +
+ row("Габарити муфти D × L, мм", `${g(A.D)} × ${g(A.L)}`);
+ const aWait = [!done("a", "Ts"), !done("a", "Ts"), !done("a", "sm")];
+ $("aChk").innerHTML = chk(A.checks.map((c, k) =>
+ [c[0], aWait[k] ? c[1].replace(/=\s*[-\d.,e+]+/g, "= ?") : c[1], aWait[k]]));
+ $("aMot").textContent =
+ `Joint 1: Revolute — ведуча півмуфта Half_1 навколо осі Z
+` +
+ `Joint 2: Revolute — ведена півмуфта Half_2 навколо тієї самої осі
+` +
+ `Joint Rigid: загартовані втулки Bush у відповідних півмуфтах
+` +
+ `Motion Link: Joint 1 ↔ Joint 2 (1 : 1) — імітує цілий штифт
+` +
+ `Крок 1 (робота): обертання Half_1 на 360° (1 об/с) → Half_2 повертається на 360° (скріншот № 1)
+` +
+ `Крок 2 (після зрізу): Suppress Motion Link + приховати Pin → Half_1 робить 360°, Half_2 лишається на 0° (скріншот № 2)`;
+ $("aFp").textContent =
+ `D_muf = ${d(A.D, 2)} mm (зовнішній діаметр фланця)
+L_muf = ${d(A.L, 2)} mm
+l_half = ${d(A.l_pm, 2)} mm
+` +
+ `d_bore = ${d(A.d, 2)} mm
+D_0 = ${d(A.D0, 2)} mm
+d_pin = ${d(A.dp, 2)} mm
+` +
+ `l_bush = ${d(A.lv, 2)} mm (товщина фланця й довжина втулки)
+D_bush = ${d(A.d_vt, 2)} mm
+` +
+ `d_flan = ${d(A.d_fl, 2)} mm (діаметр маточини півмуфти на ділянці l_half - l_bush)`;
+ unitA(); chipsA(); protoA();
+ }
+
+ function unitA() {
+ if (!A || !$("aSvg")) return;
+ const W = 580, H = 262, cy = H / 2, p = [svgDefs("uA8")];
+ const R = Math.min(94, cy - 30), s = 2 * R / A.D;
+ const cx = 122, r0 = A.D0 * s / 2, rp = Math.max(3, A.dp * s / 2);
+ /* End view */
+ p.push(`<circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--surface)" stroke="currentColor" stroke-width="1.4" ${NS}/>`);
+ p.push(`<circle cx="${cx}" cy="${cy}" r="${A.d_fl * s / 2}" fill="var(--surface-2)" stroke="var(--muted)" stroke-width=".9" stroke-dasharray="4 2" ${NS}/>`);
+ p.push(`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="none" stroke="var(--muted)" stroke-width=".8" stroke-dasharray="6 4" ${NS}/>`);
+ p.push(`<circle cx="${cx}" cy="${cy}" r="${A.d * s / 2}" fill="var(--field)" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
+ const ax = cx, ay = cy - r0;
+ p.push(`<circle cx="${ax}" cy="${ay}" r="${rp * 2.1}" fill="var(--pin-fill)" stroke="var(--pin)" stroke-width="1.0" stroke-dasharray="3 2" ${NS}/>`);
+ p.push(`<circle cx="${ax}" cy="${ay}" r="${rp}" fill="var(--bad)" fill-opacity=".65" stroke="var(--bad)" stroke-width="1.2" ${NS}/>`);
+ p.push(`<text x="${ax + rp * 2.4 + 4}" y="${ay - 2}" font-size="9.5" font-weight="700" fill="var(--bad)" class="svg-halo">штифт ⌀${g(A.dp)}</text>`);
+ p.push(`<text x="${ax + rp * 2.4 + 4}" y="${ay + 10}" font-size="8.8" font-weight="600" fill="var(--pin)" class="svg-halo">втулка ⌀${g(A.d_vt)}</text>`);
+ p.push(`<text x="${cx}" y="${cy + R + 19}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">вид з торця: D=${g(A.D)}, D₀=${g(A.D0)} мм</text>`);
+ /* Axial stepped section */
+ const x0 = 280, sl = Math.min((W - x0 - 44) / A.L, s);
+ const hw = A.D * sl / 2, hHub = A.d_fl * sl / 2, lh = A.L * sl / 2, lf = A.lv * sl, xm = x0 + lh;
+ const rect = (x, y, w, h, fill, stroke, op) =>
+ `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ""} stroke="${stroke}" stroke-width="1.2" ${NS}/>`;
+ /* Hubs + Flanges */
+ p.push(rect(x0, cy - hHub, lh - lf, 2 * hHub, "url(#hS_uA8)", "currentColor"));
+ p.push(rect(xm - lf, cy - hw, lf, 2 * hw, "url(#hS_uA8)", "currentColor"));
+ p.push(rect(xm, cy - hw, lf, 2 * hw, "url(#hS_uA8)", "currentColor"));
+ p.push(rect(xm + lf, cy - hHub, lh - lf, 2 * hHub, "url(#hS_uA8)", "currentColor"));
+ p.push(`<text x="${xm - lh / 2}" y="${cy - hw - 8}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">Half_1 (ведуча)</text>`);
+ p.push(`<text x="${xm + lh / 2}" y="${cy - hw - 8}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">Half_2 (ведена)</text>`);
+ /* Shaft bore */
+ p.push(rect(x0 - 20, cy - A.d * sl / 2, A.L * sl + 40, A.d * sl, "var(--surface)", "currentColor"));
+ p.push(`<line x1="${x0 - 24}" y1="${cy}" x2="${x0 + A.L * sl + 24}" y2="${cy}" stroke="var(--muted)" stroke-width=".8" stroke-dasharray="10 3 2 3" ${NS}/>`);
+ /* Hardened bushings + single shear pin at top */
+ const rpl = Math.max(3, A.dp * sl / 2), yp = cy - r0 * sl / s;
+ p.push(rect(xm - lf, yp - rpl * 2.1, 2 * lf, rpl * 4.2, "url(#hB_uA8)", "var(--pin)"));
+ p.push(rect(xm - lf - 3, yp - rpl, 2 * lf + 6, 2 * rpl, "var(--bad)", "var(--bad)", ".62"));
+ /* Shear plane */
+ p.push(`<line x1="${xm}" y1="${cy - hw - 6}" x2="${xm}" y2="${cy + hw + 12}" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="4 3" ${NS}/>`);
+ p.push(`<text x="${xm}" y="${cy + hw + 24}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--bad)">площина зрізу (без зазору)</text>`);
+ p.push(`<text x="${xm}" y="${cy + hw + 38}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">розріз: L = ${g(A.L)} мм, втулка l_в = ${g(A.lv)} мм</text>`);
+ p.push(`<text x="10" y="15" font-size="9.5" class="svg-muted">T_спр = ${mk("a", "Ts", f(A.Ts, 2))} Н·м · штифт ⌀${g(A.dp)} (${A.mat})</text>`);
+ $("aSvg").setAttribute("viewBox", `0 0 ${W} ${H}`);
+ $("aSvg").innerHTML = p.join("");
+ }
+
+ const A_KZ = [1.6, 1.9, 2.2, 2.5, 3.0];
+ function chipsA() {
+ if (!A) return;
+ const curKz = aExpKz || A.Kz;
+ const vis = done("a", "Ts") && done("a", "sm");
+ const rCur = SIM.fuse({ T: A.T, nr: A.nr, Kp: A.Kp, Kz: curKz, d: A.d, mat: [A.mat, A.tau] });
+ $("aChips").innerHTML = A_KZ.map(Kz => {
+ const r = SIM.fuse({ T: A.T, nr: A.nr, Kp: A.Kp, Kz: Kz, d: A.d, mat: [A.mat, A.tau] });
+ return `<button type="button" data-k="${Kz}" aria-pressed="${Math.abs(Kz - curKz) < 1e-9}">K_з = ${g(Kz)}` +
+ `<small>${vis ? (r.found ? `⌀${g(r.dp)} · ${f(r.Ts, 0)} Н·м` : "немає у ряду") : "відкриється після п. 5"}</small></button>`;
+ }).join("") + (vis ? `<div class="exp-summary">При <b>K<sub>з</sub> = ${g(curKz)}</b>: верхня межа <b>T<sub>доп</sub> = ${f(rCur.Tdop, 1)} Н·м</b> → ` +
+ (rCur.found ? `придатний штифт <b>⌀${g(rCur.dp)} мм</b> (T<sub>спр</sub> = ${f(rCur.Ts, 1)} Н·м).` : `<b>у ряді ISO 2338 немає придатного штифта</b> — потрібно змінити матеріал штифта або D₀.`) + `</div>` : "");
+ }
+
+ function protoA() {
+ if (!A) return;
+ const tt = x => mkt("a", "Ts", x), ts = x => mkt("a", "sm", x);
+ $("aPr").textContent = head("А (запобіжна муфта зі зрізним штифтом)") + `
+0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
+${sol0("a", specA, 18)}
+
+1. ВХІДНІ ДАНІ
+ T = ${f(A.T, 1)} Н·м n = ${f(A.nr, 0)} об/хв
+ K_п = ${g(A.Kp)} (пускове перевантаження) K_з = ${g(A.Kz)} (межа міцності привода)
+ діаметр вала d = ${g(A.d)} мм
+ штифт: ${A.mat}, границя міцності на зріз τ_в = ${g(A.tau)} МПа
+ конструктивно: D_0 = ${g(A.D0)} мм, втулка l_в = ${g(A.lv)} мм, D × L = ${g(A.D)} × ${g(A.L)} мм
+
+2. ВІКНО СПРАЦЮВАННЯ
+ робочий максимум T_р = K_п·T = ${f(A.Tr, 2)} Н·м (нижче нього штифт зрізатися не має)
+ межа привода T_доп = K_з·T = ${f(A.Tdop, 2)} Н·м (вище неї захист спізнився)
+ розрахунковий діаметр штифта d_розр = ${f(A.d_req, 3)} мм
+
+3. ДОБІР ШТИФТА (ISO 2338)
+${A.rows.map(r => ` ⌀${String(g(r.dp)).padStart(4)} мм: A_зр = ${String(f(Math.PI * r.dp * r.dp / 4, 2)).padStart(6)} мм² F_зр = ${tt(f(r.F, 1)).padStart(7)} Н T_спр = ${tt(f(r.Ts, 2)).padStart(7)} Н·м ${r.ok ? "у вікні" : !r.ok_lo ? "зріжеться в роботі" : "спрацює запізно"}`).join("\n")}
+ прийнято штифт ⌀${g(A.dp)} мм
+
+4. ПЕРЕВІРКИ
+ T_спр = ${tt(f(A.Ts, 2))} Н·м ≥ T_р = ${f(A.Tr, 2)} Н·м — ${okw(A.checks[0][0])} (запас ${tt(f(A.k_lo, 2))})
+ T_спр = ${tt(f(A.Ts, 2))} Н·м ≤ T_доп = ${f(A.Tdop, 2)} Н·м — ${okw(A.checks[1][0])} (запас ${tt(f(A.k_hi, 2))})
+ зминання втулки σ_зм = F_зр/(d_шт·l_в) = ${ts(f(A.sig_sm, 2))} МПа ≤ 150 МПа — ${okw(A.checks[2][0])}
+
+5. ДИНАМІЧНА СИМУЛЯЦІЯ (MOTION STUDY)
+${$("aMot").textContent.split("\n").map(s => " " + s).join("\n")}
+
+6. ПАРАМЕТРИ ДЛЯ FUSION
+${$("aFp").textContent.split("\n").map(s => " " + s).join("\n")}
+
+7. ДОСЛІД: КОЕФІЦІЄНТ ЗАХИСТУ
+${A_KZ.map(Kz => {
+ const r = SIM.fuse({ T: A.T, nr: A.nr, Kp: A.Kp, Kz: Kz, d: A.d, mat: [A.mat, A.tau] });
+ const z = x => mkt2("a", "Ts", "sm", x);
+ return ` K_з = ${g(Kz)}: T_доп = ${String(f(r.Tdop, 1)).padStart(7)} Н·м ` +
+ (r.found ? `штифт ⌀${String(g(r.dp)).padStart(4)} мм T_спр = ${z(f(r.Ts, 1))} Н·м` : "у стандартному ряду придатного штифта немає");
+}).join("\n")}
+`;
+ }
+
+ ["aT", "aN", "aKp", "aKz", "aD"].forEach(id =>
+ $(id).addEventListener("input", () => { solReset("a"); aTried = null; aExpKz = null; calcA(); }));
+ $("aMat").addEventListener("change", () => { solReset("a"); aTried = null; aExpKz = null; calcA(); });
+ $("aChips").addEventListener("click", e => {
+ const b = e.target.closest("button");
+ if (b) { aExpKz = +b.dataset.k; chipsA(); }
+ });
+ solBind("a", specA, calcA);
+ copy($("aCopy"), $("aPr"));
+ $("aSave").addEventListener("click", () => saveTxt("ЛР8_протокол_А.txt", $("aPr").textContent));
+
+ /* ================= Б. КОРПУСНА ДЕТАЛЬ ================= */
+ $("bHt").innerHTML = SIM.HTYPES.map((h, k) =>
+ `<option value="${k}">${h[0]} — δ = ${g(h[1])}·a_w + ${g(h[2])}, ≥ ${g(h[3])} мм</option>`).join("");
+ $("bCl").innerHTML = SIM.BOLT_CL.map((c, k) =>
+ `<option value="${k}">клас ${c[0]} — σ_в = ${g(c[1])}, σ_т = ${g(c[2])} МПа</option>`).join("");
+ $("bCl").value = "1";
+
+ let B = null, bTried = null, bExpAw = null;
+ const specB = () => [
+ { id: "dl", short: "δ, мм", lbl: "Товщина стінки корпусу δ, мм",
+ form: "ливарний: 0,025·a_w + 1 (≥ 8 мм); зварний: 0,040·a_w + 2 (≥ 6 мм). Округлити до цілих",
+ ref: () => B.dl, show: () => `δ = ${g(B.dl)} мм (${B.ht} корпус)` },
+ { id: "d1r", short: "d₁,розр, мм", atol: 0.005,
+ lbl: "Розрахунковий діаметр фундаментного болта d₁,розр, мм",
+ form: "d₁,розр = 0,036·a_w + 12 (табл. А4.10)",
+ ref: () => B.d1_req, show: () => `d₁,розр = ${f(B.d1_req, 3)} мм` },
+ { id: "thr", short: "добір різьби", lbl: "Яку різьбу фундаментних болтів беремо?",
+ form: "найменша метрична різьба з табл. А2.8, у якої зовнішній діаметр ≥ d₁,розр",
+ ref: () => B.d1, show: () => `${B.name} (зовн. d₁ = ${B.d1} мм, A_s = ${g(B.As)} мм², крок ${g(B.P)} мм)`,
+ chips: () => B.rows.map(r =>
+ `<button type="button" data-k="${r.d}"${bTried && bTried.has(r.d) ? ` class="${r.d === B.d1 ? "" : "fail"}"` : ""}>${r.name}<small>A_s = ${g(r.As)}</small></button>`).join(""),
+ pick: (k, st) => {
+ const v = +k, r = B.rows.find(x => Math.abs(x.d - v) < 1e-9);
+ st.tries++; bTried = bTried || new Set(); bTried.add(v);
+ if (!r.ok)
+ { st.cls = "bad"; st.msg = `${r.name} замала: d = ${g(r.d)} мм < d₁,розр = ${f(B.d1_req, 3)} мм.`; }
+ else if (v > B.d1 + 1e-9)
+ { st.cls = "bad"; st.msg = `${r.name} проходить, але є менша різьба ≥ d₁,розр (компактніша лапа).`; }
+ else { st.done = true; st.cls = "ok"; st.msg = ""; }
+ } },
+ { id: "Fv", short: "F_в, Н", lbl: "Відривна сила на найнавантаженіший болт F_в, Н",
+ form: "F_в = 2000·T₂ / (L_б·z_б)",
+ ref: () => B.Fv, show: () => `F_в = ${f(B.Fv, 2)} Н (L_б = ${g(B.Lb)} мм, z_б = ${g(B.zb)})` },
+ { id: "Fz", short: "F_зат, Н", lbl: "Сила затягування болта F_зат, Н",
+ form: "F_зат = 0,6·σ_т·A_s (у M_зат = 0,2·d₁·F_зат/1000 беруть зовн. діаметр d₁)",
+ ref: () => B.Fzat, show: () => `F_зат = ${f(B.Fzat, 0)} Н, момент затягування M_зат = ${f(B.M_zat, 2)} Н·м` }
+ ];
+
+ function schemeB() {
+ if (!B) return;
+ const W = 320, H = 162, p = [svgDefs("scB8")];
+ const cx = 160, cy = 72, hw = 96, hh = 38;
+ p.push(`<rect x="${cx - hw}" y="${cy - hh}" width="${2 * hw}" height="${2 * hh}" rx="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
+ p.push(`<rect x="${cx - hw - 14}" y="${cy + hh}" width="${2 * hw + 28}" height="11" fill="url(#hS_scB8)" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
+ [[-1, "var(--pin)", "відрив"], [1, "var(--ok)", "притиск"]].forEach(([sg, c, t]) => {
+ const x = cx + sg * (hw - 16), yy = sg < 0 ? cy + hh - 34 : cy + hh + 34;
+ p.push(`<line x1="${x}" y1="${cy + hh - 4}" x2="${x}" y2="${cy + hh + 12}" stroke="${c}" stroke-width="2.4" ${NS}/>`);
+ p.push(`<line x1="${x}" y1="${cy + hh + (sg < 0 ? -6 : 6)}" x2="${x}" y2="${yy}" stroke="${c}" stroke-width="1.7" ${NS}/>`);
+ p.push(`<polygon points="${x},${yy + (sg < 0 ? -6 : 6)} ${x - 4},${yy} ${x + 4},${yy}" fill="${c}"/>`);
+ p.push(`<text x="${x + (sg < 0 ? -6 : 6)}" y="${yy + (sg < 0 ? 3 : -2)}" font-size="9" font-weight="700" text-anchor="${sg < 0 ? "end" : "start"}" fill="${c}">${t}</text>`);
+ });
+ p.push(`<circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="var(--bad)" stroke-width="1.5" ${NS}/>`);
+ p.push(`<path d="M ${cx - 16} ${cy} A 16 16 0 0 1 ${cx} ${cy - 16}" fill="none" stroke="var(--bad)" stroke-width="2.2" ${NS}/>`);
+ p.push(`<polygon points="${cx + 3},${cy - 19} ${cx - 4},${cy - 17} ${cx - 1},${cy - 10}" fill="var(--bad)"/>`);
+ p.push(`<text x="${cx}" y="${cy + 4}" font-size="10.5" font-weight="750" text-anchor="middle" fill="var(--bad)">T₂</text>`);
+ p.push(`<line x1="${cx - hw + 16}" y1="${cy + hh + 26}" x2="${cx + hw - 16}" y2="${cy + hh + 26}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
+ p.push(`<text x="${cx}" y="${cy + hh + 39}" font-size="9" font-weight="600" text-anchor="middle" class="svg-muted">L_б = ${g(B.Lb)} мм · болтів z_б = ${g(B.zb)}</text>`);
+ $("bScheme").setAttribute("viewBox", `0 0 ${W} ${H}`);
+ $("bScheme").innerHTML = p.join("");
+ }
+
+ function calcB() {
+ const i = { aw: val("bAw"), T2: val("bT2"), ht: SIM.HTYPES[+$("bHt").value], cl: SIM.BOLT_CL[+$("bCl").value] };
+ if (!(i.aw > 0 && i.T2 > 0 && i.ht && i.cl)) return;
+ B = SIM.housing(i);
+ drawSolve("b", specB());
+ gate("b", done("b", "thr"));
+ schemeB();
+ $("bHint").innerHTML = done("b", "dl")
+ ? `δ = ${g(B.dl)} мм; L_б = ${g(B.Lb)} мм, z_б = ${g(B.zb)}` +
+ (done("b", "thr") ? `; прийнято болти ${B.name}.` : "; далі — пункти 2 і 3 нижче.")
+ : `Корпус ${B.ht}; z_б = ${g(B.zb)}, L_б = ${g(B.Lb)} мм. Порахуйте товщину стінки δ — пункт 1 нижче.`;
+ if (!done("b", "thr")) return;
+
+ const qv = x => mk("b", "Fv", x), qz = x => mk("b", "Fz", x);
+ $("bKpis").innerHTML =
+ kpi("Корпус", `${B.ht}, δ = ${g(B.dl)} мм`) +
+ kpi("Болти", `${B.name} × ${g(B.zb)}`) +
+ kpi("F_в", qv(f(B.Fv, 1) + " Н")) +
+ kpi("M_зат", qz(f(B.M_zat, 2) + " Н·м"));
+ $("bMeters").innerHTML =
+ meter("Напруження σ_р / 0,8·σ_т", `${f(B.sig_r, 1)} / ${g(B.sig_lim)} МПа`, B.sig_r / B.sig_lim, !done("b", "Fz"), false) +
+ meter("Запас стику F_зат / F_min", `${f(B.k_st, 1)}× (≥ 1,0×)`, Math.min(1, B.k_st), !done("b", "Fz"), true);
+ $("bTab").innerHTML = "<tbody>" +
+ `<tr><th>Різьба</th><th class="num">Зовн. d, мм</th><th class="num">Крок P, мм</th><th class="num">Внутр. d₁, мм</th>` +
+ `<th class="num">A<sub>s</sub>, мм²</th><th>Висновок</th></tr>` +
+ B.rows.map(r => `<tr class="${r.ok ? "good" : "no"}"><td>${r.name}</td>` +
+ `<td class="num">${g(r.d)}</td><td class="num">${g(r.P)}</td>` +
+ `<td class="num">${f(r.d1, 3)}</td><td class="num">${g(r.As)}</td>` +
+ `<td>${r.ok ? "проходить" : "менша за d₁,розр"}</td></tr>`).join("") +
+ "</tbody>";
+ $("bOut").innerHTML =
+ row("Міжосьова відстань a<sub>w</sub>, мм", g(B.aw)) +
+ row("Тип корпусу / товщина стінки δ, мм", `${B.ht} / ${g(B.dl)}`) +
+ row("Розрахунковий діаметр болта d₁,розр, мм", f(B.d1_req, 3)) +
+ row("Прийнята різьба", `${B.name} (клас ${B.cl}, σ_т = ${g(B.sig_t)} МПа)`) +
+ row("Розрахункова площа A<sub>s</sub>, мм²", g(B.As)) +
+ row("Відривна сила F<sub>в</sub>, Н", qv(f(B.Fv, 2))) +
+ row("Потрібно для нерозкриття стику F<sub>min</sub>, Н", qv(f(B.Fmin, 2))) +
+ row("Сила затягування F<sub>зат</sub>, Н", qz(f(B.Fzat, 0))) +
+ row("Момент затягування M<sub>зат</sub>, Н·м", qz(f(B.M_zat, 2))) +
+ row("Напруження σ<sub>р</sub> / 0,8·σ<sub>т</sub>, МПа", qz(`${f(B.sig_r, 2)} / ${g(B.sig_lim)}`)) +
+ row("Запас за нерозкриттям стику", qz(f(B.k_st, 1) + "×"));
+ const bWait = [!done("b", "Fz"), !done("b", "Fz"), false];
+ $("bChk").innerHTML = chk(B.checks.map((c, k) =>
+ [c[0], bWait[k] ? c[1].replace(/=\s*[-\d.,e+]+/g, "= ?") : c[1], bWait[k]]));
+ $("bGeo").innerHTML =
+ row("Товщина стінки кришки δ₁ = 0,9·δ, мм", g(B.dl1)) +
+ row("Товщина фланця корпусу b = 1,5·δ, мм", g(B.b)) +
+ row("Товщина фланця кришки b₁ = 1,35·δ, мм", g(B.b1)) +
+ row("Товщина лапи p = 2,35·δ, мм", g(B.p)) +
+ row("Болти біля підшипників d₂ ≈ 0,7·d₁", B.d2) +
+ row("Болти кришки d₃ ≈ 0,6·d₁", B.d3) +
+ row("Штифти фіксації кришки (ISO 2338)", `≈ ⌀${g(B.d_pin)} мм (станд. ⌀${g(B.d_pin_std)} мм)`) +
+ row("Орієнтовна висота корпусу H, мм", g(B.H));
+ $("bFp").textContent =
+ `a_w = ${d(B.aw, 2)} mm
+delta = ${d(B.dl, 2)} mm
+delta_1 = ${d(B.dl1, 2)} mm (вираз: delta * 0.9)
+` +
+ `b_fl = ${d(B.b, 2)} mm (вираз: delta * 1.5)
+b_cov = ${d(B.b1, 2)} mm (вираз: delta * 1.35)
+` +
+ `p_foot = ${d(B.p, 2)} mm (вираз: delta * 2.35)
+L_b = ${d(B.Lb, 2)} mm
+` +
+ `z_b = ${g(B.zb)} (Unit: No Units)
+d_bolt = ${d(B.d1, 2)} mm
+` +
+ `d_pin = ${d(B.d_pin_std, 2)} mm (ISO 2338)
+H_body = ${d(B.H, 2)} mm`;
+ unitB(); chipsB(); protoB();
+ }
+
+ function unitB() {
+ if (!B || !$("bSvg")) return;
+ const W = 580, H = 294, p = [svgDefs("uB8")];
+ const inner = B.aw + 2.6 * B.dl + 90;
+ const s = Math.min((W - 156) / Math.max(inner, B.Lb + 90), (H - 92) / (B.H + 60));
+ const cx = W / 2, yb = H - 46;
+ const t = Math.max(4, B.dl * s), t1 = Math.max(3.5, B.dl1 * s);
+ const fl = Math.max(5, B.b * s), fl1 = Math.max(4.5, B.b1 * s), ft = Math.max(6, B.p * s);
+ const wid = Math.max(B.Lb * s * 0.86, (B.aw + 72) * s);
+ const ysp = yb - ft - Math.max(46, B.H * s * 0.52);
+ const rect = (x, y, w, h, fill, stroke, op) =>
+ `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ""} stroke="${stroke}" stroke-width="1.2" ${NS}/>`;
+ /* Foundation frame */
+ p.push(rect(cx - wid * 0.78, yb, wid * 1.56, 11, "url(#hS_uB8)", "currentColor"));
+ /* Foot & base */
+ p.push(rect(cx - wid / 2 - 22, yb - ft, wid + 44, ft, "var(--surface)", "currentColor"));
+ /* Side walls */
+ [-1, 1].forEach(sg => {
+ const x = sg < 0 ? cx - wid / 2 : cx + wid / 2 - t;
+ p.push(rect(x, ysp, t, yb - ft - ysp, "url(#hS_uB8)", "currentColor"));
+ });
+ /* Split flanges */
+ [-1, 1].forEach(sg => {
+ const x = sg < 0 ? cx - wid / 2 - 8 : cx + wid / 2 - t - 8;
+ p.push(rect(x, ysp - fl, t + 16, fl, "var(--pin-fill)", "var(--pin)"));
+ const x1 = sg < 0 ? cx - wid / 2 - 8 : cx + wid / 2 - t1 - 8;
+ p.push(rect(x1, ysp - fl - fl1, t1 + 16, fl1, "var(--pin-fill)", "var(--pin)"));
+ });
+ /* Cover dome */
+ const htop = Math.max(36, B.H * s * 0.34);
+ p.push(`<path d="M ${cx - wid / 2} ${ysp - fl - fl1} L ${cx - wid / 2} ${ysp - fl - fl1 - htop * 0.45} Q ${cx} ${ysp - fl - fl1 - htop * 1.35} ${cx + wid / 2} ${ysp - fl - fl1 - htop * 0.45} L ${cx + wid / 2} ${ysp - fl - fl1} Z" fill="var(--surface)" stroke="currentColor" stroke-width="1.2" ${NS}/>`);
+ p.push(`<path d="M ${cx - wid / 2 + t1} ${ysp - fl - fl1} L ${cx - wid / 2 + t1} ${ysp - fl - fl1 - htop * 0.42} Q ${cx} ${ysp - fl - fl1 - htop * 1.18} ${cx + wid / 2 - t1} ${ysp - fl - fl1 - htop * 0.42} L ${cx + wid / 2 - t1} ${ysp - fl - fl1}" fill="var(--field)" stroke="currentColor" stroke-width=".9" ${NS}/>`);
+ /* Bearing bores + a_w dimension */
+ const rb = Math.max(10, 0.17 * B.aw * s), dx = B.aw * s / 2;
+ [-1, 1].forEach(sg => {
+ p.push(`<circle cx="${cx + sg * dx}" cy="${ysp - fl}" r="${rb}" fill="var(--surface)" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
+ p.push(`<line x1="${cx + sg * dx - rb - 5}" y1="${ysp - fl}" x2="${cx + sg * dx + rb + 5}" y2="${ysp - fl}" stroke="var(--muted)" stroke-width=".7" stroke-dasharray="7 3 2 3" ${NS}/>`);
+ });
+ p.push(`<line x1="${cx - dx}" y1="${ysp - fl - rb - 14}" x2="${cx + dx}" y2="${ysp - fl - rb - 14}" stroke="var(--ok)" stroke-width="1.1" ${NS}/>`);
+ p.push(`<text x="${cx}" y="${ysp - fl - rb - 18}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--ok)">a_w = ${g(B.aw)} мм</text>`);
+ /* Cover bolts */
+ [-1, 1].forEach(sg => {
+ const x = cx + sg * (wid / 2 - t / 2);
+ p.push(`<line x1="${x}" y1="${ysp - fl - fl1 - 5}" x2="${x}" y2="${ysp + 3}" stroke="var(--pin)" stroke-width="2.1" stroke-linecap="round" ${NS}/>`);
+ });
+ /* Foundation bolts */
+ [-1, 1].forEach(sg => {
+ const x = cx + sg * (B.Lb * s / 2);
+ p.push(`<line x1="${x}" y1="${yb - ft - 9}" x2="${x}" y2="${yb + 12}" stroke="var(--bad)" stroke-width="${Math.max(2.6, B.d1 * s * 0.72)}" stroke-linecap="round" ${NS}/>`);
+ p.push(`<rect x="${x - Math.max(4.5, B.d1 * s * 0.72)}" y="${yb - ft - 13}" width="${2 * Math.max(4.5, B.d1 * s * 0.72)}" height="5.5" fill="var(--bad)" fill-opacity=".75"/>`);
+ });
+ p.push(`<line x1="${cx - B.Lb * s / 2}" y1="${yb + 24}" x2="${cx + B.Lb * s / 2}" y2="${yb + 24}" stroke="var(--bad)" stroke-width="1" ${NS}/>`);
+ p.push(`<text x="${cx}" y="${yb + 37}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--bad)">L_б = ${g(B.Lb)} мм · болти ${B.name} × ${g(B.zb)}</text>`);
+ /* Callout labels */
+ p.push(`<text x="${cx - wid / 2 - 26}" y="${(ysp + yb - ft) / 2}" font-size="9.5" font-weight="700" text-anchor="end" class="svg-ink svg-halo">δ = ${g(B.dl)}</text>`);
+ p.push(`<text x="${cx + wid / 2 + 13}" y="${ysp - fl + 4}" font-size="9.2" font-weight="600" fill="var(--pin)" class="svg-halo">фланець b = ${g(B.b)}</text>`);
+ p.push(`<text x="${cx + wid / 2 + 13}" y="${ysp - fl - fl1 - 5}" font-size="9.2" font-weight="600" class="svg-ink svg-halo">кришка δ₁ = ${g(B.dl1)}</text>`);
+ p.push(`<text x="${cx - wid / 2 - 26}" y="${yb - ft / 2 + 3}" font-size="9.5" font-weight="700" text-anchor="end" fill="var(--wheel)" class="svg-halo">лапа p = ${g(B.p)}</text>`);
+ p.push(`<text x="10" y="15" font-size="9.5" class="svg-muted">${B.ht} корпус редуктора · розріз по осях валів · H ≈ ${g(B.H)} мм</text>`);
+ $("bSvg").setAttribute("viewBox", `0 0 ${W} ${H}`);
+ $("bSvg").innerHTML = p.join("");
+ }
+
+ const bAwList = () => {
+ const k = SIM.AW.indexOf(B.aw), o = [];
+ if (k < 0) return [B.aw];
+ for (let j = Math.max(0, k - 2); j <= Math.min(SIM.AW.length - 1, k + 2); j++) o.push(SIM.AW[j]);
+ return o;
+ };
+
+ function chipsB() {
+ if (!B) return;
+ const curAw = bExpAw || B.aw;
+ const vis = done("b", "Fv") && done("b", "Fz");
+ const rCur = SIM.housing({ aw: curAw, T2: B.T2, ht: SIM.HTYPES[+$("bHt").value], cl: SIM.BOLT_CL[+$("bCl").value] });
+ $("bChips").innerHTML = bAwList().map(aw => {
+ const r = SIM.housing({ aw: aw, T2: B.T2, ht: SIM.HTYPES[+$("bHt").value], cl: SIM.BOLT_CL[+$("bCl").value] });
+ return `<button type="button" data-k="${aw}" aria-pressed="${aw === curAw}">a_w = ${aw} мм` +
+ `<small>${vis ? `δ ${g(r.dl)} · ${r.name}` : "відкриється після п. 5"}</small></button>`;
+ }).join("") + (vis ? `<div class="exp-summary">При <b>a<sub>w</sub> = ${curAw} мм</b>: товщина стінки <b>δ = ${g(rCur.dl)} мм</b>, фундаментні болти <b>${rCur.name} × ${rCur.zb}</b>, відривна сила <b>F<sub>в</sub> = ${f(rCur.Fv, 1)} Н</b>.</div>` : "");
+ }
+
+ function protoB() {
+ if (!B) return;
+ const tv = x => mkt("b", "Fv", x), tz = x => mkt("b", "Fz", x);
+ $("bPr").textContent = head("Б (корпусна деталь редуктора)") + `
+0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
+${sol0("b", specB, 18)}
+
+1. ВХІДНІ ДАНІ
+ міжосьова відстань a_w = ${g(B.aw)} мм
+ момент на тихохідному валу T₂ = ${f(B.T2, 1)} Н·м
+ тип корпусу: ${B.ht}
+ болти класу ${B.cl}: σ_в = ${g(B.sig_v)} МПа, σ_т = ${g(B.sig_t)} МПа
+ конструктивно: L_б = ${g(B.Lb)} мм, число фундаментних болтів z_б = ${g(B.zb)}
+
+2. ТОВЩИНИ Й РОЗМІРИ КОРПУСУ
+ товщина стінки корпусу δ = ${g(B.dl)} мм
+ товщина стінки кришки δ₁ = 0,9·δ = ${g(B.dl1)} мм
+ фланець корпусу b = 1,5·δ = ${g(B.b)} мм
+ фланець кришки b₁ = 1,35·δ = ${g(B.b1)} мм
+ лапа p = 2,35·δ = ${g(B.p)} мм
+ орієнтовна висота корпусу H = ${g(B.H)} мм
+
+3. ДОБІР РІЗЬБИ ФУНДАМЕНТНИХ БОЛТІВ
+ розрахунковий діаметр d₁,розр = 0,036·a_w + 12 = ${f(B.d1_req, 3)} мм
+${B.rows.map(r => ` ${r.name.padEnd(4)}: d = ${String(g(r.d)).padStart(2)} мм крок ${String(g(r.P)).padStart(4)} внутр. d₁ = ${String(f(r.d1, 3)).padStart(6)} A_s = ${String(g(r.As)).padStart(5)} мм² ${r.ok ? "проходить" : "менша"}`).join("\n")}
+ прийнято ${B.name}; болти біля підшипників ${B.d2}, болти кришки ${B.d3}, штифти ⌀${g(B.d_pin_std)} мм (ISO 2338)
+
+4. ФУНДАМЕНТНІ БОЛТИ
+ відривна сила на болт F_в = 2000·T₂/(L_б·z_б) = ${tv(f(B.Fv, 2))} Н
+ потрібно для нерозкриття стику K_зат·(1−χ)·F_в = ${tv(f(B.Fmin, 2))} Н (K_зат = 1,5, χ = 0,25)
+ сила затягування F_зат = 0,6·σ_т·A_s = ${tz(f(B.Fzat, 0))} Н — ${okw(B.checks[0][0])}
+ момент затягування M_зат = 0,2·d₁·F_зат/1000 = ${tz(f(B.M_zat, 2))} Н·м
+ напруження в болті σ_р = 1,3·(F_зат + χ·F_в)/A_s = ${tz(f(B.sig_r, 2))} МПа
+ при 0,8·σ_т = ${g(B.sig_lim)} МПа — ${okw(B.checks[1][0])}
+ запас за нерозкриттям стику F_зат/F_min = ${tz(f(B.k_st, 1))}
+
+5. ПАРАМЕТРИ ДЛЯ FUSION
+${$("bFp").textContent.split("\n").map(s => " " + s).join("\n")}
+
+6. ДОСЛІД: МІЖОСЬОВА ВІДСТАНЬ
+${bAwList().map(aw => {
+ const r = SIM.housing({ aw: aw, T2: B.T2, ht: SIM.HTYPES[+$("bHt").value], cl: SIM.BOLT_CL[+$("bCl").value] });
+ const z = x => mkt2("b", "Fv", "Fz", x);
+ return ` a_w = ${String(aw).padStart(3)} мм: δ = ${String(g(r.dl)).padStart(2)} мм болти ${r.name.padEnd(4)} F_в = ${z(f(r.Fv, 1))} Н`;
+}).join("\n")}
+`;
+ }
+
+ ["bAw", "bT2"].forEach(id =>
+ $(id).addEventListener("input", () => { solReset("b"); bTried = null; bExpAw = null; calcB(); }));
+ ["bHt", "bCl"].forEach(id =>
+ $(id).addEventListener("change", () => { solReset("b"); bTried = null; bExpAw = null; calcB(); }));
+ $("bChips").addEventListener("click", e => {
+ const b = e.target.closest("button");
+ if (b) { bExpAw = +b.dataset.k; chipsB(); }
+ });
+ solBind("b", specB, calcB);
+ copy($("bCopy"), $("bPr"));
+ $("bSave").addEventListener("click", () => saveTxt("ЛР8_протокол_Б.txt", $("bPr").textContent));
+
+ $("vGo").addEventListener("click", () => {
+ const n = Math.round(parseFloat($("vNo").value));
+ if (!(n >= 1 && n <= 40)) { $("vBadge").textContent = "Введіть номер від 1 до 40."; return; }
+ stuNo = n;
+ const i = SIM.inputs(n), odd = n % 2 === 1;
+ $("vBadge").innerHTML = `№ ${n} — <b>варіант ${odd ? "А (запобіжна муфта)" : "Б (корпусна деталь)"}</b>: ` +
+ (odd ? `T = ${g(i.T)} Н·м, n = ${g(i.nr)} об/хв, K<sub>п</sub> = ${g(i.Kp)}, K<sub>з</sub> = ${g(i.Kz)}, вал d = ${g(i.d)} мм, штифт — ${i.mat[0]}.`
+ : `a<sub>w</sub> = ${g(i.aw)} мм, T₂ = ${g(i.T2)} Н·м, корпус ${i.ht[0]}, болти класу ${i.cl[0]}.`);
+ $("vBadge").classList.add("set");
+ $("aT").value = i.T; $("aN").value = i.nr; $("aKp").value = i.Kp;
+ $("aKz").value = i.Kz; $("aD").value = i.d; $("aMat").value = i.mi;
+ $("bAw").value = i.aw; $("bT2").value = i.T2; $("bHt").value = i.hi; $("bCl").value = i.ci;
+ solReset("a"); solReset("b"); aTried = null; bTried = null; aExpKz = null; bExpAw = null;
+ calcA(); calcB(); show(odd ? "a" : "b");
+ });
+ $("vNo").addEventListener("keydown", e => { if (e.key === "Enter") $("vGo").click(); });
+ calcA(); calcB();
+})();
+</script>
+</body>
+</html>
