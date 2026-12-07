@@ -2,30 +2,49 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ЛР 6 · Симулятор експрес-аналізу вала та добору підшипників кочення</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЛР 6 · Симулятор експрес-аналізу вала та добору підшипників кочення (3D Fusion + 2D)</title>
 <style>
+/* Макет: шапка з двома вкладками; у кожній — колонка вхідних даних і колонка інтерактивного 3D/2D в'юпорта, KPI та результатів. */
 :root{
  --bg:#eef2f7; --surface:#ffffff; --surface-2:#f8fafc; --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --field:#f1f5f9;
  --pin:#1d4ed8; --pin-2:#3b82f6; --pin-fill:#dbeafe; --wheel:#b45309; --wheel-2:#d97706; --wheel-fill:#fef3c7;
- --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --warn:#b45309; --warn-bg:#fef3c7;
+ --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --warn:#b45309; --warn-bg:#fef3c7; --clash:#dc2626;
  --code:#0f172a; --code-ink:#e2e8f0;
  --shadow:0 6px 22px -6px rgba(15,23,42,.09),0 2px 6px -2px rgba(15,23,42,.05);
  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+ --vp-bg-in:#f5f7fa; --vp-bg-out:#cad3e0; --vp-grid-sub:rgba(15,23,42,.055); --vp-grid-maj:rgba(15,23,42,.15);
+ --vp-hud-bg:rgba(255,255,255,.82); --vp-hud-line:rgba(15,23,42,.14);
+ --st-hi:#f1f6fc; --st-mid:#b8c7dc; --st-lo:#6a80a0; --st-web:#8fa3be; --st-side:#475c7a; --st-edge:#1e3450;
+ --br-hi:#fef3d4; --br-mid:#deba70; --br-lo:#996b27; --br-web:#bd9246; --br-side:#754d17; --br-edge:#54330b;
+ --ci-hi:#cbd5e1; --ci-mid:#94a3b8; --ci-lo:#475569; --ci-edge:#1e293b;
+ --bore-hi:#64748b; --bore-lo:#1e293b;
  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
  --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
- --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --warn:#fbbf24; --warn-bg:#422006;
- --code:#090d16; --code-ink:#e2e8f0; --shadow:0 8px 26px -4px rgba(0,0,0,.5); color-scheme:dark
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --warn:#fbbf24; --warn-bg:#422006; --clash:#ef4444;
+ --code:#090d16; --code-ink:#e2e8f0; --shadow:0 8px 26px -4px rgba(0,0,0,.5); color-scheme:dark;
+ --vp-bg-in:#243045; --vp-bg-out:#0c121f; --vp-grid-sub:rgba(148,163,184,.07); --vp-grid-maj:rgba(148,163,184,.18);
+ --vp-hud-bg:rgba(15,23,42,.76); --vp-hud-line:rgba(148,163,184,.24);
+ --st-hi:#dce8f8; --st-mid:#8ea6c7; --st-lo:#425775; --st-web:#5b7191; --st-side:#2d3e56; --st-edge:#132033;
+ --br-hi:#fce6ae; --br-mid:#c99944; --br-lo:#6e4912; --br-web:#936824; --br-side:#51340b; --br-edge:#331e05;
+ --ci-hi:#94a3b8; --ci-mid:#64748b; --ci-lo:#334155; --ci-edge:#0f172a;
+ --bore-hi:#475569; --bore-lo:#090e17
 }}
 :root[data-theme="dark"]{
  --bg:#0b1120; --surface:#111827; --surface-2:#1e293b; --ink:#f1f5f9; --muted:#94a3b8; --line:#334155; --field:#1e293b;
  --pin:#60a5fa; --pin-2:#3b82f6; --pin-fill:#1e3a5f; --wheel:#fbbf24; --wheel-2:#f59e0b; --wheel-fill:#45270d;
- --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --warn:#fbbf24; --warn-bg:#422006;
- --code:#090d16; --code-ink:#e2e8f0; --shadow:0 8px 26px -4px rgba(0,0,0,.5); color-scheme:dark
+ --ok:#4ade80; --ok-bg:#143523; --bad:#f87171; --bad-bg:#3b1818; --warn:#fbbf24; --warn-bg:#422006; --clash:#ef4444;
+ --code:#090d16; --code-ink:#e2e8f0; --shadow:0 8px 26px -4px rgba(0,0,0,.5); color-scheme:dark;
+ --vp-bg-in:#243045; --vp-bg-out:#0c121f; --vp-grid-sub:rgba(148,163,184,.07); --vp-grid-maj:rgba(148,163,184,.18);
+ --vp-hud-bg:rgba(15,23,42,.76); --vp-hud-line:rgba(148,163,184,.24);
+ --st-hi:#dce8f8; --st-mid:#8ea6c7; --st-lo:#425775; --st-web:#5b7191; --st-side:#2d3e56; --st-edge:#132033;
+ --br-hi:#fce6ae; --br-mid:#c99944; --br-lo:#6e4912; --br-web:#936824; --br-side:#51340b; --br-edge:#331e05;
+ --ci-hi:#94a3b8; --ci-mid:#64748b; --ci-lo:#334155; --ci-edge:#0f172a;
+ --bore-hi:#475569; --bore-lo:#090e17
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -44,14 +63,18 @@ h2{margin:0;font-size:.98rem;font-weight:750;letter-spacing:-.01em;display:flex;
 h2::before{content:"";display:inline-block;width:4px;height:15px;border-radius:2px;background:var(--pin);flex:0 0 auto}
 sub,sup{font-size:.72em;line-height:0}
 .variant{
- display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:4px;
+ display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin-top:4px;
  padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--field)
 }
 .variant label{display:block;font-size:.8rem;font-weight:650;color:var(--muted)}
-.variant input{width:130px;margin-top:4px}
-.variant .go{background:var(--pin);border-color:var(--pin);color:#fff;padding:8px 16px}
+.variant .v-name{flex:1 1 210px;min-width:180px}
+.variant .v-group{flex:0 1 135px;min-width:110px}
+.variant .v-no{flex:0 1 115px;min-width:96px}
+.variant input{width:100%;margin-top:4px}
+.variant .go{background:var(--pin);border-color:var(--pin);color:#fff;padding:8px 16px;white-space:nowrap}
 .variant .go:hover{filter:brightness(1.1)}
-.vbadge{margin:0;flex:1 1 300px;min-width:240px;font-size:.87rem;color:var(--muted)}
+.vbadge{margin:0;flex:1 1 100%;min-width:240px;font-size:.87rem;color:var(--muted)}
+@media(max-width:600px){.variant .v-name,.variant .v-group,.variant .v-no{flex:1 1 140px}.variant .go{width:100%}}
 .vbadge b{color:var(--ink)}
 .vbadge.set{color:var(--ink);font-weight:600}
 .tabs-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
@@ -67,6 +90,11 @@ sub,sup{font-size:.72em;line-height:0}
  border-radius:8px;background:var(--field);color:var(--ink);cursor:pointer;transition:all .15s ease
 }
 .theme-btn:hover{border-color:var(--pin)}
+.teacher-unlock{
+ font:inherit;font-size:.82rem;font-weight:650;padding:7px 12px;border:1px dashed var(--pin);
+ border-radius:8px;background:var(--pin-fill);color:var(--pin);cursor:pointer;transition:all .15s ease
+}
+.teacher-unlock:hover{background:var(--pin);color:#fff;border-style:solid}
 .pane{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.pane{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -78,12 +106,12 @@ sub,sup{font-size:.72em;line-height:0}
 .fields .wide{grid-column:1/-1}
 label{display:block;font-size:.8rem;font-weight:650;color:var(--muted)}
 label>input,label>select{display:block;margin-top:4px;font-weight:550}
-input[type=number],select{
+input[type=number],input[type=text],select{
  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;
  background:var(--field);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums;
  transition:border-color .15s,box-shadow .15s
 }
-input[type=number]:focus,select:focus{outline:none;border-color:var(--pin);box-shadow:0 0 0 3px rgba(59,130,246,.22)}
+input[type=number]:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--pin);box-shadow:0 0 0 3px rgba(59,130,246,.22)}
 input[type=range]{width:100%;accent-color:var(--pin);cursor:pointer}
 button.btn{
  font:inherit;font-size:.87rem;font-weight:650;padding:8px 14px;border:1px solid var(--line);
@@ -91,25 +119,101 @@ button.btn{
 }
 button.btn:hover{border-color:var(--pin);background:var(--surface-2)}
 button.btn[aria-pressed="true"]{background:var(--pin);border-color:var(--pin);color:#fff}
+button.btn.csv-btn{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+button.btn.csv-btn:hover{background:var(--ok);color:#fff}
 :focus-visible{outline:2px solid var(--pin);outline-offset:2px}
 .hint{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kpi{
- background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+ background:var(--surface-2);border:1px solid var(--line);border-left:3.5px solid var(--pin);border-radius:10px;padding:10px 12px;
  display:flex;flex-direction:column;gap:2px
 }
 .kpi span{font-size:.75rem;font-weight:650;color:var(--muted);letter-spacing:.01em}
 .kpi strong{font-size:1.05rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
-.stage-box{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--field)}
-.stage-box svg{display:block;width:100%;height:auto;background:transparent}
+
+.stage-wrap{
+ position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+ background:radial-gradient(ellipse 84% 78% at 50% 42%,var(--vp-bg-in) 0%,var(--vp-bg-out) 100%);
+ box-shadow:inset 0 2px 12px rgba(15,23,42,.10)
+}
+.stage-wrap[data-cad-style="scheme"]{
+ background:var(--field);box-shadow:none;
+ --st-hi:var(--pin-fill);--st-mid:var(--pin-fill);--st-lo:var(--pin-fill);--st-web:var(--pin-fill);--st-edge:var(--pin);
+ --br-hi:var(--wheel-fill);--br-mid:var(--wheel-fill);--br-lo:var(--wheel-fill);--br-web:var(--wheel-fill);--br-edge:var(--wheel);
+ --ci-hi:var(--surface-2);--ci-mid:var(--field);--ci-lo:var(--line);--ci-edge:var(--muted)
+}
+.svg-box{position:relative;width:100%;padding-top:34px;overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.svg-box:active{cursor:grabbing}
+.stage-wrap svg{display:block;width:100%;height:auto;min-height:310px;max-height:460px;background:transparent}
+.stage-wrap svg text{user-select:none;font-family:var(--font)}
 .card>svg{display:block;width:100%;height:auto;max-height:240px;background:var(--field);border:1px solid var(--line);border-radius:10px}
+.gl-box{position:relative;width:100%;height:440px;user-select:none;touch-action:none;cursor:grab}
+.gl-box:active{cursor:grabbing}
+.gl-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gl-box canvas.ov{pointer-events:none}
+.vp-hud{
+ position:absolute;top:10px;left:10px;z-index:3;pointer-events:none;
+ display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;
+ background:var(--vp-hud-bg);border:1px solid var(--vp-hud-line);backdrop-filter:blur(6px);
+ font:600 .72rem/1.2 var(--mono);color:var(--muted);letter-spacing:.02em;max-width:calc(100% - 20px)
+}
+.vp-hud i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;flex:0 0 auto}
+.vp-views{
+ position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;
+ padding:3px;border-radius:8px;background:var(--vp-hud-bg);border:1px solid var(--vp-hud-line);backdrop-filter:blur(6px)
+}
+.vp-views button{
+ font:600 .72rem/1.1 var(--font);padding:5px 8px;border:1px solid transparent;border-radius:6px;
+ background:transparent;color:var(--ink);cursor:pointer;transition:all .14s
+}
+.vp-views button:hover{background:var(--field);border-color:var(--line)}
+.vp-views button.active{background:var(--pin);color:#fff}
+.vp-zoom{
+ position:absolute;right:10px;bottom:46px;z-index:4;display:flex;flex-direction:column;gap:3px;
+ padding:3px;border-radius:9px;background:var(--vp-hud-bg);border:1px solid var(--vp-hud-line);backdrop-filter:blur(6px)
+}
+.vp-zoom button{
+ width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:6px;
+ background:transparent;color:var(--ink);font:700 1rem/1 var(--mono);cursor:pointer;
+ display:grid;place-items:center;transition:all .14s;touch-action:manipulation
+}
+.vp-zoom button:hover{background:var(--field);border-color:var(--line)}
+.vp-zoom button:active{background:var(--pin);color:#fff}
+.vp-help{
+ position:absolute;right:52px;bottom:10px;z-index:3;pointer-events:none;
+ padding:4px 8px;border-radius:7px;background:var(--vp-hud-bg);border:1px solid var(--vp-hud-line);
+ font:500 .71rem/1.2 var(--font);color:var(--muted);backdrop-filter:blur(6px)
+}
+.vp-help .mob{display:none}
+@media(hover:none),(pointer:coarse){.vp-help .desk{display:none}.vp-help .mob{display:inline}}
+@media(max-width:600px){
+ .gl-box{height:350px}.stage-wrap svg{min-height:280px}
+ .vp-hud{top:8px;left:8px;font-size:.66rem;padding:3px 7px}
+ .vp-views{top:36px;right:8px}.vp-views button{padding:5px 7px;font-size:.7rem}
+ .vp-zoom{right:8px;bottom:42px}.vp-zoom button{width:34px;height:34px}
+ .vp-help{display:none}
+}
+.vp-axes{position:absolute;left:10px;bottom:10px;z-index:2;pointer-events:none;width:42px;height:42px;opacity:.85}
+.cad-ctrl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.cad-ctrl .grow{flex:1 1 160px;min-width:0}
+.cad-ctrl .seg button{padding:6px 10px;font-size:.82rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--field)}
+.seg button{font:inherit;font-size:.86rem;font-weight:650;padding:7px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;transition:all .15s ease}
+.seg button[aria-pressed="true"]{background:var(--pin);color:#fff}
+label.check{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:.84rem;font-weight:600;cursor:pointer;padding:6px 10px;border-radius:8px;background:var(--field);border:1px solid var(--line)}
+label.check>input{margin:0;accent-color:var(--pin)}
+.phi-val{font-family:var(--mono);font-size:.8rem;color:var(--pin);font-weight:700;margin-left:5px}
+
 .legend-bar{
  display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:8px 12px;
  background:var(--surface-2);border-top:1px solid var(--line);font-size:.77rem;color:var(--muted)
 }
 .legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:600}
-.swatch{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(15,23,42,.2)}
+.swatch{width:13px;height:13px;border-radius:3px;display:inline-block;border:1px solid rgba(15,23,42,.22)}
+.swatch.steel{background:linear-gradient(135deg,var(--st-hi),var(--st-mid) 50%,var(--st-lo));border-color:var(--st-edge)}
+.swatch.bronze{background:linear-gradient(135deg,var(--br-hi),var(--br-mid) 50%,var(--br-lo));border-color:var(--br-edge)}
+.swatch.cast{background:linear-gradient(135deg,var(--ci-hi),var(--ci-mid) 55%,var(--ci-lo));border-color:var(--ci-edge)}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .row .grow{flex:1 1 180px;min-width:0}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
@@ -140,7 +244,6 @@ pre.proto{
 .chips button small{display:block;color:var(--muted);font-size:.73rem;margin-top:2px}
 .chips button[aria-pressed="true"]{border-color:var(--pin);background:var(--pin-fill);box-shadow:inset 0 0 0 1px var(--pin)}
 .chips button.fail{opacity:.55}
-/* Step progress tracker (крокомір) */
 .prog-wrap{display:flex;flex-direction:column;gap:6px}
 .prog-head{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700;color:var(--muted)}
 .prog-head strong{color:var(--pin)}
@@ -148,7 +251,6 @@ pre.proto{
 .prog-seg{height:7px;border-radius:99px;background:var(--line);transition:background .25s ease}
 .prog-seg.done{background:var(--ok)}
 .prog-seg.now{background:var(--pin)}
-/* Safety & utilization gauges */
 .meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .meter{
  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;
@@ -162,7 +264,6 @@ pre.proto{
 .meter-fill.ok{background:var(--ok)}
 .meter-fill.warn{background:var(--warn)}
 .meter-fill.bad{background:var(--bad)}
-/* Solve list */
 .solve{list-style:none;margin:0;padding:0;display:grid;gap:9px;counter-reset:st}
 .solve li{counter-increment:st;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface-2);transition:border-color .2s,background .2s}
 .solve li.now{border-color:var(--pin);box-shadow:0 0 0 2px rgba(29,78,216,.12)}
@@ -189,7 +290,7 @@ pre.proto{
 b.q{color:var(--bad);font-weight:800}
 .exp-summary{width:100%;margin:6px 0 0;padding:9px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:.83rem;color:var(--ink)}
 .svg-ink{fill:var(--ink)} .svg-muted{fill:var(--muted)}
-.svg-halo{paint-order:stroke;stroke:var(--field);stroke-width:3px;stroke-linejoin:round}
+.svg-halo{paint-order:stroke;stroke:var(--vp-bg-in);stroke-width:3.2px;stroke-linejoin:round}
 footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 16px;text-align:center}
 @media(max-width:540px){
  main{padding:10px 10px 26px}
@@ -208,16 +309,18 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <p class="eyebrow">Деталі машин та ПТМ · лабораторна робота № 6</p>
  <h1>Симулятор експрес-аналізу вала та добору підшипників кочення</h1>
  </div>
- <button type="button" class="theme-btn" id="themeBtn" title="Перемкнути тему">◐ Тема</button>
+ <div class="row" style="gap:8px"><button type="button" class="teacher-unlock" id="unlockBtn" title="Розблокувати всі розрахунки та креслення (лише для викладача)">🔒 Викладач</button><button type="button" class="theme-btn" id="themeBtn" title="Перемкнути тему">◐ Тема</button></div>
  </div>
  <p class="lead">Введіть свій номер у списку — симулятор відкриє ваш варіант і підставить вихідні дані.
  П'ять ключових величин він не показує: їх ви рахуєте самі за таблицею 6.2 (варіант А) або 6.3 (Б)
  і вводите в картку «Ваш розрахунок». Правильна відповідь відкриває наступний пункт, а добір зі
  стандартного ряду — креслення, результати, параметри Fusion і протокол.</p>
  <div class="variant">
- <label>№ у списку групи<input id="vNo" type="number" min="1" max="40" step="1" placeholder="напр. 7"></label>
+ <label class="v-name">Прізвище та ініціали<input id="vName" type="text" autocomplete="name" maxlength="60" placeholder="напр. Іваненко О. П."></label>
+ <label class="v-group">Група<input id="vGroup" type="text" maxlength="24" placeholder="напр. АІ-21"></label>
+ <label class="v-no">№ у списку<input id="vNo" type="number" min="1" max="40" step="1" placeholder="напр. 7"></label>
  <button type="button" class="btn go" id="vGo">Відкрити мій варіант</button>
- <p class="vbadge" id="vBadge">Непарний номер у списку — <b>варіант А</b> (експрес-аналіз вала: епюри, жорсткість, вібростійкість), парний — <b>варіант Б</b> (добір підшипників кочення для того самого вала).</p>
+ <p class="vbadge" id="vBadge">Непарний номер у списку — <b>варіант А</b> (експрес-аналіз вала: епюри, жорсткість, вібростійкість), парний — <b>варіант Б</b> (добір підшипників кочення для того самого вала). Введіть ПІБ, групу та номер: симулятор відкриє вашу вкладку й заповнить протокол.</p>
  </div>
  <div class="tabs-bar">
  <div class="tabs" role="tablist">
@@ -253,6 +356,11 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <ol class="solve" id="aSolve"></ol>
  <button type="button" class="btn jump-btn" id="aJump">↓ Перейти до епюр і протоколу</button>
  </div>
+ <div class="card">
+  <h2>Завдання А2. Хід розрахунку</h2>
+  <p class="hint">Ті самі формули, тільки проміжні числа. Якщо кінцеве число не збіглося — тут видно, на якому кроці загубилася помилка.</p>
+  <ol class="solve" id="a2Solve"></ol>
+ </div>
  </div>
 
  <div class="col">
@@ -263,16 +371,56 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <div id="aStage" class="col">
  <div class="card">
  <div class="kpis" id="aKpis"></div>
- <div class="stage-box">
- <svg id="aSvg" role="img" aria-label="Вал та епюри згинального й крутного моментів"></svg>
+ <div class="stage-wrap" id="aWrap" data-cad-style="metal">
+ <div class="vp-hud" id="aHud"><i></i><span>Fusion 3D · Shaded with Visible Edges</span></div>
+ <div class="vp-views" id="aViews3d">
+ <button type="button" data-v="iso" class="active">Ізометрія</button>
+ <button type="button" data-v="front">Спереду</button>
+ <button type="button" data-v="top">Зверху</button>
+ <button type="button" data-v="mesh">Колесо</button>
+ </div>
+ <div class="vp-zoom" id="aZoomBar" role="group" aria-label="Масштабування">
+ <button type="button" data-z="in" title="Наблизити">+</button>
+ <button type="button" data-z="out" title="Віддалити">−</button>
+ <button type="button" data-z="reset" title="Скинути вид">⟲</button>
+ </div>
+ <div class="gl-box" id="aGlBox">
+ <canvas id="aGlCanvas" aria-label="Інтерактивна 3D-модель вала з колесом і епюрами"></canvas>
+ <canvas id="aOvCanvas" class="ov"></canvas>
+ <div class="vp-help"><span class="desk">ЛКМ — обертання · ПКМ / Shift — панорама · Колесо — зум · 2×клік — скинути</span><span class="mob">1 палець — обертання · 2 пальці — зум/панорама · 2×тап — скинути</span></div>
+ </div>
+ <div class="svg-box" id="a2dBox" hidden>
+ <div id="aAxes"></div>
+ <svg id="aSvg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Вал та епюри згинального й крутного моментів"></svg>
+ </div>
  <div class="legend-bar">
+ <span class="legend-item"><i class="swatch steel"></i>Вал (сталь 45)</span>
+ <span class="legend-item"><i class="swatch bronze"></i>Зубчасте колесо (d₂×b)</span>
  <span class="legend-item"><i class="swatch" style="background:var(--pin)"></i>Епюра M(x)</span>
  <span class="legend-item"><i class="swatch" style="background:var(--ok)"></i>Епюра T(x)</span>
  <span class="legend-item"><i class="swatch" style="background:var(--bad)"></i>Переріз x та прогин f(x)</span>
  </div>
  </div>
- <div class="row">
+ <div class="cad-ctrl">
+ <button type="button" class="btn" id="aPlay" aria-pressed="false">▶ Обертати</button>
+ <button type="button" class="btn" id="aDir" aria-pressed="false" title="Змінити напрям обертання">↻</button>
+ <div class="seg" id="aSpd" role="group" aria-label="Швидкість обертання">
+ <button type="button" data-s="0.5" aria-pressed="false">0.5×</button>
+ <button type="button" data-s="1" aria-pressed="true">1×</button>
+ <button type="button" data-s="2" aria-pressed="false">2×</button>
+ </div>
  <label class="grow">Переріз x = <b id="aXval">—</b><input id="aX" type="range" min="0" max="100" step="1" value="50"></label>
+ </div>
+ <div class="cad-ctrl">
+ <div class="seg" role="group" aria-label="Режим відображення вала">
+ <button type="button" id="aMode3d" aria-pressed="true">3D-модель (Fusion)</button><button type="button" id="aMode2d" aria-pressed="false">2D-епюри</button>
+ </div>
+ <div class="seg" role="group" aria-label="Стиль візуалізації">
+ <button type="button" id="aStyleMetal" aria-pressed="true">Метал CAD</button><button type="button" id="aStyleScheme" aria-pressed="false">Схема</button>
+ </div>
+ <label class="check" id="aSketchWrap"><input type="checkbox" id="aSketch" checked> 3D-ескіз (L, f)</label>
+ <label class="check"><input type="checkbox" id="aForces" checked> Сили (Fₜ, Fᵣ, F)</label>
+ <label class="check" id="aEdgesWrap"><input type="checkbox" id="aEdges" checked> Ребра</label>
  </div>
  <p class="hint">Рухайте повзунок уздовж вала, щоб простежити зміну M(x) і T(x) від опори A до опори B.</p>
  </div>
@@ -296,7 +444,7 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <p class="hint">Різниця номінальних значень поза концентраторами (Point Probe) до 10 % є нормальною.</p>
  </div>
  <div class="card">
- <h2>Параметри для Fusion</h2>
+ <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn csv-btn" id="aCsv">Завантажити параметри (.csv)</button></div>
  <pre class="proto" id="aFp"></pre>
  </div>
  <div class="card">
@@ -338,6 +486,11 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <ol class="solve" id="bSolve"></ol>
  <button type="button" class="btn jump-btn" id="bJump">↓ Перейти до креслення і протоколу</button>
  </div>
+ <div class="card">
+  <h2>Завдання Б2. Хід розрахунку</h2>
+  <p class="hint">Ті самі формули, тільки проміжні числа. Якщо кінцеве число не збіглося — тут видно, на якому кроці загубилася помилка.</p>
+  <ol class="solve" id="b2Solve"></ol>
+ </div>
  </div>
 
  <div class="col">
@@ -348,13 +501,54 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <div id="bStage" class="col">
  <div class="card">
  <div class="kpis" id="bKpis"></div>
- <div class="stage-box">
- <svg id="bSvg" role="img" aria-label="Підшипниковий вузол у розрізі"></svg>
- <div class="legend-bar">
- <span class="legend-item"><i class="swatch" style="background:var(--pin-fill);border-color:var(--pin)"></i>Підшипник (кільця + кульки)</span>
- <span class="legend-item"><i class="swatch" style="background:var(--surface-2)"></i>Корпус (розточка D + 2 мм)</span>
- <span class="legend-item"><i class="swatch" style="background:var(--wheel)"></i>Тепловий зазор плаваючої опори</span>
+ <div class="stage-wrap" id="bWrap" data-cad-style="metal">
+ <div class="vp-hud" id="bHud"><i></i><span>Fusion 3D · Розріз вузла · Shaded with Edges</span></div>
+ <div class="vp-views" id="bViews3d">
+ <button type="button" data-v="iso" class="active">Ізометрія</button>
+ <button type="button" data-v="front">Поздовжній</button>
+ <button type="button" data-v="top">Зверху</button>
+ <button type="button" data-v="mesh">Підшипник</button>
  </div>
+ <div class="vp-zoom" id="bZoomBar" role="group" aria-label="Масштабування">
+ <button type="button" data-z="in" title="Наблизити">+</button>
+ <button type="button" data-z="out" title="Віддалити">−</button>
+ <button type="button" data-z="reset" title="Скинути вид">⟲</button>
+ </div>
+ <div class="gl-box" id="bGlBox">
+ <canvas id="bGlCanvas" aria-label="Інтерактивна 3D-модель підшипникового вузла"></canvas>
+ <canvas id="bOvCanvas" class="ov"></canvas>
+ <div class="vp-help"><span class="desk">ЛКМ — обертання · ПКМ / Shift — панорама · Колесо — зум · 2×клік — скинути</span><span class="mob">1 палець — обертання · 2 пальці — зум/панорама · 2×тап — скинути</span></div>
+ </div>
+ <div class="svg-box" id="b2dBox" hidden>
+ <div id="bAxes"></div>
+ <svg id="bSvg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Підшипниковий вузол у розрізі"></svg>
+ </div>
+ <div class="legend-bar">
+ <span class="legend-item"><i class="swatch steel"></i>Вал і підшипники (сталь)</span>
+ <span class="legend-item"><i class="swatch bronze"></i>Зубчасте колесо (бронза, d₂)</span>
+ <span class="legend-item"><i class="swatch cast"></i>Корпус вузла (розточка d_hole)</span>
+ </div>
+ </div>
+ <div class="cad-ctrl">
+ <button type="button" class="btn" id="bPlay" aria-pressed="false">▶ Обертати</button>
+ <button type="button" class="btn" id="bDir" aria-pressed="false" title="Змінити напрям обертання">↻</button>
+ <div class="seg" id="bSpd" role="group" aria-label="Швидкість обертання">
+ <button type="button" data-s="0.5" aria-pressed="false">0.5×</button>
+ <button type="button" data-s="1" aria-pressed="true">1×</button>
+ <button type="button" data-s="2" aria-pressed="false">2×</button>
+ </div>
+ <label class="grow">Кут повороту вала φ<span class="phi-val" id="bPhiVal">0°</span><input id="bPhi" type="range" min="0" max="360" step="any" value="0"></label>
+ </div>
+ <div class="cad-ctrl">
+ <div class="seg" role="group" aria-label="Режим відображення вузла">
+ <button type="button" id="bMode3d" aria-pressed="true">3D-модель (Fusion)</button><button type="button" id="bMode2d" aria-pressed="false">2D-розріз</button>
+ </div>
+ <div class="seg" role="group" aria-label="Стиль візуалізації">
+ <button type="button" id="bStyleMetal" aria-pressed="true">Метал CAD</button><button type="button" id="bStyleScheme" aria-pressed="false">Схема</button>
+ </div>
+ <label class="check" id="bSketchWrap"><input type="checkbox" id="bSketch" checked> 3D-ескіз (d, D, B, L)</label>
+ <label class="check"><input type="checkbox" id="bForces" checked> Навантаження (Fᵣ, P)</label>
+ <label class="check" id="bEdgesWrap"><input type="checkbox" id="bEdges" checked> Ребра</label>
  </div>
  <p class="hint">Ліва опора фіксована (сприймає осьові сили), права — плаваюча (зовнішнє кільце зміщується при нагріванні вала).</p>
  </div>
@@ -378,7 +572,7 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  <div class="tablewrap"><table><tbody id="bOut"></tbody></table></div>
  </div>
  <div class="card">
- <h2>Параметри для Fusion</h2>
+ <div class="row"><h2 class="grow">Параметри для Fusion</h2><button type="button" class="btn csv-btn" id="bCsv">Завантажити параметри (.csv)</button></div>
  <pre class="proto" id="bFp"></pre>
  </div>
  <div class="card">
@@ -395,7 +589,9 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
 <footer>Уманський національний університет · Кафедра агроінженерії · Деталі машин та ПТМ · Працює офлайн після збереження</footer>
 </main>
 
-<script>var SIM = (function () {
+<script>
+/* ============================== 1. РОЗРАХУНКОВЕ ЯДРО (без DOM) ============================== */
+var SIM = (function () {
  var LAB = 6;
  var R40 = [10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,28,30,32,34,36,38,40,42,
  45,48,50,53,56,60,63,67,71,75,80,85,90,95,100,105,110,120,125,130,140,150,160,
@@ -467,6 +663,11 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
  o.l_hub = 5 * rh((b + 10) / 5);
  o.l_w = L - o.l_b;
  o.l_e = 5 * rh(1.2 * o.d_sh / 5);
+ o.W_w = 0.1 * Math.pow(o.d_w, 3);
+ o.sig_w = o.M_eq * 1000 / o.W_w;
+ o.sig_bw = o.M_max * 1000 / o.W_w;
+ var a_s = o.l_b / 2, J_p = 0.05 * Math.pow(o.dp, 4), J_w = 0.05 * Math.pow(o.d_w, 4);
+ o.f_w = o.F / (6 * C.E) * (Math.pow(a_s, 3) / J_p + (Math.pow(L / 2, 3) - Math.pow(a_s, 3)) / J_w);
  return o;
  }
  function bearing(i) {
@@ -509,387 +710,1128 @@ footer{font-size:.8rem;color:var(--muted);background:var(--surface);border:1px s
 })();
 if (typeof module !== "undefined") module.exports = SIM;
 
-if (typeof document !== "undefined") (function () {
- 
-function svgDefs(uid) {
- return `<defs>
- <pattern id="hS_${uid}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
- <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>
- </pattern>
- <pattern id="hB_${uid}" width="6" height="6" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
- <line x1="0" y1="0" x2="0" y2="6" stroke="var(--pin)" stroke-opacity=".35" stroke-width="1.2"/>
- </pattern>
- <pattern id="hG_${uid}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
- <line x1="0" y1="0" x2="0" y2="7" stroke="var(--wheel)" stroke-opacity=".38" stroke-width="1.3"/>
- </pattern>
- <pattern id="hR_${uid}" width="5" height="5" patternUnits="userSpaceOnUse">
- <path d="M 0 5 L 5 0 M -1 1 L 1 -1 M 4 6 L 6 4" stroke="var(--pin)" stroke-opacity=".42" stroke-width="1"/>
- </pattern>
- </defs>`;
-}
-
- 
-const $ = id => document.getElementById(id);
-const f = (x, k = 1) => x.toFixed(k).replace(".", ",");
-const g = x => String(+x.toFixed(4)).replace(".", ",");
-const d = (x, k) => String(+x.toFixed(k));
-const val = id => parseFloat($(id).value);
-const row = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td>${c === undefined ? "" : `<td class="num">${c}</td>`}</tr>`;
-const kpi = (lbl, v) => `<div class="kpi"><span>${lbl}</span><strong>${v}</strong></div>`;
-const chk = list => list.map(([ok, t, wait]) => wait
-  ? `<li class="wait">… ${t}</li>`
-  : `<li class="${ok ? "ok" : "bad"}">${ok ? "✔" : "✘"} ${t}</li>`).join("");
-const meter = (lbl, valTxt, ratio, wait, invert) => {
-  if (wait) return `<div class="meter"><div class="meter-top"><span>${lbl}</span><strong>?</strong></div><div class="meter-bar"><div class="meter-fill" style="width:0%"></div></div></div>`;
-  const pct = Math.max(4, Math.min(100, ratio * 100));
-  const cls = invert ? (ratio >= 1 ? "ok" : "bad") : (ratio <= 0.8 ? "ok" : ratio <= 1.0001 ? "warn" : "bad");
-  return `<div class="meter"><div class="meter-top"><span>${lbl}</span><strong>${valTxt}</strong></div><div class="meter-bar"><div class="meter-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
-};
-const okw = b => b ? "так" : "НІ";
-const NS = 'vector-effect="non-scaling-stroke"';
-const copy = (btn, pre) => btn.addEventListener("click", () => {
-  const done = () => { const t = btn.textContent; btn.textContent = "✔ Скопійовано"; setTimeout(() => btn.textContent = t, 1500); };
-  const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
-  try { navigator.clipboard.writeText(pre.textContent).then(done, sel); } catch (e) { sel(); }
-});
-const saveTxt = (name, text) => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-  a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
-};
-let stuNo = null;
-const head = v => `ЛАБОРАТОРНА РОБОТА № ${SIM.LAB} — ВАРІАНТ ${v}\n` +
-  `Студент: ____________________   Група: __________   № у списку: ${stuNo === null ? "____" : stuNo}\n` +
-  `Дата: ____________\n`;
-
-const SOL = { a: {}, b: {} };
-const sv = (v, id) => SOL[v][id] || (SOL[v][id] = { done: false, shown: false, tries: 0, msg: "", cls: "" });
-const done = (v, id) => !!(SOL[v][id] && SOL[v][id].done);
-const mk = (v, id, s) => done(v, id) ? s : '<b class="q">?</b>';
-const mkt = (v, id, s) => done(v, id) ? String(s) : "?";
-const mk2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? s : '<b class="q">?</b>';
-const mkt2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? String(s) : "?";
-const solReset = v => { SOL[v] = {}; };
-function solHow(v, id) {
-  const st = SOL[v][id];
-  return !st || !st.done ? "НЕ ПОРАХОВАНО" :
-    st.shown ? `з підказкою після ${st.tries} спроб` :
-    `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
-}
-function drawSolve(v, spec) {
-  let open = true, h = "", doneCnt = 0;
-  const segs = [];
-  spec.forEach(q => {
-    const st = sv(v, q.id);
-    if (st.done) { doneCnt++; segs.push("done"); }
-    else if (open) { segs.push("now"); }
-    else { segs.push(""); }
-    h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}` +
-      `<span class="sform">${q.form}</span></div>`;
-    if (st.done) h += `<p class="sv ok">${q.show()} — ${solHow(v, q.id)}</p>`;
-    else if (!open) h += `<p class="sv note">спершу виконайте пункт вище</p>`;
-    else {
-      h += q.chips ? `<div class="chips" data-q="${q.id}">${q.chips()}</div>`
-        : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число">` +
-          `<button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
-      if (st.msg) h += `<p class="sv ${st.cls}">${st.msg}</p>`;
-      if (st.tries >= 3 && !q.chips) h += `<button type="button" class="shelp" data-show="${q.id}">не виходить — показати відповідь</button>`;
+/* ============================== 2. WEBGL 3D-РУШІЙ + ГЕНЕРАТОР CAD-МЕШІВ ============================== */
+const CAD3D = (function () {
+  const M4 = {
+    ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+    mul(a, b) {
+      const o = new Float32Array(16);
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+      return o;
+    },
+    translate(x, y, z) { const m = M4.ident(); m[12]=x; m[13]=y; m[14]=z; return m; },
+    rotX(a) { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+    rotY(a) { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+    rotZ(a) { const c=Math.cos(a), s=Math.sin(a); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+    persp(fovy, asp, near, far) {
+      const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+      return new Float32Array([f/asp,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+    },
+    lookAt(eye, ctr, up) {
+      let zx = eye[0]-ctr[0], zy = eye[1]-ctr[1], zz = eye[2]-ctr[2];
+      let zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+      let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+        -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+        -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+        -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+      ]);
+    },
+    project(mvp, p, w, h) {
+      const x = p[0], y = p[1], z = p[2];
+      const cx = mvp[0]*x + mvp[4]*y + mvp[8]*z + mvp[12];
+      const cy = mvp[1]*x + mvp[5]*y + mvp[9]*z + mvp[13];
+      const cw = mvp[3]*x + mvp[7]*y + mvp[11]*z + mvp[15];
+      if (cw <= 1e-4) return null;
+      return [(cx / cw * 0.5 + 0.5) * w, (0.5 - cy / cw * 0.5) * h, cw];
     }
-    h += "</li>";
-    if (!st.done) open = false;
-  });
-  $(v + "Solve").innerHTML = h;
-  const pw = $(v + "Prog");
-  if (pw) {
-    pw.innerHTML = `<div class="prog-head"><span>Кроки самостійного розрахунку</span><strong>${doneCnt} / ${spec.length}</strong></div>` +
-      `<div class="prog-steps">${segs.map(c => `<div class="prog-seg ${c}"></div>`).join("")}</div>`;
-  }
-}
-function solBind(v, spec, recalc) {
-  $(v + "Solve").addEventListener("click", e => {
-    const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"),
-      ch = e.target.closest(".chips button");
-    if (go) {
-      const q = spec().find(x => x.id === go.dataset.go);
-      solAnswer(v, q, parseFloat($(v + "Solve").querySelector(`input[data-q="${q.id}"]`).value.replace(",", ".")));
-    } else if (sh) {
-      const st = sv(v, sh.dataset.show); st.done = true; st.shown = true;
-    } else if (ch) {
-      const q = spec().find(x => x.id === ch.closest(".chips").dataset.q);
-      q.pick(ch.dataset.k, sv(v, q.id));
-    } else return;
-    recalc();
-  });
-  $(v + "Solve").addEventListener("keydown", e => {
-    if (e.key === "Enter" && e.target.dataset.q) {
-      e.preventDefault();
-      $(v + "Solve").querySelector(`[data-go="${e.target.dataset.q}"]`).click();
-    }
-  });
-}
-function gate(v, ok) {
-  $(v + "Lock").hidden = ok;
-  $(v + "Stage").hidden = !ok;
-  const jb = $(v + "Jump");
-  if (jb) jb.classList.toggle("show", ok);
-}
-const sol0 = (v, spec, w) => spec().map(q => `  ${q.short.padEnd(w || 18)} — ${solHow(v, q.id)}`).join("\n");
-
-(function initTheme() {
-  try {
-    const saved = localStorage.getItem("dm_sim_theme");
-    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
-  } catch (e) {}
-  const btn = $("themeBtn");
-  const syncLabel = () => {
-    const cur = document.documentElement.getAttribute("data-theme");
-    const isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
-    btn.textContent = isDark ? "☀ Світла тема" : "☾ Темна тема";
   };
-  syncLabel();
-  btn.addEventListener("click", () => {
-    const cur = document.documentElement.getAttribute("data-theme");
-    const isDark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
-    const next = isDark ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("dm_sim_theme", next); } catch (e) {}
-    syncLabel();
-  });
+
+  function MeshBuilder() {
+    const pos = [], nrm = [], edg = [];
+    const pushTri = (a, b, c, n) => {
+      pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+      nrm.push(n[0],n[1],n[2], n[0],n[1],n[2], n[0],n[1],n[2]);
+    };
+    const faceN = (a, b, c) => {
+      const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2], vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
+      let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx/l, ny/l, nz/l];
+    };
+    return {
+      tri(a, b, c, n) { pushTri(a, b, c, n || faceN(a, b, c)); },
+      quad(a, b, c, d, n) { const nn = n || faceN(a, b, c); pushTri(a, b, c, nn); pushTri(a, c, d, nn); },
+      smoothQuad(a, b, c, d, na, nb, nc, nd) {
+        pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2], a[0],a[1],a[2], c[0],c[1],c[2], d[0],d[1],d[2]);
+        nrm.push(na[0],na[1],na[2], nb[0],nb[1],nb[2], nc[0],nc[1],nc[2], na[0],na[1],na[2], nc[0],nc[1],nc[2], nd[0],nd[1],nd[2]);
+      },
+      edge(a, b) { edg.push(a[0],a[1],a[2], b[0],b[1],b[2]); },
+      build() { return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), edg: new Float32Array(edg) }; }
+    };
+  }
+
+  function addCylX(mb, x0, x1, r, segs, capL = true, capR = true) {
+    const ch = Math.min(1.4, r * 0.08, Math.abs(x1 - x0) * 0.15);
+    const xa = x0 + ch, xb = x1 - ch;
+    for (let i = 0; i < segs; i++) {
+      const a0 = 2 * Math.PI * i / segs, a1 = 2 * Math.PI * (i + 1) / segs;
+      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      const n0 = [0, c0, s0], n1 = [0, c1, s1];
+      mb.smoothQuad([xa, r*c0, r*s0], [xa, r*c1, r*s1], [xb, r*c1, r*s1], [xb, r*c0, r*s0], n0, n1, n1, n0);
+      if (ch > 0.05) {
+        mb.quad([x0, (r-ch)*c0, (r-ch)*s0], [x0, (r-ch)*c1, (r-ch)*s1], [xa, r*c1, r*s1], [xa, r*c0, r*s0]);
+        mb.quad([xb, r*c0, r*s0], [xb, r*c1, r*s1], [x1, (r-ch)*c1, (r-ch)*s1], [x1, (r-ch)*c0, (r-ch)*s0]);
+      }
+      if (capL) mb.tri([x0, 0, 0], [x0, (r-ch)*c1, (r-ch)*s1], [x0, (r-ch)*c0, (r-ch)*s0], [-1, 0, 0]);
+      if (capR) mb.tri([x1, 0, 0], [x1, (r-ch)*c0, (r-ch)*s0], [x1, (r-ch)*c1, (r-ch)*s1], [1, 0, 0]);
+      mb.edge([xa, r*c0, r*s0], [xa, r*c1, r*s1]);
+      mb.edge([xb, r*c0, r*s0], [xb, r*c1, r*s1]);
+    }
+  }
+
+  function addGearCylinderX(mb, x0, x1, rRoot, rTip, zTeeth, segs) {
+    const nT = Math.max(12, Math.min(48, zTeeth));
+    const stepA = 2 * Math.PI / nT, halfT = stepA * 0.24, halfR = stepA * 0.36;
+    const ch = Math.min(1.2, (rTip - rRoot) * 0.25, (x1 - x0) * 0.14);
+    const xa = x0 + ch, xb = x1 - ch;
+    for (let t = 0; t < nT; t++) {
+      const c = t * stepA;
+      const a1 = c - halfT, a2 = c + halfT, a4 = c + stepA - halfR;
+      const p = (x, r, a) => [x, r * Math.cos(a), r * Math.sin(a)];
+      mb.quad(p(xa, rRoot, a1), p(xa, rTip, a1), p(xb, rTip, a1), p(xb, rRoot, a1));
+      mb.quad(p(xa, rTip, a1),  p(xa, rTip, a2), p(xb, rTip, a2), p(xb, rTip, a1));
+      mb.quad(p(xa, rTip, a2),  p(xa, rRoot, a2), p(xb, rRoot, a2), p(xb, rTip, a2));
+      mb.quad(p(xa, rRoot, a2), p(xa, rRoot, a4), p(xb, rRoot, a4), p(xb, rRoot, a2));
+      mb.quad(p(x0, rRoot, a1), p(x0, rTip, a1), p(x0, rTip, a2), p(x0, rRoot, a2), [-1, 0, 0]);
+      mb.quad(p(x1, rRoot, a2), p(x1, rTip, a2), p(x1, rTip, a1), p(x1, rRoot, a1), [1, 0, 0]);
+      mb.edge(p(xa, rTip, a1), p(xb, rTip, a1)); mb.edge(p(xa, rTip, a2), p(xb, rTip, a2));
+      mb.edge(p(xa, rRoot, a1), p(xb, rRoot, a1)); mb.edge(p(xa, rRoot, a2), p(xb, rRoot, a2));
+      mb.edge(p(x0, rTip, a1), p(x0, rTip, a2)); mb.edge(p(x1, rTip, a1), p(x1, rTip, a2));
+    }
+    addCylX(mb, x0, x1, rRoot, segs, true, true);
+  }
+
+  function buildLr6ShaftMesh(A) {
+    const mbShaft = MeshBuilder(), mbGear = MeshBuilder();
+    const L = A.L, xA = 0, xB = L, xC = L * 0.5;
+    const rP = Math.max(4, A.dp * 0.5), rD = Math.max(5, A.d * 0.5), rW = Math.max(6, A.d_w * 0.5);
+    const over = Math.max(16, A.l_e * 0.65);
+
+    addCylX(mbShaft, xA - over, xA + A.l_b * 0.5, rP * 0.88, 36, true, false);
+    addCylX(mbShaft, xA + A.l_b * 0.5, xC - A.l_hub * 0.5, rD, 40, false, false);
+    addCylX(mbShaft, xC - A.l_hub * 0.5, xC + A.l_hub * 0.5, rW, 44, false, false);
+    addCylX(mbShaft, xC + A.l_hub * 0.5, xB - A.l_b * 0.5, rD, 40, false, false);
+    addCylX(mbShaft, xB - A.l_b * 0.5, xB + over, rP * 0.88, 36, false, true);
+
+    const mEst = Math.max(1.5, A.d2 / 36);
+    addGearCylinderX(mbGear, xC - A.b * 0.5, xC + A.b * 0.5, A.d2 * 0.5 - 1.2 * mEst, A.d2 * 0.5 + mEst, 32, 48);
+
+    return { shaft: mbShaft.build(), gear: mbGear.build() };
+  }
+
+  function buildBearingUnitMesh(B) {
+    const mbShaft = MeshBuilder(), mbBrg = MeshBuilder(), mbGear = MeshBuilder(), mbHousing = MeshBuilder();
+    const L = B.L, xA = 0, xB = L, xC = L * 0.5;
+    const rP = B.dp * 0.5, rD = B.D * 0.5, rW = B.d_w * 0.5, rSh = Math.max(4, B.d_sh * 0.5);
+    const over = Math.max(18, B.l_e * 0.75);
+
+    addCylX(mbShaft, xA - over, xA - B.B * 0.6, rSh, 36, true, false);
+    addCylX(mbShaft, xA - B.B * 0.6, xB + B.B * 0.6, rP, 40, false, false);
+    addCylX(mbShaft, xC - B.d2 * 0.14, xC + B.d2 * 0.14, rW, 40, false, false);
+    addCylX(mbShaft, xB + B.B * 0.6, xB + over, rSh, 36, false, true);
+
+    const bWhl = Math.max(10, 0.25 * B.d2), mEst = Math.max(1.5, B.d2 / 36);
+    addGearCylinderX(mbGear, xC - bWhl * 0.5, xC + bWhl * 0.5, B.d2 * 0.5 - 1.2 * mEst, B.d2 * 0.5 + mEst, 30, 48);
+
+    const addOneBearing = xc => {
+      const x0 = xc - B.B * 0.5, x1 = xc + B.B * 0.5;
+      const rInOut = rP + (rD - rP) * 0.24, rOutIn = rD - (rD - rP) * 0.22;
+      const rBall = Math.min(B.B * 0.22, (rOutIn - rInOut) * 0.44), rPitchB = (rInOut + rOutIn) * 0.5;
+      addCylX(mbBrg, x0, x1, rInOut, 36, true, true);
+      const nSegs = 28;
+      for (let i = 0; i < nSegs; i++) {
+        const a0 = Math.PI * 0.5 + (Math.PI * 1.5) * i / nSegs;
+        const a1 = Math.PI * 0.5 + (Math.PI * 1.5) * (i + 1) / nSegs;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        mbBrg.quad([x0, rD*c0, rD*s0], [x1, rD*c0, rD*s0], [x1, rD*c1, rD*s1], [x0, rD*c1, rD*s1]);
+        mbBrg.quad([x0, rOutIn*c0, rOutIn*s0], [x0, rOutIn*c1, rOutIn*s1], [x1, rOutIn*c1, rOutIn*s1], [x1, rOutIn*c0, rOutIn*s0]);
+        mbBrg.quad([x0, rOutIn*c0, rOutIn*s0], [x0, rD*c0, rD*s0], [x0, rD*c1, rD*s1], [x0, rOutIn*c1, rOutIn*s1], [-1, 0, 0]);
+        mbBrg.quad([x1, rD*c0, rD*s0], [x1, rOutIn*c0, rOutIn*s0], [x1, rOutIn*c1, rOutIn*s1], [x1, rD*c1, rD*s1], [1, 0, 0]);
+        mbBrg.edge([x0, rD*c0, rD*s0], [x1, rD*c0, rD*s0]);
+      }
+      const nBalls = 10;
+      for (let k = 0; k < nBalls; k++) {
+        const th = 2 * Math.PI * k / nBalls;
+        const by = rPitchB * Math.cos(th), bz = rPitchB * Math.sin(th);
+        for (let i = 0; i < 8; i++) {
+          const p0 = 2 * Math.PI * i / 8, p1 = 2 * Math.PI * (i + 1) / 8;
+          for (let j = 0; j < 6; j++) {
+            const q0 = -Math.PI * 0.5 + Math.PI * j / 6, q1 = -Math.PI * 0.5 + Math.PI * (j + 1) / 6;
+            const pt = (pp, qq) => [xc + rBall * Math.sin(qq), by + rBall * Math.cos(qq) * Math.cos(pp), bz + rBall * Math.cos(qq) * Math.sin(pp)];
+            mbBrg.quad(pt(p0, q0), pt(p1, q0), pt(p1, q1), pt(p0, q1));
+          }
+        }
+      }
+      const rHole = B.d_hole * 0.5, rHOut = rHole + Math.max(7, B.B * 0.45), hW = B.B + 6;
+      for (let i = 0; i < 20; i++) {
+        const a0 = Math.PI * 0.5 + Math.PI * i / 20, a1 = Math.PI * 0.5 + Math.PI * (i + 1) / 20;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        mbHousing.quad([xc - hW*0.5, rHOut*c0, rHOut*s0], [xc + hW*0.5, rHOut*c0, rHOut*s0], [xc + hW*0.5, rHOut*c1, rHOut*s1], [xc - hW*0.5, rHOut*c1, rHOut*s1]);
+        mbHousing.quad([xc - hW*0.5, rHole*c0, rHole*s0], [xc - hW*0.5, rHole*c1, rHole*s1], [xc + hW*0.5, rHole*c1, rHole*s1], [xc + hW*0.5, rHole*c0, rHole*s0]);
+        mbHousing.edge([xc - hW*0.5, rHOut*c0, rHOut*s0], [xc + hW*0.5, rHOut*c0, rHOut*s0]);
+      }
+    };
+    addOneBearing(xA);
+    addOneBearing(xB);
+
+    return { shaft: mbShaft.build(), brg: mbBrg.build(), gear: mbGear.build(), housing: mbHousing.build() };
+  }
+
+  function buildGrid(size, step, yFloor) {
+    const maj = [], sub = [], s = step / 5, n = Math.ceil(size / s);
+    for (let i = -n; i <= n; i++) {
+      const v = i * s, a = (i % 5 === 0) ? maj : sub;
+      a.push(-size, yFloor, v, size, yFloor, v, v, yFloor, -size, v, yFloor, size);
+    }
+    return { maj: new Float32Array(maj), sub: new Float32Array(sub) };
+  }
+
+  function createEngine(canvas) {
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: false });
+    if (!gl) return null;
+    const vsM = `attribute vec3 aPos; attribute vec3 aNrm; uniform mat4 uMVP; uniform mat4 uModel; varying vec3 vNrm; varying vec3 vWPos;
+      void main(){ vec4 wp = uModel * vec4(aPos,1.0); vWPos = wp.xyz; vNrm = normalize(mat3(uModel) * aNrm); gl_Position = uMVP * vec4(aPos,1.0); }`;
+    const fsM = `precision mediump float; varying vec3 vNrm; varying vec3 vWPos;
+      uniform vec3 uCamPos; uniform vec3 uBase; uniform vec3 uSpec; uniform float uShine; uniform float uMetal; uniform float uDark;
+      void main(){
+        vec3 N = normalize(vNrm), V = normalize(uCamPos - vWPos);
+        if (dot(N, V) < 0.0) N = -N;
+        vec3 L1 = normalize(vec3(-0.55, 0.72, 0.65)), L2 = normalize(vec3(0.75, -0.25, 0.55)), L3 = normalize(vec3(0.10, 0.45, -0.88));
+        float d1 = max(dot(N, L1), 0.0), d2 = max(dot(N, L2), 0.0), d3 = max(dot(N, L3), 0.0);
+        float sp1 = pow(max(dot(N, normalize(L1 + V)), 0.0), uShine);
+        float sp2 = pow(max(dot(N, normalize(L2 + V)), 0.0), uShine * 0.65) * 0.45;
+        vec3 R = reflect(-V, N);
+        float envBand = smoothstep(0.15, 0.85, R.y * 0.5 + 0.5) * 0.22 + smoothstep(0.65, 0.96, abs(R.y)) * 0.14;
+        float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.24 * uMetal;
+        vec3 amb = mix(vec3(0.24,0.27,0.32), vec3(0.42,0.46,0.52), N.y * 0.5 + 0.5) * (1.0 - 0.18 * uDark);
+        vec3 col = uBase * (amb + vec3(0.78)*d1 + vec3(0.28,0.30,0.34)*d2 + vec3(0.24)*d3) + uSpec * (sp1*0.62 + sp2*0.35 + envBand*uMetal + fres);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }`;
+    const vsL = `attribute vec3 aPos; uniform mat4 uMVP; void main(){ gl_Position = uMVP * vec4(aPos,1.0); }`;
+    const fsL = `precision mediump float; uniform vec4 uColor; void main(){ gl_FragColor = uColor; }`;
+    const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+    const mkP = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, comp(gl.VERTEX_SHADER, v)); gl.attachShader(p, comp(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); return p; };
+    const pM = mkP(vsM, fsM), pL = mkP(vsL, fsL);
+    const lM = { aPos: gl.getAttribLocation(pM,"aPos"), aNrm: gl.getAttribLocation(pM,"aNrm"), uMVP: gl.getUniformLocation(pM,"uMVP"), uModel: gl.getUniformLocation(pM,"uModel"),
+      uCamPos: gl.getUniformLocation(pM,"uCamPos"), uBase: gl.getUniformLocation(pM,"uBase"), uSpec: gl.getUniformLocation(pM,"uSpec"),
+      uShine: gl.getUniformLocation(pM,"uShine"), uMetal: gl.getUniformLocation(pM,"uMetal"), uDark: gl.getUniformLocation(pM,"uDark") };
+    const lL = { aPos: gl.getAttribLocation(pL,"aPos"), uMVP: gl.getUniformLocation(pL,"uMVP"), uColor: gl.getUniformLocation(pL,"uColor") };
+
+    return {
+      gl,
+      uploadMesh(m) {
+        const bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, m.pos, gl.STATIC_DRAW);
+        const bN = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bN); gl.bufferData(gl.ARRAY_BUFFER, m.nrm, gl.STATIC_DRAW);
+        const bE = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bE); gl.bufferData(gl.ARRAY_BUFFER, m.edg, gl.STATIC_DRAW);
+        return { bP, bN, bE, nV: m.pos.length / 3, nE: m.edg.length / 3 };
+      },
+      uploadLines(arr) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return { b, nV: arr.length / 3 }; },
+      free(g) { if (!g) return; if (g.bP) gl.deleteBuffer(g.bP); if (g.bN) gl.deleteBuffer(g.bN); if (g.bE) gl.deleteBuffer(g.bE); if (g.b) gl.deleteBuffer(g.b); },
+      begin(w, h, dpr) {
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      },
+      drawMesh(gpu, model, vp, eye, mat, edges, dark) {
+        const mvp = M4.mul(vp, model);
+        gl.useProgram(pM); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bP); gl.enableVertexAttribArray(lM.aPos); gl.vertexAttribPointer(lM.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bN); gl.enableVertexAttribArray(lM.aNrm); gl.vertexAttribPointer(lM.aNrm, 3, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(lM.uMVP, false, mvp); gl.uniformMatrix4fv(lM.uModel, false, model);
+        gl.uniform3fv(lM.uCamPos, eye); gl.uniform3fv(lM.uBase, mat.base); gl.uniform3fv(lM.uSpec, mat.spec);
+        gl.uniform1f(lM.uShine, mat.shine); gl.uniform1f(lM.uMetal, mat.metal); gl.uniform1f(lM.uDark, dark ? 1 : 0);
+        gl.drawArrays(gl.TRIANGLES, 0, gpu.nV); gl.disable(gl.POLYGON_OFFSET_FILL);
+        if (edges && gpu.nE > 0) {
+          gl.useProgram(pL); gl.bindBuffer(gl.ARRAY_BUFFER, gpu.bE); gl.enableVertexAttribArray(lL.aPos); gl.vertexAttribPointer(lL.aPos, 3, gl.FLOAT, false, 0, 0);
+          gl.uniformMatrix4fv(lL.uMVP, false, mvp); gl.uniform4fv(lL.uColor, mat.edge); gl.drawArrays(gl.LINES, 0, gpu.nE);
+        }
+      },
+      drawLines(gpuL, vp, col) {
+        gl.useProgram(pL); gl.bindBuffer(gl.ARRAY_BUFFER, gpuL.b); gl.enableVertexAttribArray(lL.aPos); gl.vertexAttribPointer(lL.aPos, 3, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(lL.uMVP, false, vp); gl.uniform4fv(lL.uColor, col); gl.drawArrays(gl.LINES, 0, gpuL.nV);
+      }
+    };
+  }
+
+  function getMaterials(style, dark) {
+    if (style === "scheme") return {
+      steel:    { base: [0.80,0.87,0.96], spec: [0.22,0.22,0.22], shine: 12, metal: 0.1, edge: [0.08,0.16,0.30,0.88] },
+      bronze:   { base: [0.97,0.90,0.72], spec: [0.22,0.22,0.22], shine: 12, metal: 0.1, edge: [0.35,0.20,0.04,0.88] },
+      castIron: { base: [0.76,0.80,0.86], spec: [0.18,0.18,0.18], shine: 10, metal: 0.1, edge: [0.15,0.20,0.28,0.85] }
+    };
+    return {
+      steel:    { base: [0.58,0.67,0.78], spec: [0.92,0.96,1.00], shine: 42, metal: 1.0, edge: dark ? [0.06,0.11,0.18,0.72] : [0.11,0.20,0.32,0.60] },
+      bronze:   { base: [0.78,0.60,0.30], spec: [1.00,0.92,0.72], shine: 36, metal: 1.0, edge: dark ? [0.18,0.10,0.02,0.72] : [0.30,0.18,0.04,0.58] },
+      castIron: { base: [0.36,0.40,0.46], spec: [0.74,0.78,0.84], shine: 24, metal: 0.65, edge: [0.08,0.11,0.16,0.72] }
+    };
+  }
+
+  function createViewport({ box, glCanvas, ovCanvas, viewsEl, onDrawOverlay, onPresetChange }) {
+    const eng = createEngine(glCanvas);
+    if (!eng) return null;
+    const cam = { yaw: -0.48, pitch: 0.34, dist: 380, panX: 0, panY: 0, target: [60, 0, 0],
+                  tYaw: -0.48, tPitch: 0.34, tDist: 380, tPanX: 0, tPanY: 0, tTarget: [60, 0, 0] };
+    let gpu = {}, settleRaf = 0, lastRenderFn = null, drag = null;
+
+    const freeAll = () => { Object.values(gpu).forEach(eng.free); gpu = {}; };
+    const isSettled = () =>
+      Math.abs(cam.tYaw - cam.yaw) < 1e-3 && Math.abs(cam.tPitch - cam.pitch) < 1e-3 &&
+      Math.abs(cam.tDist - cam.dist) < 0.25 && Math.abs(cam.tPanX - cam.panX) < 0.1 &&
+      Math.abs(cam.tPanY - cam.panY) < 0.1 &&
+      Math.hypot(cam.tTarget[0]-cam.target[0], cam.tTarget[1]-cam.target[1], cam.tTarget[2]-cam.target[2]) < 0.1;
+
+    function kickSettle() {
+      if (settleRaf) return;
+      let prev = performance.now();
+      const step = now => {
+        const dt = Math.min((now - prev) / 1000, 0.08); prev = now;
+        const k = Math.min(1, dt * 12);
+        cam.yaw += (cam.tYaw - cam.yaw) * k;
+        cam.pitch += (cam.tPitch - cam.pitch) * k;
+        cam.dist += (cam.tDist - cam.dist) * k;
+        cam.panX += (cam.tPanX - cam.panX) * k;
+        cam.panY += (cam.tPanY - cam.panY) * k;
+        for (let i = 0; i < 3; i++) cam.target[i] += (cam.tTarget[i] - cam.target[i]) * k;
+        if (lastRenderFn) lastRenderFn();
+        if (!isSettled() && !box.hidden) settleRaf = requestAnimationFrame(step);
+        else {
+          cam.yaw = cam.tYaw; cam.pitch = cam.tPitch; cam.dist = cam.tDist;
+          cam.panX = cam.tPanX; cam.panY = cam.tPanY; cam.target = cam.tTarget.slice();
+          settleRaf = 0;
+          if (lastRenderFn) lastRenderFn();
+        }
+      };
+      settleRaf = requestAnimationFrame(step);
+    }
+
+    function setCamera(cfg, immediate = false) {
+      cam.tYaw = cfg.yaw; cam.tPitch = cfg.pitch; cam.tDist = cfg.dist;
+      cam.tPanX = 0; cam.tPanY = 0; cam.tTarget = cfg.target.slice();
+      if (immediate) {
+        cam.yaw = cam.tYaw; cam.pitch = cam.tPitch; cam.dist = cam.tDist;
+        cam.panX = 0; cam.panY = 0; cam.target = cam.tTarget.slice();
+        if (lastRenderFn) lastRenderFn();
+      } else kickSettle();
+    }
+
+    const ptrs = new Map();
+    let pinch = null, lastTap = 0;
+    function zoomBy(factor) { cam.tDist = Math.max(28, Math.min(3500, cam.tDist * factor)); kickSettle(); }
+    function startPinch() {
+      const a = Array.from(ptrs.values());
+      const d = Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y);
+      pinch = { dist: Math.max(d, 12), camDist: cam.tDist, mx: (a[0].x + a[1].x) * 0.5, my: (a[0].y + a[1].y) * 0.5, px: cam.tPanX, py: cam.tPanY };
+      drag = null;
+    }
+
+    box.addEventListener("contextmenu", e => e.preventDefault());
+    box.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      box.setPointerCapture(e.pointerId);
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) {
+        pinch = null;
+        if (e.pointerType === "touch") { const now = performance.now(); if (now - lastTap < 300 && onPresetChange) { onPresetChange("iso"); lastTap = 0; } else lastTap = now; }
+        drag = { x: e.clientX, y: e.clientY, mode: (e.button === 2 || e.shiftKey) ? "pan" : "orbit",
+                 yaw: cam.tYaw, pitch: cam.tPitch, px: cam.tPanX, py: cam.tPanY };
+      } else if (ptrs.size === 2) startPinch();
+    });
+    box.addEventListener("pointermove", e => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size >= 2 && pinch) {
+        const a = Array.from(ptrs.values()), d = Math.max(Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y), 12);
+        const mx = (a[0].x + a[1].x) * 0.5, my = (a[0].y + a[1].y) * 0.5;
+        cam.tDist = Math.max(28, Math.min(3500, pinch.camDist * (pinch.dist / d)));
+        const sc = cam.tDist * 0.0014;
+        cam.tPanX = pinch.px - (mx - pinch.mx) * sc; cam.tPanY = pinch.py + (my - pinch.my) * sc;
+        kickSettle(); return;
+      }
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (drag.mode === "orbit") {
+        cam.tYaw = drag.yaw - dx * 0.008;
+        cam.tPitch = Math.max(-1.52, Math.min(1.52, drag.pitch + dy * 0.008));
+      } else {
+        const sc = cam.tDist * 0.0014;
+        cam.tPanX = drag.px - dx * sc; cam.tPanY = drag.py + dy * sc;
+      }
+      kickSettle();
+    });
+    const endD = e => {
+      ptrs.delete(e.pointerId);
+      if (ptrs.size < 2) pinch = null;
+      if (ptrs.size === 1) { const r = Array.from(ptrs.values())[0]; drag = { x: r.x, y: r.y, mode: "orbit", yaw: cam.tYaw, pitch: cam.tPitch, px: cam.tPanX, py: cam.tPanY }; }
+      else if (ptrs.size === 0) drag = null;
+    };
+    box.addEventListener("pointerup", endD); box.addEventListener("pointercancel", endD);
+    box.addEventListener("wheel", e => { e.preventDefault(); zoomBy(1 + Math.sign(e.deltaY) * 0.12); }, { passive: false });
+    box.addEventListener("dblclick", e => { if (!e.target.closest("button") && onPresetChange) onPresetChange("iso"); });
+    if (viewsEl) viewsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b && onPresetChange) onPresetChange(b.dataset.v); });
+
+    function drawTriad(ctx, w, h) {
+      const ox = 36, oy = h - 34, axL = 22;
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const axes = [["X", 1, 0, 0, "#ef4444"], ["Y", 0, 1, 0, "#22c55e"], ["Z", 0, 0, 1, "#3b82f6"]];
+      ctx.font = "700 10.5px JetBrains Mono, ui-monospace, monospace";
+      axes.forEach(([lbl, dx, dy, dz, col]) => {
+        const rx = dx * cy - dz * sy, rz = dx * sy + dz * cy, ry = dy * cp - rz * sp;
+        const ex = ox + rx * axL, ey = oy - ry * axL;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey);
+        ctx.strokeStyle = col; ctx.lineWidth = 2.0; ctx.lineCap = "round"; ctx.stroke();
+        ctx.fillStyle = col; ctx.fillText(lbl, ex + (rx >= 0 ? 4 : -10), ey + 4);
+      });
+    }
+
+    function drawPill(ctx, x, y, text, borderCol, dark, w, h, align = "left") {
+      if (!text) return;
+      ctx.save();
+      ctx.font = "700 11.5px Inter, system-ui, sans-serif";
+      const tw = ctx.measureText(text).width, pw = tw + 12, ph = 20;
+      let bx = align === "center" ? x - pw / 2 : align === "right" ? x - pw : x;
+      let by = y - ph / 2;
+      bx = Math.max(8, Math.min(w - pw - 8, bx));
+      by = Math.max(38, Math.min(h - ph - 8, by));
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, pw, ph, 5);
+      else ctx.rect(bx, by, pw, ph);
+      ctx.fillStyle = dark ? "rgba(15, 23, 42, 0.86)" : "rgba(255, 255, 255, 0.90)";
+      ctx.fill();
+      ctx.lineWidth = 1.4; ctx.strokeStyle = borderCol; ctx.stroke();
+      ctx.fillStyle = dark ? "#f8fafc" : "#0f172a";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(text, bx + 6, by + ph / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawLine3D(ctx, vp, w, h, p0, p1, col, lw = 1.6, dash = null) {
+      const s0 = M4.project(vp, p0, w, h), s1 = M4.project(vp, p1, w, h);
+      if (!s0 || !s1) return null;
+      ctx.save();
+      if (dash) ctx.setLineDash(dash);
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke();
+      ctx.restore();
+      return [s0, s1];
+    }
+
+    function drawArrow3D(ctx, vp, w, h, p0, p1, col, label, dark, lblOff = null) {
+      const s0 = M4.project(vp, p0, w, h), s1 = M4.project(vp, p1, w, h);
+      if (!s0 || !s1) return null;
+      const dx = s1[0] - s0[0], dy = s1[1] - s0[1], len = Math.hypot(dx, dy);
+      if (len < 6) return [s0, s1];
+      const ux = dx / len, uy = dy / len;
+      ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.7; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s1[0], s1[1]);
+      ctx.lineTo(s1[0] - ux * 11 - uy * 4.8, s1[1] - uy * 11 + ux * 4.8);
+      ctx.lineTo(s1[0] - ux * 11 + uy * 4.8, s1[1] - uy * 11 - ux * 4.8);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      if (label) {
+        const ox = lblOff ? lblOff[0] : (ux >= 0 ? 8 : -8);
+        const oy = lblOff ? lblOff[1] : (uy * 10);
+        const al = lblOff && lblOff[2] ? lblOff[2] : (ux < -0.25 ? "right" : ux > 0.25 ? "left" : "center");
+        drawPill(ctx, s1[0] + ox, s1[1] + oy, label, col, dark, w, h, al);
+      }
+      return [s0, s1];
+    }
+
+    const tools = { arrow: drawArrow3D, line: drawLine3D, pill: drawPill };
+
+    function render(drawSceneFn, { style, dark }) {
+      lastRenderFn = () => render(drawSceneFn, { style, dark });
+      if (box.hidden) return;
+      const w = box.clientWidth, h = box.clientHeight;
+      if (w < 10 || h < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      eng.begin(w, h, dpr);
+
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const ctr = [cam.target[0] + cam.panX, cam.target[1] + cam.panY, cam.target[2]];
+      const eye = [ctr[0] + cam.dist * cp * sy, ctr[1] + cam.dist * sp, ctr[2] + cam.dist * cp * cy];
+      const proj = M4.persp(36 * Math.PI / 180, w / h, Math.max(1, cam.dist * 0.02), cam.dist * 12);
+      const view = M4.lookAt(eye, ctr, [0, 1, 0]);
+      const vp = M4.mul(proj, view);
+      const mats = getMaterials(style, dark);
+
+      if (gpu.gMaj) {
+        eng.drawLines(gpu.gSub, vp, dark ? [0.58,0.64,0.72,0.09] : [0.08,0.12,0.20,0.07]);
+        eng.drawLines(gpu.gMaj, vp, dark ? [0.58,0.64,0.72,0.22] : [0.08,0.12,0.20,0.17]);
+      }
+      drawSceneFn(eng, gpu, vp, eye, mats);
+
+      if (ovCanvas.width !== Math.round(w * dpr) || ovCanvas.height !== Math.round(h * dpr)) {
+        ovCanvas.width = Math.round(w * dpr); ovCanvas.height = Math.round(h * dpr);
+      }
+      const ctx = ovCanvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      if (onDrawOverlay) onDrawOverlay(ctx, vp, w, h, dark, tools);
+      drawTriad(ctx, w, h);
+    }
+
+    return { eng, setGpu(obj) { freeAll(); gpu = obj; }, setCamera, zoomBy, render, M4 };
+  }
+
+  return { M4, buildLr6ShaftMesh, buildBearingUnitMesh, buildGrid, createViewport };
 })();
-const tabs = { a: [$("tabA"), $("paneA")], b: [$("tabB"), $("paneB")] };
-function show(k) { for (const x in tabs) { tabs[x][0].setAttribute("aria-selected", x === k); tabs[x][1].hidden = x !== k; } }
-$("tabA").addEventListener("click", () => show("a"));
-$("tabB").addEventListener("click", () => show("b"));
-["a", "b"].forEach(v => {
-  const jb = $(v + "Jump");
-  if (jb) jb.addEventListener("click", () => $(v + "Stage").scrollIntoView({ behavior: "smooth" }));
-});
 
+/* ============================== 3. ІНТЕРФЕЙС СИМУЛЯТОРА ============================== */
+if (typeof document !== "undefined") (function () {
+  const CAD_MAT = {
+    axesHtml(xLbl = "X", yLbl = "Y") {
+      return `<svg class="vp-axes" viewBox="0 0 44 44" aria-hidden="true">
+        <line x1="10" y1="34" x2="36" y2="34" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/><polygon points="39,34 33,31.2 33,36.8" fill="#ef4444"/>
+        <line x1="10" y1="34" x2="10" y2="8" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/><polygon points="10,5 7.2,11 12.8,11" fill="#22c55e"/>
+        <circle cx="10" cy="34" r="2.2" fill="#3b82f6"/>
+        <text x="35" y="29" font-size="8.5" font-weight="700" fill="#ef4444">${xLbl}</text><text x="14" y="12" font-size="8.5" font-weight="700" fill="#22c55e">${yLbl}</text>
+      </svg>`;
+    }
+  };
+
+  function svgDefs(uid) {
+    return `<defs>
+      <pattern id="hS_${uid}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>
+      </pattern>
+      <pattern id="hB_${uid}" width="6" height="6" patternTransform="rotate(-45)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--pin)" stroke-opacity=".35" stroke-width="1.2"/>
+      </pattern>
+      <pattern id="hG_${uid}" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="7" stroke="var(--wheel)" stroke-opacity=".38" stroke-width="1.3"/>
+      </pattern>
+      <pattern id="hR_${uid}" width="5" height="5" patternUnits="userSpaceOnUse">
+        <path d="M 0 5 L 5 0 M -1 1 L 1 -1 M 4 6 L 6 4" stroke="var(--pin)" stroke-opacity=".42" stroke-width="1"/>
+      </pattern>
+    </defs>`;
+  }
+
+  const $ = id => document.getElementById(id);
+  const setHidden = (el, hide) => { if (!el) return; if (hide) el.setAttribute("hidden", ""); else el.removeAttribute("hidden"); };
+  const f = (x, k = 1) => x.toFixed(k).replace(".", ","), g = x => String(+x.toFixed(4)).replace(".", ",");
+  const d = (x, k) => String(+x.toFixed(k));
+  const val = id => parseFloat($(id).value);
+  const row = (a, b, c) => `<tr><td>${a}</td><td class="num">${b}</td>${c === undefined ? "" : `<td class="num">${c}</td>`}</tr>`;
+  const kpi = (lbl, v) => `<div class="kpi"><span>${lbl}</span><strong>${v}</strong></div>`;
+  const chk = list => list.map(([ok, t, wait]) => wait
+    ? `<li class="wait">… ${t}</li>`
+    : `<li class="${ok ? "ok" : "bad"}">${ok ? "✔" : "✘"} ${t}</li>`).join("");
+  const meter = (lbl, valTxt, ratio, wait, invert) => {
+    if (wait) return `<div class="meter"><div class="meter-top"><span>${lbl}</span><strong>?</strong></div><div class="meter-bar"><div class="meter-fill" style="width:0%"></div></div></div>`;
+    const pct = Math.max(4, Math.min(100, ratio * 100));
+    const cls = invert ? (ratio >= 1 ? "ok" : "bad") : (ratio <= 0.8 ? "ok" : ratio <= 1.0001 ? "warn" : "bad");
+    return `<div class="meter"><div class="meter-top"><span>${lbl}</span><strong>${valTxt}</strong></div><div class="meter-bar"><div class="meter-fill ${cls}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+  };
+  const okw = b => b ? "так" : "НІ";
+  const NS = 'vector-effect="non-scaling-stroke"';
+  const copy = (btn, pre) => btn.addEventListener("click", () => {
+    const done = () => { const t = btn.textContent; btn.textContent = "✔ Скопійовано"; setTimeout(() => btn.textContent = t, 1500); };
+    const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    try { navigator.clipboard.writeText(pre.textContent).then(done, sel); } catch (e) { sel(); }
+  });
+
+  function saveCsv(filename, rows) {
+    if (rows.some(r => String(r[2]).includes("?"))) {
+      alert("Спершу завершіть усі пункти самостійного розрахунку, щоб відкрилися всі значення параметрів.");
+      return;
+    }
+    const esc = v => { const s = String(v == null ? "" : v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const lines = ["Name,Unit,Expression,Comments"].concat(rows.map(r => [r[0], r[1], r[2], r[3] || ""].map(esc).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+    a.download = filename; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  let stuNo = null, stuName = "", stuGroup = "";
+  const escHtml = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeFilePart = s => String(s || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 32);
+  const saveTxt = (name, text) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  };
+  const head = v => `ЛАБОРАТОРНА РОБОТА № ${SIM.LAB} — ВАРІАНТ ${v}\n` +
+    `Студент: ${stuName || "____________________"}   Група: ${stuGroup || "__________"}   № у списку: ${stuNo === null ? "____" : stuNo}\n` +
+    `Дата: ____________\n`;
+
+  const isDarkTheme = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    return cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
+  };
+  (function initTheme() {
+    try {
+      const saved = localStorage.getItem("dm_sim_theme");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+    } catch (e) {}
+    const btn = $("themeBtn");
+    const syncLabel = () => {
+      const dark = isDarkTheme();
+      btn.textContent = dark ? "☀ Світла тема" : "☾ Темна тема";
+    };
+    syncLabel();
+    btn.addEventListener("click", () => {
+      const next = isDarkTheme() ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("dm_sim_theme", next); } catch (e) {}
+      syncLabel();
+      frameA(); frameB();
+    });
+  })();
+
+  const SOL = { a: {}, b: {}, a2: {}, b2: {} };
+  const PROG = { a: () => [specA, spec2A], b: () => [specB, spec2B] };
+  function drawProg(base) {
+    const pw = $(base + "Prog");
+    if (!pw || !PROG[base]) return;
+    let dCnt = 0, t = 0, segs = [], nowSet = false;
+    PROG[base]().forEach((fn, i) => {
+      const key = i ? base + "2" : base;
+      fn().forEach(q => {
+        t++;
+        const st = SOL[key] && SOL[key][q.id];
+        if (st && st.done) { dCnt++; segs.push("done"); }
+        else if (!nowSet) { segs.push("now"); nowSet = true; }
+        else segs.push("");
+      });
+    });
+    pw.innerHTML = `<div class="prog-head"><span>Кроки самостійного розрахунку</span><strong>${dCnt} / ${t}</strong></div>`
+      + `<div class="prog-steps" style="grid-template-columns:repeat(${t},1fr)">`
+      + segs.map(c => `<div class="prog-seg ${c}"></div>`).join("") + `</div>`;
+  }
+
+  const sv = (v, id) => SOL[v][id] || (SOL[v][id] = { done: false, shown: false, tries: 0, msg: "", cls: "" });
+  const done = (v, id) => !!(SOL[v][id] && SOL[v][id].done);
+  const mk = (v, id, s) => done(v, id) ? s : '<b class="q">?</b>';
+  const mkt = (v, id, s) => done(v, id) ? String(s) : "?";
+  const mk2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? s : '<b class="q">?</b>';
+  const mkt2 = (v, i1, i2, s) => done(v, i1) && done(v, i2) ? String(s) : "?";
+  const solReset = v => { SOL[v] = {}; };
+  function solHow(v, id) {
+    const st = SOL[v][id];
+    return !st || !st.done ? "НЕ ПОРАХОВАНО" :
+      st.shown ? `з підказкою після ${st.tries} спроб` :
+      `ваша відповідь${st.tries > 1 ? ` з ${st.tries} спроб` : " з першої спроби"}`;
+  }
+  function drawSolve(v, spec) {
+    let open = true, h = "";
+    spec.forEach(q => {
+      const st = sv(v, q.id);
+      h += `<li class="${st.done ? "done" : open ? "now" : "locked"}"><div class="slab">${q.lbl}<span class="sform">${q.form}</span></div>`;
+      if (st.done) h += `<p class="sv ok">${q.show()} — ${solHow(v, q.id)}</p>`;
+      else if (!open) h += `<p class="sv note">спершу виконайте пункт вище</p>`;
+      else {
+        h += q.chips ? `<div class="chips" data-q="${q.id}">${q.chips()}</div>`
+          : `<div class="srow"><input type="number" step="any" inputmode="decimal" data-q="${q.id}" placeholder="ваше число"><button type="button" class="btn" data-go="${q.id}">Перевірити</button></div>`;
+        if (st.msg) h += `<p class="sv ${st.cls}">${st.msg}</p>`;
+        if (st.tries >= 3 && !q.chips) h += `<button type="button" class="shelp" data-show="${q.id}">не виходить — показати відповідь</button>`;
+      }
+      h += "</li>";
+      if (!st.done) open = false;
+    });
+    $(v + "Solve").innerHTML = h;
+    drawProg(v.replace(/2$/, ""));
+  }
   function solAnswer(v, q, x) {
- const st = sv(v, q.id), ref = q.ref();
- st.tries++;
- if (!isFinite(x)) { st.cls = "bad"; st.msg = "Уведіть число."; return; }
- if (Math.abs(x - ref) <= Math.max(0.005 * Math.abs(ref), 1e-7)) { st.done = true; st.cls = "ok"; st.msg = ""; return; }
- st.cls = "bad";
- const k = Math.abs(ref) > 1e-9 ? x / ref : 0;
- st.msg = (k > 900 && k < 1100) || (k > 0.0009 && k < 0.0011)
- ? "Не збігається рівно в 1000 разів — перевірте одиниці (Н·м і Н·мм)."
- : k > 1.8 || (k < 0.55 && k > 0) ? "Не збігається, і дуже сильно. Перевірте формулу й порядок дій."
- : "Не збігається. Перевірте, які саме числа ви підставили (проміжні числа не округлюйте).";
- }
+    const st = sv(v, q.id), ref = q.ref();
+    st.tries++;
+    if (!isFinite(x)) { st.cls = "bad"; st.msg = "Уведіть число."; return; }
+    if (Math.abs(x - ref) <= Math.max(0.005 * Math.abs(ref), 1e-7)) { st.done = true; st.cls = "ok"; st.msg = ""; return; }
+    st.cls = "bad";
+    const k = Math.abs(ref) > 1e-9 ? x / ref : 0;
+    st.msg = (k > 900 && k < 1100) || (k > 0.0009 && k < 0.0011)
+      ? "Не збігається рівно в 1000 разів — перевірте одиниці (Н·м і Н·мм)."
+      : k > 1.8 || (k < 0.55 && k > 0) ? "Не збігається, і дуже сильно. Перевірте формулу й порядок дій."
+      : "Не збігається. Перевірте, які саме числа ви підставили (проміжні числа не округлюйте).";
+  }
+  function solBind(v, spec, recalc) {
+    $(v + "Solve").addEventListener("click", e => {
+      const go = e.target.closest("[data-go]"), sh = e.target.closest("[data-show]"), ch = e.target.closest(".chips button");
+      if (go) {
+        const q = spec().find(x => x.id === go.dataset.go);
+        solAnswer(v, q, parseFloat($(v + "Solve").querySelector(`input[data-q="${q.id}"]`).value.replace(",", ".")));
+      } else if (sh) {
+        const st = sv(v, sh.dataset.show); st.done = true; st.shown = true;
+      } else if (ch) {
+        const q = spec().find(x => x.id === ch.closest(".chips").dataset.q);
+        q.pick(ch.dataset.k, sv(v, q.id));
+      } else return;
+      recalc();
+    });
+    $(v + "Solve").addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target.dataset.q) {
+        e.preventDefault();
+        $(v + "Solve").querySelector(`[data-go="${e.target.dataset.q}"]`).click();
+      }
+    });
+  }
+  function gate(v, ok) {
+    $(v + "Lock").hidden = ok;
+    $(v + "Stage").hidden = !ok;
+    const jb = $(v + "Jump");
+    if (jb) jb.classList.toggle("show", ok);
+  }
+  const sol0 = (v, spec, w) => spec().map(q => `  ${q.short.padEnd(w || 18)} — ${solHow(v, q.id)}`).join("\n");
 
- function scheme(id, L, d2, b, withForces) {
- const W = 320, H = 156, m = 28, sx = (W - 2 * m) / L;
- const y0 = 86, xA = m, xB = m + L * sx, xC = (xA + xB) / 2;
- const hw = Math.max(12, Math.min(28, d2 * sx * 0.5)), bw = Math.max(10, b * sx);
- const p = [svgDefs(id)];
- p.push(`<line x1="${xA - 12}" y1="${y0}" x2="${xB + 12}" y2="${y0}" stroke="currentColor" stroke-width="3.5" ${NS}/>`);
- p.push(`<line x1="${xA - 18}" y1="${y0}" x2="${xB + 18}" y2="${y0}" stroke="var(--muted)" stroke-width=".7" stroke-dasharray="8 3 2 3" ${NS}/>`);
- [[xA, "A"], [xB, "B"]].forEach(([x, nm]) => {
- p.push(`<polygon points="${x},${y0} ${x - 7},${y0 + 13} ${x + 7},${y0 + 13}" fill="var(--surface)" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
- p.push(`<rect x="${x - 10}" y="${y0 + 13}" width="20" height="5" fill="url(#hS_${id})" stroke="none"/>`);
- p.push(`<line x1="${x - 10}" y1="${y0 + 13}" x2="${x + 10}" y2="${y0 + 13}" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
- p.push(`<text x="${x}" y="${y0 + 29}" font-size="9.5" font-weight="700" text-anchor="middle" class="svg-muted">${nm}</text>`);
- });
- p.push(`<rect x="${xC - bw / 2}" y="${y0 - hw}" width="${bw}" height="${2 * hw}" rx="2" fill="url(#hB_${id})" stroke="var(--pin)" stroke-width="1.4" ${NS}/>`);
- p.push(`<text x="${xC - bw / 2 - 5}" y="${y0 - hw + 6}" font-size="9" text-anchor="end" class="svg-muted">колесо d₂×b</text>`);
- if (withForces) {
- p.push(`<line x1="${xC}" y1="${y0 - hw - 26}" x2="${xC}" y2="${y0 - 4}" stroke="var(--bad)" stroke-width="1.8" ${NS}/>`);
- p.push(`<polygon points="${xC},${y0 - 1} ${xC - 4},${y0 - 10} ${xC + 4},${y0 - 10}" fill="var(--bad)"/>`);
- p.push(`<text x="${xC + 6}" y="${y0 - hw - 14}" font-size="10" font-weight="700" fill="var(--bad)">F</text>`);
- }
- p.push(`<line x1="${xA}" y1="${y0 + 36}" x2="${xB}" y2="${y0 + 36}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
- p.push(`<line x1="${xA}" y1="${y0 + 32}" x2="${xA}" y2="${y0 + 40}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
- p.push(`<line x1="${xB}" y1="${y0 + 32}" x2="${xB}" y2="${y0 + 40}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
- p.push(`<text x="${xC}" y="${y0 + 49}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">L = ${L} мм</text>`);
- $(id).setAttribute("viewBox", `0 0 ${W} ${H}`);
- $(id).innerHTML = p.join("");
- }
+  /* ---------- Інерційний привід (0% навантаження у простої) ---------- */
+  function createDrive({ playId, dirId, spdId, phiId, valId, getBaseRate, onAngle }) {
+    let running = false, rafId = 0, lastT = 0, angle = 0, omega = 0, dir = 1, speed = 1;
+    const btnPlay = $(playId), btnDir = $(dirId), spdBox = $(spdId), slider = phiId ? $(phiId) : null, valEl = valId ? $(valId) : null;
+    const sync = () => {
+      const norm = ((angle % 360) + 360) % 360;
+      if (slider) slider.value = norm.toFixed(2);
+      if (valEl) valEl.textContent = Math.round(norm) + "°";
+    };
+    function loop(now) {
+      const dt = Math.min((now - lastT) / 1000, 0.08); lastT = now;
+      const target = running ? dir * speed * getBaseRate() : 0;
+      omega += (target - omega) * Math.min(1, dt * 7.5);
+      if (!running && Math.abs(omega) < 0.08) { omega = 0; rafId = 0; return; }
+      angle += omega * dt; sync(); onAngle(angle); rafId = requestAnimationFrame(loop);
+    }
+    const ensure = () => { if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(loop); } };
+    function toggle(force) {
+      running = typeof force === "boolean" ? force : !running;
+      btnPlay.setAttribute("aria-pressed", String(running));
+      btnPlay.textContent = running ? "❚❚ Зупинити" : "▶ Обертати";
+      if (running || Math.abs(omega) > 0.08) ensure();
+    }
+    function hardStop() {
+      running = false; omega = 0; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      btnPlay.setAttribute("aria-pressed", "false"); btnPlay.textContent = "▶ Обертати";
+    }
+    btnPlay.addEventListener("click", () => toggle());
+    btnDir.addEventListener("click", () => { dir = -dir; btnDir.textContent = dir > 0 ? "↻" : "↺"; btnDir.setAttribute("aria-pressed", String(dir < 0)); });
+    spdBox.addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (!b) return; speed = parseFloat(b.dataset.s); spdBox.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    if (slider) {
+      slider.addEventListener("input", () => {
+        if (running || Math.abs(omega) > 0) hardStop();
+        const v = parseFloat(slider.value), cur = ((angle % 360) + 360) % 360;
+        angle += v - cur; if (valEl) valEl.textContent = Math.round(v) + "°"; onAngle(angle);
+      });
+    }
+    return { toggle, hardStop };
+  }
 
- /* ================= А. ВАЛ ================= */
- let A = null, aTried = null, aExpL = null;
- const aCand = () => SIM.R40.filter(v => v >= 0.72 * A.d && v <= 1.5 * A.d);
- const specA = () => [
- { id: "Mmax", short: "M_max, Н·м", lbl: "Найбільший згинальний момент M_max, Н·м",
- form: "F_t = 2000·T/d₂; F_r = F_t·tg 20°; F = √(F_t² + F_r²); M_max = F·L / 4000",
- ref: () => A.M_max, show: () => `M_max = ${f(A.M_max, 2)} Н·м (F = ${f(A.F, 1)} Н)` },
- { id: "d", short: "добір d", lbl: "Який діаметр вала під колесом беремо?",
- form: "M_екв = √(M_max² + 0,75·T²); d ≥ ∛(M_екв·10³ / (0,1·[σ])), [σ] = 60 МПа → ряд Ra40",
- ref: () => A.d, show: () => `d = ${A.d} мм (M_екв = ${f(A.M_eq, 2)} Н·м, розрахунковий ${f(A.d_req, 2)} мм)`,
- chips: () => aCand().map(v =>
- `<button type="button" data-k="${v}"${aTried && aTried.has(v) ? ` class="${v === A.d ? "" : "fail"}"` : ""}>${g(v)} мм</button>`).join(""),
- pick: (k, st) => {
- const v = +k; st.tries++; aTried = aTried || new Set(); aTried.add(v);
- if (v < A.d_req - 1e-9) { st.cls = "bad"; st.msg = `${g(v)} мм замалий: потрібно ≥ ${f(A.d_req, 2)} мм, інакше σ_екв > 60 МПа.`; }
- else if (v > A.d) { st.cls = "bad"; st.msg = `${g(v)} мм проходить, але в ряду Ra40 є менший діаметр ≥ ${f(A.d_req, 2)} мм.`; }
- else { st.done = true; st.cls = "ok"; st.msg = ""; }
- } },
- { id: "f", short: "прогин f, мм", lbl: "Прогин вала під колесом f, мм",
- form: "J = 0,05·d⁴; f = F·L³ / (48·E·J), E = 2,1·10⁵ МПа (усе в Н і мм)",
- ref: () => A.f, show: () => `f = ${f(A.f, 4)} мм при [f] = 0,0003·L = ${f(A.f_all, 4)} мм` },
- { id: "th", short: "кут θ, рад", lbl: "Кут повороту перерізу в опорі θ, рад",
- form: "θ = F·L² / (16·E·J)",
- ref: () => A.th, show: () => `θ = ${A.th.toExponential(3).replace(".", ",")} рад при [θ] = 0,001 рад` },
- { id: "nkr", short: "n_кр, об/хв", lbl: "Критична частота обертання n_кр, об/хв",
- form: "c = 48·E·J/L³ (Н/мм × 1000 → Н/м); m = ρ·(π/4)·d₂²·b·10⁻⁹; n_кр = (30/π)·√(c/m)",
- ref: () => A.n_kr, show: () => `n_кр = ${f(A.n_kr, 0)} об/хв, запас n_кр/n = ${f(A.k_n, 2)}` }
- ];
+  function createSvgZoom(box, svgEl) {
+    let baseVB = [0, 0, 100, 100], scale = 1, panX = 0, panY = 0;
+    const ptrs = new Map();
+    let drag = null, pinch = null, lastTap = 0;
+    function apply() {
+      const bw = baseVB[2], bh = baseVB[3], vw = bw / scale, vh = bh / scale;
+      const cx = baseVB[0] + bw * 0.5 + panX, cy = baseVB[1] + bh * 0.5 + panY;
+      svgEl.setAttribute("viewBox", `${(cx - vw * 0.5).toFixed(2)} ${(cy - vh * 0.5).toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
+    }
+    function setBase(vb, reset = false) { baseVB = vb.slice(); if (reset) { scale = 1; panX = 0; panY = 0; } apply(); }
+    function zoomBy(factor) { scale = Math.max(0.65, Math.min(6.0, scale * factor)); if (Math.abs(scale - 1) < 0.04) { scale = 1; panX = 0; panY = 0; } apply(); }
+    function reset() { scale = 1; panX = 0; panY = 0; apply(); }
 
- function calcA() {
- const i = { T: val("aT"), nr: val("aN"), d2: val("aD2"), b: val("aB"), L: val("aL") };
- if (!(i.T > 0 && i.nr > 0 && i.d2 > 0 && i.b > 0 && i.L > 0)) return;
- A = SIM.shaft(i);
- scheme("aScheme", i.L, i.d2, i.b, true);
- drawSolve("a", specA());
- gate("a", done("a", "d"));
- $("aHint").innerHTML = done("a", "Mmax")
- ? `F_t = ${f(A.Ft, 1)} Н, F_r = ${f(A.Fr, 1)} Н, F = ${f(A.F, 1)} Н` +
- (done("a", "d") ? `; прийнято d = ${A.d} мм.` : "; тепер доберіть діаметр — пункт 2 нижче.")
- : "Сили в зачепленні й момент порахуйте самі — пункт 1 нижче.";
- if (!done("a", "d")) return;
+    box.addEventListener("pointerdown", e => {
+      if (e.target.closest("button")) return;
+      box.setPointerCapture(e.pointerId);
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (ptrs.size === 1) {
+        pinch = null;
+        if (e.pointerType === "touch") { const now = performance.now(); if (now - lastTap < 300) { reset(); lastTap = 0; } else lastTap = now; }
+        drag = { x: e.clientX, y: e.clientY, px: panX, py: panY };
+      } else if (ptrs.size === 2) {
+        const a = Array.from(ptrs.values());
+        pinch = { dist: Math.max(Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y), 12), scale, mx: (a[0].x + a[1].x) * 0.5, my: (a[0].y + a[1].y) * 0.5, px: panX, py: panY };
+        drag = null;
+      }
+    });
+    box.addEventListener("pointermove", e => {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const rect = svgEl.getBoundingClientRect();
+      const uw = (baseVB[2] / scale) / Math.max(rect.width, 1), uh = (baseVB[3] / scale) / Math.max(rect.height, 1);
+      if (ptrs.size >= 2 && pinch) {
+        const a = Array.from(ptrs.values()), d = Math.max(Math.hypot(a[1].x - a[0].x, a[1].y - a[0].y), 12);
+        const mx = (a[0].x + a[1].x) * 0.5, my = (a[0].y + a[1].y) * 0.5;
+        scale = Math.max(0.65, Math.min(6.0, pinch.scale * (d / pinch.dist)));
+        panX = pinch.px - (mx - pinch.mx) * uw; panY = pinch.py - (my - pinch.my) * uh;
+        apply(); return;
+      }
+      if (!drag) return;
+      panX = drag.px - (e.clientX - drag.x) * uw; panY = drag.py - (e.clientY - drag.y) * uh; apply();
+    });
+    const endP = e => {
+      ptrs.delete(e.pointerId);
+      if (ptrs.size < 2) pinch = null;
+      if (ptrs.size === 1) { const r = Array.from(ptrs.values())[0]; drag = { x: r.x, y: r.y, px: panX, py: panY }; }
+      else if (ptrs.size === 0) drag = null;
+    };
+    box.addEventListener("pointerup", endP); box.addEventListener("pointercancel", endP);
+    box.addEventListener("wheel", e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+    box.addEventListener("dblclick", e => { if (!e.target.closest("button")) reset(); });
+    return { setBase, zoomBy, reset };
+  }
+  const svgZoomA = createSvgZoom($("a2dBox"), $("aSvg"));
+  const svgZoomB = createSvgZoom($("b2dBox"), $("bSvg"));
 
- const qf = x => mk("a", "f", x), qt = x => mk("a", "th", x), qn = x => mk("a", "nkr", x);
- $("aKpis").innerHTML =
- kpi("Діаметр d (Ra40)", A.d + " мм") +
- kpi("σ_екв / [σ]", f(A.sig_eq, 1) + " / 60 МПа") +
- kpi("Прогин f", qf(f(A.f, 4) + " мм")) +
- kpi("Запас n_кр / n", qn(f(A.k_n, 1) + "×"));
- $("aMeters").innerHTML =
- meter("Напруження σ_екв / [σ]", `${f(A.sig_eq, 1)} / 60 МПа`, A.sig_eq / 60, false, false) +
- meter("Прогин f / [f]", `${f(A.f, 4)} / ${f(A.f_all, 4)} мм`, A.f / A.f_all, !done("a", "f"), false) +
- meter("Кут повороту θ / [θ]", `${(A.th * 1000).toFixed(3).replace(".", ",")} / 1,000 мрад`, A.th / A.th_all, !done("a", "th"), false) +
- meter("Запас вібростійкості", `${f(A.k_n, 1)}× (≥ 1,3×)`, Math.min(1, A.k_n / 1.3), !done("a", "nkr"), true);
- $("aOut").innerHTML =
- row("F<sub>t</sub> / F<sub>r</sub> / F, Н", `${f(A.Ft, 1)} / ${f(A.Fr, 1)} / ${f(A.F, 1)}`) +
- row("Реакції R<sub>A</sub> = R<sub>B</sub>, Н", f(A.RA, 1)) +
- row("M<sub>max</sub> / M<sub>екв</sub>, Н·м", `${f(A.M_max, 2)} / ${f(A.M_eq, 2)}`) +
- row("Розрахунковий / прийнятий d, мм", `${f(A.d_req, 2)} / ${A.d}`) +
- row("W / J", `${f(A.W, 1)} мм³ / ${f(A.J, 1)} мм⁴`) +
- row("σ<sub>екв</sub>, МПа", f(A.sig_eq, 2)) +
- row("Прогин f / [f], мм", qf(`${f(A.f, 4)} / ${f(A.f_all, 4)}`)) +
- row("Кут θ / [θ], рад", qt(`${A.th.toExponential(3).replace(".", ",")} / 1,000e-3`)) +
- row("Маса колеса m, кг", f(A.m, 3)) +
- row("Жорсткість c, Н/мм", qf(f(A.c / 1000, 0))) +
- row("Критична частота n<sub>кр</sub>, об/хв", qn(f(A.n_kr, 0))) +
- row("Запас n<sub>кр</sub> / n", qn(f(A.k_n, 2))) +
- row("Посадковий діаметр під підшипник d<sub>п</sub>, мм", A.dp);
- const aWait = [false, !done("a", "f"), !done("a", "th"), !done("a", "nkr")];
- $("aChk").innerHTML = chk(A.checks.map((c, k) =>
- [c[0], aWait[k] ? c[1].replace(/=\s*[-\d.,e+]+/g, "= ?") : c[1], aWait[k]]));
- const sig_b = A.M_max * 1000 / A.W;
- $("aFea").textContent =
- `ЩО ЗАДАТИ В STATIC STRESS
-` +
- ` матеріал: Steel (E = 2,1·10^5 MPa, ν = 0,3)
-` +
- ` галтелі: Fillet r = 1,5 mm між ступенями вала (усуває сингулярність)
-` +
- ` опори: Pin на двох шийках під підшипники (d_p = ${A.dp} мм)
-` +
- ` навантаження: Force ${f(A.F, 1)} N (перпендикулярно осі) + Moment ${f(A.T, 1)} N·m під колесом
-` +
- ` сітка: автоматична, Element Order — Parabolic
+  let A = null, aTried = null, aExpL = null, aAngle = 0, aMode = "3d", aCamInited = false;
+  let B = null, bTried = null, bExpLh = null, bAngle = 0, bMode = "3d", bCamInited = false;
+  let cadStyle = "metal";
 
-` +
- `З ЧИМ ПОРІВНЯТИ (поза концентраторами — Inspect → Create Point Probe)
-` +
- ` σ_екв (згин + кручення) = ${f(A.sig_eq, 2)} MPa (чистий згин без T: σ_зг = ${f(sig_b, 2)} MPa)
-` +
- ` f (ручний розрахунок) = ${mkt("a", "f", f(A.f, 4))} mm → Displacement посередині
-` +
- ` допустима розбіжність номінальних значень: до 10 %`;
- $("aFp").textContent =
- `d_w = ${A.d_w} mm (центральна ділянка з буртиком; розрахунковий d = ${A.d} mm)
-` +
- `d_p = ${A.dp} mm (шийки під підшипники)
-` +
- `d_sh = ${A.d_sh} mm (вихідні кінці вала)
-` +
- `l_w = ${A.l_w} mm (між шийками: l_w + l_b = L_sup; маточина l_hub = ${A.l_hub} mm)
-` +
- `l_b = ${A.l_b} mm (довжина шийки підшипника)
-` +
- `l_e = ${A.l_e} mm (довжина вихідного кінця)
-` +
- `L_sup = ${A.L} mm (проліт між центрами опор)
-` +
- `d_2 = ${A.d2} mm (ділильний діаметр колеса)
-` +
- `b_w = ${A.b} mm (ширина вінця колеса)`;
- $("aX").max = String(A.L);
- if (+$("aX").value > A.L) $("aX").value = String(Math.round(A.L / 2));
- epureA(); chipsA(); protoA();
- }
+  /* ---------- WebGL 3D в'юпорт А: вал та зубчасте колесо ---------- */
+  const vpA = CAD3D.createViewport({
+    box: $("aGlBox"), glCanvas: $("aGlCanvas"), ovCanvas: $("aOvCanvas"), viewsEl: $("aViews3d"),
+    onPresetChange: p => setPresetA(p, false),
+    onDrawOverlay(ctx, vp, w, h, dark, T3) {
+      if (!A) return;
+      const cPin = dark ? "#60a5fa" : "#1d4ed8", cWhl = dark ? "#fbbf24" : "#b45309", cOk = dark ? "#4ade80" : "#15803d";
+      const cBad = dark ? "#f87171" : "#dc2626", cMut = dark ? "rgba(203,213,225,0.72)" : "rgba(51,65,85,0.72)";
+      const xC = A.L * 0.5, rW = A.d2 * 0.5;
 
- function epureA() {
- if (!A || !$("aSvg")) return;
- const W = 580, H = 315, m = 48, sx = (W - 2 * m) / A.L;
- const xA = m, xB = m + A.L * sx, xC = (xA + xB) / 2;
- const yS = 68, yM = 166, yT = 248, yF = 278, hM = 56, hT = 28;
- const vis = done("a", "f");
- const p = [svgDefs("epA")];
- /* Stepped shaft + gear */
- const hs = Math.max(6, A.d * sx * 0.45), hp = Math.max(4.5, A.dp * sx * 0.42);
- p.push(`<line x1="${xA - 22}" y1="${yS}" x2="${xB + 22}" y2="${yS}" stroke="var(--muted)" stroke-width=".7" stroke-dasharray="10 3 2 3" ${NS}/>`);
- p.push(`<rect x="${xA - 16}" y="${yS - hp * 0.78}" width="${xB - xA + 32}" height="${2 * hp * 0.78}" rx="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
- p.push(`<rect x="${xA - 6}" y="${yS - hp}" width="${xB - xA + 12}" height="${2 * hp}" rx="1.5" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2" ${NS}/>`);
- p.push(`<rect x="${xC - Math.max(12, A.b * sx) / 2}" y="${yS - hs - 12}" width="${Math.max(12, A.b * sx)}" height="${2 * hs + 24}" rx="2" fill="url(#hB_epA)" stroke="var(--pin)" stroke-width="1.3" ${NS}/>`);
- p.push(`<text x="${xC}" y="${yS - hs - 19}" font-size="10" font-weight="600" text-anchor="middle" class="svg-muted">колесо d₂ = ${A.d2} мм</text>`);
- [[xA, "A"], [xB, "B"]].forEach(([x, nm]) => {
- p.push(`<polygon points="${x},${yS + hp} ${x - 7},${yS + hp + 12} ${x + 7},${yS + hp + 12}" fill="var(--surface)" stroke="currentColor" stroke-width="1.2" ${NS}/>`);
- p.push(`<text x="${x}" y="${yS + hp + 23}" font-size="9.5" font-weight="700" text-anchor="middle" class="svg-muted">${nm}</text>`);
- });
- /* Bending moment M(x) */
- const sM = hM / Math.max(A.M_max, 1e-9);
- p.push(`<line x1="${xA}" y1="${yM}" x2="${xB}" y2="${yM}" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
- p.push(`<polygon points="${xA},${yM} ${xC},${yM - A.M_max * sM} ${xB},${yM}" fill="var(--pin)" fill-opacity=".18" stroke="var(--pin)" stroke-width="1.6" ${NS}/>`);
- p.push(`<text x="${xA - 8}" y="${yM + 4}" font-size="10" font-weight="700" text-anchor="end" fill="var(--pin)">M(x)</text>`);
- p.push(`<text x="${xC + 8}" y="${yM - A.M_max * sM + 12}" font-size="10" font-weight="700" fill="var(--pin)" class="svg-halo">M_max = ${f(A.M_max, 2)} Н·м</text>`);
- /* Torque T(x) */
- p.push(`<line x1="${xA}" y1="${yT}" x2="${xB}" y2="${yT}" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
- p.push(`<rect x="${xC}" y="${yT - hT}" width="${xB - xC}" height="${hT}" fill="var(--ok)" fill-opacity=".18" stroke="var(--ok)" stroke-width="1.5" ${NS}/>`);
- p.push(`<text x="${xA - 8}" y="${yT + 4}" font-size="10" font-weight="700" text-anchor="end" fill="var(--ok)">T(x)</text>`);
- p.push(`<text x="${(xC + xB) / 2}" y="${yT - hT - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--ok)">T = ${f(A.T, 0)} Н·м</text>`);
- /* Deflection f(x) */
- if (vis) {
- p.push(`<line x1="${xA}" y1="${yF}" x2="${xB}" y2="${yF}" stroke="var(--muted)" stroke-width=".9" stroke-dasharray="4 3" ${NS}/>`);
- p.push(`<path d="M ${xA} ${yF} Q ${xC} ${yF + 38} ${xB} ${yF}" fill="none" stroke="var(--bad)" stroke-width="1.6" ${NS}/>`);
- p.push(`<text x="${xA - 8}" y="${yF + 4}" font-size="10" font-weight="700" text-anchor="end" fill="var(--bad)">f(x)</text>`);
- p.push(`<text x="${xC}" y="${yF + 31}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--bad)" class="svg-halo">f = ${f(A.f, 4)} мм (у масштабі збільшено)</text>`);
- }
- /* Movable section cursor */
- const x = Math.min(A.L, Math.max(0, +$("aX").value));
- const px = xA + x * sx, Mx = A.F / 2 * Math.min(x, A.L - x) / 1000;
- const Tx = x >= A.L / 2 ? A.T : 0;
- p.push(`<line x1="${px}" y1="20" x2="${px}" y2="${vis ? yF + 18 : yT + 14}" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="4 3" ${NS}/>`);
- p.push(`<circle cx="${px}" cy="${yM - Mx * sM}" r="4" fill="var(--bad)"/>`);
- p.push(`<text x="${Math.max(82, Math.min(W - 82, px))}" y="15" font-size="10" font-weight="700" text-anchor="middle" fill="var(--bad)" class="svg-halo">M = ${f(Mx, 1)} Н·м · T = ${f(Tx, 0)} Н·м</text>`);
- $("aXval").textContent = `${Math.round(x)} мм (M = ${f(Mx, 1)} Н·м, T = ${f(Tx, 0)} Н·м)`;
- $("aSvg").setAttribute("viewBox", `0 0 ${W} ${H}`);
- $("aSvg").innerHTML = p.join("");
- }
+      if ($("aSketch").checked) {
+        T3.line(ctx, vp, w, h, [-A.l_e - 14, 0, 0], [A.L + A.l_e + 14, 0, 0], cMut, 1.2, [7, 4, 2, 4]);
+        const yDim = rW + Math.max(18, A.d2 * 0.16);
+        T3.line(ctx, vp, w, h, [0, 0, 0], [0, yDim + 4, 0], cMut, 1.0, [3, 3]);
+        T3.line(ctx, vp, w, h, [A.L, 0, 0], [A.L, yDim + 4, 0], cMut, 1.0, [3, 3]);
+        T3.line(ctx, vp, w, h, [0, yDim, 0], [A.L, yDim, 0], cPin, 1.75);
+        const sL = CAD3D.M4.project(vp, [xC, yDim, 0], w, h);
+        if (sL) T3.pill(ctx, sL[0], sL[1] - 11, `L = ${A.L} мм · d = ${A.d} мм`, cPin, dark, w, h, "center");
+        const xCur = Math.min(A.L, Math.max(0, +$("aX").value));
+        const sX = CAD3D.M4.project(vp, [xCur, -rW - 8, 0], w, h);
+        if (sX) T3.pill(ctx, sX[0], sX[1] + 12, `Переріз x = ${Math.round(xCur)} мм`, cBad, dark, w, h, "center");
+      }
 
- function chipsA() {
- if (!A) return;
- const base = A.L, curL = aExpL || base;
- const list = [0.6, 0.8, 1.0, 1.25, 1.5].map(k => 5 * Math.round(base * k / 5));
- const vis = done("a", "f") && done("a", "nkr");
- const rCur = SIM.shaft({ T: A.T, nr: A.nr, d2: A.d2, b: A.b, L: curL });
- const ratioF = rCur.f / A.f, ratioN = rCur.n_kr / A.n_kr;
- $("aChips").innerHTML = list.map(L => {
- const r = SIM.shaft({ T: A.T, nr: A.nr, d2: A.d2, b: A.b, L: L });
- return `<button type="button" data-l="${L}" aria-pressed="${L === curL}">L = ${L} мм` +
- `<small>${vis ? `f = ${f(r.f, 4)} мм · n_кр = ${f(r.n_kr, 0)}` : "відкриється після п. 5"}</small></button>`;
- }).join("") + (vis ? `<div class="exp-summary">При <b>L = ${curL} мм</b> (${f(curL / base, 2)}×L₀): прогин <b>f = ${f(rCur.f, 4)} мм</b> (у <b>${f(ratioF, 2)}</b> раза), критична частота <b>n<sub>кр</sub> = ${f(rCur.n_kr, 0)} об/хв</b> (у <b>${f(ratioN, 2)}</b> раза).</div>` : "");
- }
+      if ($("aForces").checked) {
+        const fMax = Math.max(A.Ft, A.Fr, A.F, 1), Lf = Math.max(44, rW * 0.58);
+        const lFt = Math.max(0.35 * Lf, Lf * (A.Ft / fMax));
+        const lFr = Math.max(0.32 * Lf, Lf * (A.Fr / fMax));
+        T3.arrow(ctx, vp, w, h, [xC, rW, 0], [xC, rW, lFt], cOk, `Ft = ${f(A.Ft, 0)} Н`, dark, [10, 8, "left"]);
+        T3.arrow(ctx, vp, w, h, [xC, rW + lFr, 0], [xC, rW, 0], cWhl, `Fr = ${f(A.Fr, 0)} Н`, dark, [-10, -8, "right"]);
+        T3.arrow(ctx, vp, w, h, [xC, rW + lFr * 0.7, lFt * 0.7], [xC, rW, 0], dark ? "#f8fafc" : "#0f172a", `F = ${f(A.F, 0)} Н`, dark, [8, -12, "left"]);
+      }
+    }
+  });
 
- function protoA() {
- if (!A) return;
- const tf = x => mkt("a", "f", x), tt = x => mkt("a", "th", x), tn = x => mkt("a", "nkr", x);
- $("aPr").textContent = head("А (експрес-аналіз вала)") + `
+  /* ---------- WebGL 3D в'юпорт Б: підшипниковий вузол ---------- */
+  const vpB = CAD3D.createViewport({
+    box: $("bGlBox"), glCanvas: $("bGlCanvas"), ovCanvas: $("bOvCanvas"), viewsEl: $("bViews3d"),
+    onPresetChange: p => setPresetB(p, false),
+    onDrawOverlay(ctx, vp, w, h, dark, T3) {
+      if (!B) return;
+      const cPin = dark ? "#60a5fa" : "#1d4ed8", cWhl = dark ? "#fbbf24" : "#b45309", cOk = dark ? "#4ade80" : "#15803d";
+      const cMut = dark ? "rgba(203,213,225,0.72)" : "rgba(51,65,85,0.72)";
+      const xC = B.L * 0.5, rW = B.d2 * 0.5;
+
+      if ($("bSketch").checked) {
+        T3.line(ctx, vp, w, h, [-B.l_e - 16, 0, 0], [B.L + B.l_e + 16, 0, 0], cMut, 1.2, [7, 4, 2, 4]);
+        const yDim = rW + Math.max(18, B.d2 * 0.16);
+        T3.line(ctx, vp, w, h, [0, 0, 0], [0, yDim + 4, 0], cMut, 1.0, [3, 3]);
+        T3.line(ctx, vp, w, h, [B.L, 0, 0], [B.L, yDim + 4, 0], cMut, 1.0, [3, 3]);
+        T3.line(ctx, vp, w, h, [0, yDim, 0], [B.L, yDim, 0], cPin, 1.75);
+        const sL = CAD3D.M4.project(vp, [xC, yDim, 0], w, h);
+        if (sL) T3.pill(ctx, sL[0], sL[1] - 11, `L_sup = ${B.L} мм · ${B.name} (${B.dp}×${B.D}×${B.B})`, cPin, dark, w, h, "center");
+        const sA = CAD3D.M4.project(vp, [0, -B.D * 0.5 - 8, 0], w, h);
+        const sB = CAD3D.M4.project(vp, [B.L, -B.D * 0.5 - 8, 0], w, h);
+        if (sA) T3.pill(ctx, sA[0], sA[1] + 12, "Опора A (фікс.)", cOk, dark, w, h, "center");
+        if (sB) T3.pill(ctx, sB[0], sB[1] + 12, "Опора B (плав.)", cWhl, dark, w, h, "center");
+      }
+
+      if ($("bForces").checked) {
+        const L = Math.max(44, rW * 0.55);
+        T3.arrow(ctx, vp, w, h, [0, B.D * 0.5 + L, 0], [0, B.D * 0.5 + 2, 0], cPin, `Fr = ${f(B.Fr_sup, 0)} Н (P = ${f(B.P, 0)} Н)`, dark, [-8, -8, "right"]);
+        T3.arrow(ctx, vp, w, h, [B.L, B.D * 0.5 + L, 0], [B.L, B.D * 0.5 + 2, 0], cPin, `Fr = ${f(B.Fr_sup, 0)} Н`, dark, [8, -8, "left"]);
+      }
+    }
+  });
+
+  if (!vpA) aMode = "2d";
+  if (!vpB) bMode = "2d";
+
+  function setPresetA(preset, immediate = false) {
+    if (!vpA || !A) return;
+    $("aViews3d").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === preset));
+    const span = Math.max(A.L + A.l_e * 1.4, A.d2 * 1.3);
+    let cfg = { yaw: -0.54, pitch: 0.34, dist: span * 1.24, target: [A.L * 0.5, 0, 0] };
+    if (preset === "front") cfg = { yaw: 0, pitch: 0, dist: span * 1.16, target: [A.L * 0.5, 0, 0] };
+    else if (preset === "top") cfg = { yaw: 0, pitch: 1.48, dist: span * 1.24, target: [A.L * 0.5, 0, 0] };
+    else if (preset === "mesh") cfg = { yaw: -0.45, pitch: 0.26, dist: Math.max(A.d2 * 2.2, A.b * 4.5), target: [A.L * 0.5, 0, 0] };
+    vpA.setCamera(cfg, immediate);
+  }
+
+  function setPresetB(preset, immediate = false) {
+    if (!vpB || !B) return;
+    $("bViews3d").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === preset));
+    const span = Math.max(B.L + B.l_e * 1.5, B.d2 * 1.3);
+    let cfg = { yaw: -0.52, pitch: 0.32, dist: span * 1.24, target: [B.L * 0.5, 0, 0] };
+    if (preset === "front") cfg = { yaw: 0, pitch: 0, dist: span * 1.16, target: [B.L * 0.5, 0, 0] };
+    else if (preset === "top") cfg = { yaw: 0, pitch: 1.48, dist: span * 1.24, target: [B.L * 0.5, 0, 0] };
+    else if (preset === "mesh") cfg = { yaw: -0.48, pitch: 0.24, dist: Math.max(B.D * 4.5, B.B * 6), target: [0, 0, 0] };
+    vpB.setCamera(cfg, immediate);
+  }
+
+  const driveA = createDrive({
+    playId: "aPlay", dirId: "aDir", spdId: "aSpd", phiId: null, valId: null,
+    getBaseRate: () => 55,
+    onAngle: ang => { aAngle = ang; frameA(); }
+  });
+  const driveB = createDrive({
+    playId: "bPlay", dirId: "bDir", spdId: "bSpd", phiId: "bPhi", valId: "bPhiVal",
+    getBaseRate: () => 85,
+    onAngle: ang => { bAngle = ang; frameB(); }
+  });
+
+  const tabs = { a: [$("tabA"), $("paneA")], b: [$("tabB"), $("paneB")] };
+  function show(k) {
+    for (const x in tabs) { tabs[x][0].setAttribute("aria-selected", String(x === k)); tabs[x][1].hidden = x !== k; }
+    if (k === "b") { driveA.hardStop(); requestAnimationFrame(() => frameB()); }
+    else { driveB.hardStop(); requestAnimationFrame(() => frameA()); }
+  }
+  $("tabA").addEventListener("click", () => show("a"));
+  $("tabB").addEventListener("click", () => show("b"));
+  ["a", "b"].forEach(v => {
+    const jb = $(v + "Jump");
+    if (jb) jb.addEventListener("click", () => $(v + "Stage").scrollIntoView({ behavior: "smooth" }));
+  });
+
+  function scheme(id, L, d2, b, withForces) {
+    const W = 320, H = 156, m = 28, sx = (W - 2 * m) / L;
+    const y0 = 86, xA = m, xB = m + L * sx, xC = (xA + xB) / 2;
+    const hw = Math.max(12, Math.min(28, d2 * sx * 0.5)), bw = Math.max(10, b * sx);
+    const p = [svgDefs(id)];
+    p.push(`<line x1="${xA - 12}" y1="${y0}" x2="${xB + 12}" y2="${y0}" stroke="currentColor" stroke-width="3.5" ${NS}/>`);
+    p.push(`<line x1="${xA - 18}" y1="${y0}" x2="${xB + 18}" y2="${y0}" stroke="var(--muted)" stroke-width=".7" stroke-dasharray="8 3 2 3" ${NS}/>`);
+    [[xA, "A"], [xB, "B"]].forEach(([x, nm]) => {
+      p.push(`<polygon points="${x},${y0} ${x - 7},${y0 + 13} ${x + 7},${y0 + 13}" fill="var(--surface)" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
+      p.push(`<rect x="${x - 10}" y="${y0 + 13}" width="20" height="5" fill="url(#hS_${id})" stroke="none"/>`);
+      p.push(`<line x1="${x - 10}" y1="${y0 + 13}" x2="${x + 10}" y2="${y0 + 13}" stroke="currentColor" stroke-width="1.3" ${NS}/>`);
+      p.push(`<text x="${x}" y="${y0 + 29}" font-size="9.5" font-weight="700" text-anchor="middle" class="svg-muted">${nm}</text>`);
+    });
+    p.push(`<rect x="${xC - bw / 2}" y="${y0 - hw}" width="${bw}" height="${2 * hw}" rx="2" fill="url(#hB_${id})" stroke="var(--pin)" stroke-width="1.4" ${NS}/>`);
+    p.push(`<text x="${xC - bw / 2 - 5}" y="${y0 - hw + 6}" font-size="9" text-anchor="end" class="svg-muted">колесо d₂×b</text>`);
+    if (withForces) {
+      p.push(`<line x1="${xC}" y1="${y0 - hw - 26}" x2="${xC}" y2="${y0 - 4}" stroke="var(--bad)" stroke-width="1.8" ${NS}/>`);
+      p.push(`<polygon points="${xC},${y0 - 1} ${xC - 4},${y0 - 10} ${xC + 4},${y0 - 10}" fill="var(--bad)"/>`);
+      p.push(`<text x="${xC + 6}" y="${y0 - hw - 14}" font-size="10" font-weight="700" fill="var(--bad)">F</text>`);
+    }
+    p.push(`<line x1="${xA}" y1="${y0 + 36}" x2="${xB}" y2="${y0 + 36}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
+    p.push(`<line x1="${xA}" y1="${y0 + 32}" x2="${xA}" y2="${y0 + 40}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
+    p.push(`<line x1="${xB}" y1="${y0 + 32}" x2="${xB}" y2="${y0 + 40}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
+    p.push(`<text x="${xC}" y="${y0 + 49}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">L = ${L} мм</text>`);
+    $(id).setAttribute("viewBox", `0 0 ${W} ${H}`);
+    $(id).innerHTML = p.join("");
+  }
+
+  const spec2A = () => [
+   { id: "Ft", short: "F_t, Н", lbl: "Колова сила в зачепленні F_t, Н", form: "F_t = 2000·T / d₂", ref: () => A.Ft, show: () => `F_t = ${f(A.Ft, 1)} Н` },
+   { id: "Fres", short: "F, Н", lbl: "Рівнодійна сил у зачепленні F, Н", form: "F_r = F_t·tg 20°;  F = √(F_t² + F_r²)", ref: () => A.F, show: () => `F = ${f(A.F, 1)} Н  (F_r = ${f(A.Fr, 1)} Н)` },
+   { id: "Meq", short: "M_екв, Н·м", lbl: "Еквівалентний момент M_екв, Н·м", form: "M_екв = √(M_max² + 0,75·T²)", ref: () => A.M_eq, show: () => `M_екв = ${f(A.M_eq, 2)} Н·м` }
+  ];
+  const spec2B = () => [
+   { id: "Ft", short: "F_t, Н", lbl: "Колова сила в зачепленні F_t, Н", form: "F_t = 2000·T / d₂", ref: () => B.Ft, show: () => `F_t = ${f(B.Ft, 1)} Н` },
+   { id: "Fres", short: "F, Н", lbl: "Рівнодійна сил у зачепленні F, Н", form: "F_r = F_t·tg 20°;  F = √(F_t² + F_r²)", ref: () => B.F, show: () => `F = ${f(B.F, 1)} Н  (F_r = ${f(B.Fr, 1)} Н)` },
+   { id: "P", short: "P, Н", lbl: "Еквівалентне динамічне навантаження P, Н", form: "P = V·F_r·K_б·K_T,  V = 1, K_T = 1", ref: () => B.P, show: () => `P = ${f(B.P, 1)} Н  (K_б = ${g(B.Kb)})` }
+  ];
+
+  /* ================= А. ВАЛ ================= */
+  const aCand = () => SIM.R40.filter(v => v >= 0.72 * A.d && v <= 1.5 * A.d);
+  const specA = () => [
+   { id: "Mmax", short: "M_max, Н·м", lbl: "Найбільший згинальний момент M_max, Н·м",
+     form: "F_t = 2000·T/d₂; F_r = F_t·tg 20°; F = √(F_t² + F_r²); M_max = F·L / 4000",
+     ref: () => A.M_max, show: () => `M_max = ${f(A.M_max, 2)} Н·м (F = ${f(A.F, 1)} Н)` },
+   { id: "d", short: "добір d", lbl: "Який діаметр вала під колесом беремо?",
+     form: "M_екв = √(M_max² + 0,75·T²); d ≥ ∛(M_екв·10³ / (0,1·[σ])), [σ] = 60 МПа → ряд Ra40",
+     ref: () => A.d, show: () => `d = ${A.d} мм (M_екв = ${f(A.M_eq, 2)} Н·м, розрахунковий ${f(A.d_req, 2)} мм)`,
+     chips: () => aCand().map(v => `<button type="button" data-k="${v}"${aTried && aTried.has(v) ? ` class="${v === A.d ? "" : "fail"}"` : ""}>${g(v)} мм</button>`).join(""),
+     pick: (k, st) => {
+       const v = +k; st.tries++; aTried = aTried || new Set(); aTried.add(v);
+       if (v < A.d_req - 1e-9) { st.cls = "bad"; st.msg = `${g(v)} мм замалий: потрібно ≥ ${f(A.d_req, 2)} мм, інакше σ_екв > 60 МПа.`; }
+       else if (v > A.d) { st.cls = "bad"; st.msg = `${g(v)} мм проходить, але в ряду Ra40 є менший діаметр ≥ ${f(A.d_req, 2)} мм.`; }
+       else { st.done = true; st.cls = "ok"; st.msg = ""; }
+     } },
+   { id: "f", short: "прогин f, мм", lbl: "Прогин вала під колесом f, мм",
+     form: "J = 0,05·d⁴; f = F·L³ / (48·E·J), E = 2,1·10⁵ МПа (усе в Н і мм)",
+     ref: () => A.f, show: () => `f = ${f(A.f, 4)} мм при [f] = 0,0003·L = ${f(A.f_all, 4)} мм` },
+   { id: "th", short: "кут θ, рад", lbl: "Кут повороту перерізу в опорі θ, рад",
+     form: "θ = F·L² / (16·E·J)",
+     ref: () => A.th, show: () => `θ = ${A.th.toExponential(3).replace(".", ",")} рад при [θ] = 0,001 рад` },
+   { id: "nkr", short: "n_кр, об/хв", lbl: "Критична частота обертання n_кр, об/хв",
+     form: "c = 48·E·J/L³ (Н/мм × 1000 → Н/м); m = ρ·(π/4)·d₂²·b·10⁻⁹; n_кр = (30/π)·√(c/m)",
+     ref: () => A.n_kr, show: () => `n_кр = ${f(A.n_kr, 0)} об/хв, запас n_кр/n = ${f(A.k_n, 2)}` }
+  ];
+
+  function aCsvRows() {
+    return [
+      ["d_w", "mm", String(A.d_w), "Центральна ділянка з буртиком"], ["d_p", "mm", String(A.dp), "Шийки під підшипники"],
+      ["d_sh", "mm", String(A.d_sh), "Вихідні кінці вала"], ["l_w", "mm", d(A.l_w, 2), "Між шийками"],
+      ["l_b", "mm", d(A.l_b, 2), "Довжина шийки підшипника"], ["l_e", "mm", d(A.l_e, 2), "Довжина вихідного кінця"],
+      ["L_sup", "mm", d(A.L, 2), "Проліт між центрами опор"], ["d_2", "mm", d(A.d2, 2), "Ділильний діаметр колеса"],
+      ["b_w", "mm", d(A.b, 2), "Ширина вінця колеса"]
+    ];
+  }
+
+  function calcA() {
+    const i = { T: val("aT"), nr: val("aN"), d2: val("aD2"), b: val("aB"), L: val("aL") };
+    if (!(i.T > 0 && i.nr > 0 && i.d2 > 0 && i.b > 0 && i.L > 0)) return;
+    A = SIM.shaft(i);
+    scheme("aScheme", i.L, i.d2, i.b, true);
+    drawSolve("a", specA()); drawSolve("a2", spec2A());
+    const unlocked = done("a", "d"); gate("a", unlocked);
+    $("aHint").innerHTML = done("a", "Mmax")
+      ? `F_t = ${f(A.Ft, 1)} Н, F_r = ${f(A.Fr, 1)} Н, F = ${f(A.F, 1)} Н` + (unlocked ? `; прийнято d = ${A.d} мм.` : "; тепер доберіть діаметр — пункт 2 нижче.")
+      : "Сили в зачепленні й момент порахуйте самі — пункт 1 нижче.";
+    if (!unlocked) { driveA.hardStop(); return; }
+
+    const qf = x => mk("a", "f", x), qt = x => mk("a", "th", x), qn = x => mk("a", "nkr", x);
+    $("aKpis").innerHTML =
+      kpi("Діаметр d (Ra40)", A.d + " мм") + kpi("σ_екв / [σ]", f(A.sig_eq, 1) + " / 60 МПа") +
+      kpi("Прогин f", qf(f(A.f, 4) + " мм")) + kpi("Запас n_кр / n", qn(f(A.k_n, 1) + "×"));
+    $("aMeters").innerHTML =
+      meter("Напруження σ_екв / [σ]", `${f(A.sig_eq, 1)} / 60 МПа`, A.sig_eq / 60, false, false) +
+      meter("Прогин f / [f]", `${f(A.f, 4)} / ${f(A.f_all, 4)} мм`, A.f / A.f_all, !done("a", "f"), false) +
+      meter("Кут повороту θ / [θ]", `${(A.th * 1000).toFixed(3).replace(".", ",")} / 1,000 мрад`, A.th / A.th_all, !done("a", "th"), false) +
+      meter("Запас вібростійкості", `${f(A.k_n, 1)}× (≥ 1,3×)`, Math.min(1, A.k_n / 1.3), !done("a", "nkr"), true);
+    $("aOut").innerHTML =
+      row("F<sub>t</sub> / F<sub>r</sub> / F, Н", `${f(A.Ft, 1)} / ${f(A.Fr, 1)} / ${f(A.F, 1)}`) +
+      row("Реакції R<sub>A</sub> = R<sub>B</sub>, Н", f(A.RA, 1)) + row("M<sub>max</sub> / M<sub>екв</sub>, Н·м", `${f(A.M_max, 2)} / ${f(A.M_eq, 2)}`) +
+      row("Розрахунковий / прийнятий d, мм", `${f(A.d_req, 2)} / ${A.d}`) + row("W / J", `${f(A.W, 1)} мм³ / ${f(A.J, 1)} мм⁴`) +
+      row("σ<sub>екв</sub>, МПа", f(A.sig_eq, 2)) + row("Прогин f / [f], мм", qf(`${f(A.f, 4)} / ${f(A.f_all, 4)}`)) +
+      row("Кут θ / [θ], рад", qt(`${A.th.toExponential(3).replace(".", ",")} / 1,000e-3`)) + row("Маса колеса m, кг", f(A.m, 3)) +
+      row("Жорсткість c, Н/мм", qf(f(A.c / 1000, 0))) + row("Критична частота n<sub>кр</sub>, об/хв", qn(f(A.n_kr, 0))) +
+      row("Запас n<sub>кр</sub> / n", qn(f(A.k_n, 2))) + row("Посадковий діаметр під підшипник d<sub>п</sub>, мм", A.dp);
+    const aWait = [false, !done("a", "f"), !done("a", "th"), !done("a", "nkr")];
+    $("aChk").innerHTML = chk(A.checks.map((c, k) => [c[0], aWait[k] ? c[1].replace(/=\s*[-\d.,e+]+/g, "= ?") : c[1], aWait[k]]));
+    $("aFea").textContent =
+      `ЩО ЗАДАТИ В STATIC STRESS\n` +
+      ` матеріал: Steel (E = 2,1·10^5 MPa, ν = 0,3)\n` +
+      ` галтелі: Fillet r = 1,5 mm між ступенями вала (усуває сингулярність)\n` +
+      ` опори: Pin на двох шийках під підшипники (d_p = ${A.dp} мм)\n` +
+      ` навантаження: Force ${f(A.F, 1)} N (перпендикулярно осі) + Moment ${f(A.T, 1)} N·m на смужку під колесом\n   (спершу Modify → Split Face: виділіть на циліндрі d_w посередині прольоту смужку шириною b_w = ${A.b} мм)\n` +
+      ` сітка: автоматична, Element Order — Parabolic\n\n` +
+      `З ЧИМ ПОРІВНЯТИ (поза концентраторами — Inspect → Create Point Probe)\n` +
+      ` модель під колесом має d_w = ${A.d_w} мм, а не розрахунковий d = ${A.d} мм, тому порівнюйте з числами для d_w:\n σ_екв на d_w = ${f(A.sig_w, 2)} MPa (чистий згин без T: σ_зг = ${f(A.sig_bw, 2)} MPa) — Point Probe на d_w з боку, протилежного пазу\n` +
+      ` f моделі (ступінчастий вал d_p / d_w) = ${mkt("a", "f", f(A.f_w, 4))} mm → Displacement посередині\n` +
+      ` для довідки, розрахунковий вал d = ${A.d} мм: σ_екв = ${f(A.sig_eq, 2)} MPa, f = ${mkt("a", "f", f(A.f, 4))} mm (більші, бо d < d_w)\n` +
+      ` допустима розбіжність номінальних значень: до 10 %`;
+    $("aFp").textContent = aCsvRows().map(r => `${r[0]} = ${r[2]}${(r[1] && !/[A-Za-z_]/.test(String(r[2]))) ? " " + r[1] : ""} (${r[3]})`).join("\n");
+    $("aX").max = String(A.L);
+    if (+$("aX").value > A.L) $("aX").value = String(Math.round(A.L / 2));
+    protoA(); buildA(); chipsA();
+    requestAnimationFrame(() => frameA());
+  }
+
+  function buildA() {
+    if (!A) return;
+    epureA2d(true);
+    if (vpA) {
+      const m3 = CAD3D.buildLr6ShaftMesh(A);
+      const gr = CAD3D.buildGrid(Math.max(280, A.L * 1.1), 25, -A.d2 * 0.55 - 14);
+      vpA.setGpu({
+        shaft: vpA.eng.uploadMesh(m3.shaft), gear: vpA.eng.uploadMesh(m3.gear),
+        gMaj: vpA.eng.uploadLines(gr.maj), gSub: vpA.eng.uploadLines(gr.sub)
+      });
+      if (!aCamInited) { setPresetA("iso", true); aCamInited = true; }
+    }
+  }
+
+  function epureA2d(resetZoom = true) {
+    if (!A || !$("aSvg")) return;
+    const W = 580, H = 315, m = 48, sx = (W - 2 * m) / A.L;
+    const xA = m, xB = m + A.L * sx, xC = (xA + xB) / 2;
+    const yS = 68, yM = 166, yT = 248, yF = 278, hM = 56, hT = 28;
+    const vis = done("a", "f");
+    svgZoomA.setBase([0, 0, W, H], resetZoom);
+    if (!$("aAxes").innerHTML) $("aAxes").innerHTML = CAD_MAT.axesHtml("X", "Y");
+    const p = [svgDefs("epA")];
+    const hs = Math.max(6, A.d * sx * 0.45), hp = Math.max(4.5, A.dp * sx * 0.42);
+    p.push(`<line x1="${xA - 22}" y1="${yS}" x2="${xB + 22}" y2="${yS}" stroke="var(--muted)" stroke-width=".7" stroke-dasharray="10 3 2 3" ${NS}/>`);
+    p.push(`<rect x="${xA - 16}" y="${yS - hp * 0.78}" width="${xB - xA + 32}" height="${2 * hp * 0.78}" rx="1.5" fill="var(--surface)" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
+    p.push(`<rect x="${xA - 6}" y="${yS - hp}" width="${xB - xA + 12}" height="${2 * hp}" rx="1.5" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2" ${NS}/>`);
+    p.push(`<rect x="${xC - Math.max(12, A.b * sx) / 2}" y="${yS - hs - 12}" width="${Math.max(12, A.b * sx)}" height="${2 * hs + 24}" rx="2" fill="url(#hB_epA)" stroke="var(--pin)" stroke-width="1.3" ${NS}/>`);
+    p.push(`<text x="${xC}" y="${yS - hs - 19}" font-size="10" font-weight="600" text-anchor="middle" class="svg-muted">колесо d₂ = ${A.d2} мм</text>`);
+    [[xA, "A"], [xB, "B"]].forEach(([x, nm]) => {
+      p.push(`<polygon points="${x},${yS + hp} ${x - 7},${yS + hp + 12} ${x + 7},${yS + hp + 12}" fill="var(--surface)" stroke="currentColor" stroke-width="1.2" ${NS}/>`);
+      p.push(`<text x="${x}" y="${yS + hp + 23}" font-size="9.5" font-weight="700" text-anchor="middle" class="svg-muted">${nm}</text>`);
+    });
+    const sM = hM / Math.max(A.M_max, 1e-9);
+    p.push(`<line x1="${xA}" y1="${yM}" x2="${xB}" y2="${yM}" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
+    p.push(`<polygon points="${xA},${yM} ${xC},${yM - A.M_max * sM} ${xB},${yM}" fill="var(--pin)" fill-opacity=".18" stroke="var(--pin)" stroke-width="1.6" ${NS}/>`);
+    p.push(`<text x="${xA - 8}" y="${yM + 4}" font-size="10" font-weight="700" text-anchor="end" fill="var(--pin)">M(x)</text>`);
+    p.push(`<text x="${xC + 8}" y="${yM - A.M_max * sM + 12}" font-size="10" font-weight="700" fill="var(--pin)" class="svg-halo">M_max = ${f(A.M_max, 2)} Н·м</text>`);
+    p.push(`<line x1="${xA}" y1="${yT}" x2="${xB}" y2="${yT}" stroke="currentColor" stroke-width="1.1" ${NS}/>`);
+    p.push(`<rect x="${xC}" y="${yT - hT}" width="${xB - xC}" height="${hT}" fill="var(--ok)" fill-opacity=".18" stroke="var(--ok)" stroke-width="1.5" ${NS}/>`);
+    p.push(`<text x="${xA - 8}" y="${yT + 4}" font-size="10" font-weight="700" text-anchor="end" fill="var(--ok)">T(x)</text>`);
+    p.push(`<text x="${(xC + xB) / 2}" y="${yT - hT - 5}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--ok)">T = ${f(A.T, 0)} Н·м</text>`);
+    if (vis) {
+      p.push(`<line x1="${xA}" y1="${yF}" x2="${xB}" y2="${yF}" stroke="var(--muted)" stroke-width=".9" stroke-dasharray="4 3" ${NS}/>`);
+      p.push(`<path d="M ${xA} ${yF} Q ${xC} ${yF + 38} ${xB} ${yF}" fill="none" stroke="var(--bad)" stroke-width="1.6" ${NS}/>`);
+      p.push(`<text x="${xA - 8}" y="${yF + 4}" font-size="10" font-weight="700" text-anchor="end" fill="var(--bad)">f(x)</text>`);
+      p.push(`<text x="${xC}" y="${yF + 31}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--bad)" class="svg-halo">f = ${f(A.f, 4)} мм (у масштабі збільшено)</text>`);
+    }
+    const x = Math.min(A.L, Math.max(0, +$("aX").value));
+    const px = xA + x * sx, Mx = A.F / 2 * Math.min(x, A.L - x) / 1000;
+    const Tx = x >= A.L / 2 ? A.T : 0;
+    p.push(`<line x1="${px}" y1="20" x2="${px}" y2="${vis ? yF + 18 : yT + 14}" stroke="var(--bad)" stroke-width="1.3" stroke-dasharray="4 3" ${NS}/>`);
+    p.push(`<circle cx="${px}" cy="${yM - Mx * sM}" r="4" fill="var(--bad)"/>`);
+    p.push(`<text x="${Math.max(82, Math.min(W - 82, px))}" y="15" font-size="10" font-weight="700" text-anchor="middle" fill="var(--bad)" class="svg-halo">M = ${f(Mx, 1)} Н·м · T = ${f(Tx, 0)} Н·м</text>`);
+    $("aXval").textContent = `${Math.round(x)} мм (M = ${f(Mx, 1)} Н·м, T = ${f(Tx, 0)} Н·м)`;
+    $("aSvg").innerHTML = p.join("");
+  }
+
+  function frameA() {
+    if (!A) return;
+    const x = Math.min(A.L, Math.max(0, +$("aX").value));
+    const Mx = A.F / 2 * Math.min(x, A.L - x) / 1000;
+    const Tx = x >= A.L / 2 ? A.T : 0;
+    $("aXval").textContent = `${Math.round(x)} мм (M = ${f(Mx, 1)} Н·м, T = ${f(Tx, 0)} Н·м)`;
+    if (aMode === "3d" && vpA) {
+      const dark = isDarkTheme(), edges = $("aEdges").checked;
+      const phi = aAngle * Math.PI / 180;
+      vpA.render((eng, gpu, vp, eye, mats) => {
+        if (!gpu.shaft) return;
+        const mS = CAD3D.M4.rotX(phi);
+        eng.drawMesh(gpu.shaft, mS, vp, eye, mats.steel, edges, dark);
+        eng.drawMesh(gpu.gear, mS, vp, eye, mats.bronze, edges, dark);
+      }, { style: cadStyle, dark });
+    } else {
+      epureA2d(false);
+    }
+  }
+
+  function chipsA() {
+    if (!A) return;
+    const base = A.L, curL = aExpL || base;
+    const list = [0.6, 0.8, 1.0, 1.25, 1.5].map(k => 5 * Math.round(base * k / 5));
+    const vis = done("a", "f") && done("a", "nkr");
+    const rCur = SIM.shaft({ T: A.T, nr: A.nr, d2: A.d2, b: A.b, L: curL });
+    const ratioF = rCur.f / A.f, ratioN = rCur.n_kr / A.n_kr;
+    $("aChips").innerHTML = list.map(L => {
+      const r = SIM.shaft({ T: A.T, nr: A.nr, d2: A.d2, b: A.b, L: L });
+      return `<button type="button" data-l="${L}" aria-pressed="${L === curL}">L = ${L} мм` +
+        `<small>${vis ? `f = ${f(r.f, 4)} мм · n_кр = ${f(r.n_kr, 0)}` : "відкриється після п. 5"}</small></button>`;
+    }).join("") + (vis ? `<div class="exp-summary">При <b>L = ${curL} мм</b> (${f(curL / base, 2)}×L₀): прогин <b>f = ${f(rCur.f, 4)} мм</b> (у <b>${f(ratioF, 2)}</b> раза), критична частота <b>n<sub>кр</sub> = ${f(rCur.n_kr, 0)} об/хв</b> (у <b>${f(ratioN, 2)}</b> раза).</div>` : "");
+  }
+
+  function protoA() {
+    if (!A) return;
+    const tf = x => mkt("a", "f", x), tt = x => mkt("a", "th", x), tn = x => mkt("a", "nkr", x);
+    $("aPr").textContent = head("А (експрес-аналіз вала)") + `
 0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
 ${sol0("a", specA, 14)}
+  хід розрахунку (завдання А2):
+${sol0("a2", spec2A, 12)}
 
 1. ВХІДНІ ДАНІ
  T = ${f(A.T, 1)} Н·м n = ${f(A.nr, 0)} об/хв
@@ -918,8 +1860,9 @@ ${sol0("a", specA, 14)}
  запас n_кр / n = ${tn(f(A.k_n, 2))} при потрібному 1,3 — ${okw(A.checks[3][0])}
 
 6. ЩО ПЕРЕВІРИТИ В STATIC STRESS
- навантаження: Force = ${f(A.F, 1)} Н + Moment = ${f(A.T, 1)} Н·м під колесом; опори Pin на d_p = ${A.dp} мм; галтелі Fillet r = 1,5 мм
- очікуване σ поза концентраторами (Point Probe) ≈ ${f(A.sig_eq, 2)} МПа, переміщення ≈ ${tf(f(A.f, 4))} мм
+ навантаження: Force = ${f(A.F, 1)} Н + Moment = ${f(A.T, 1)} Н·м на смужку під колесом шириною b_w = ${A.b} мм (Split Face); опори Pin на d_p = ${A.dp} мм; галтелі Fillet r = 1,5 мм
+ модель під колесом має d_w = ${A.d_w} мм (розрахунковий d = ${A.d} мм), тому очікуване:
+ σ на d_w поза концентраторами (Point Probe) ≈ ${f(A.sig_w, 2)} МПа, переміщення ≈ ${tf(f(A.f_w, 4))} мм
 
 7. ПАРАМЕТРИ ДЛЯ FUSION
 ${$("aFp").textContent.split("\n").map(s => " " + s).join("\n")}
@@ -931,181 +1874,199 @@ ${[0.6, 0.8, 1.0, 1.25, 1.5].map(k => {
  return ` L = ${String(L).padStart(4)} мм: f = ${z(f(r.f, 4))} мм n_кр = ${z(f(r.n_kr, 0))} об/хв`;
 }).join("\n")}
 `;
- }
+  }
 
- ["aT", "aN", "aD2", "aB", "aL"].forEach(id =>
- $(id).addEventListener("input", () => { solReset("a"); aTried = null; aExpL = null; calcA(); }));
- $("aX").addEventListener("input", epureA);
- $("aChips").addEventListener("click", e => {
- const b = e.target.closest("button");
- if (b) { aExpL = +b.dataset.l; chipsA(); }
- });
- solBind("a", specA, calcA);
- copy($("aCopy"), $("aPr"));
- $("aSave").addEventListener("click", () => saveTxt("ЛР6_протокол_А.txt", $("aPr").textContent));
+  function setAMode(m) {
+    if (m === "3d" && !vpA) { alert("Ваш браузер не підтримує WebGL — використовується 2D-режим."); m = "2d"; }
+    aMode = m; const is3d = m === "3d";
+    $("aMode3d").setAttribute("aria-pressed", String(is3d)); $("aMode2d").setAttribute("aria-pressed", String(!is3d));
+    setHidden($("aGlBox"), !is3d); setHidden($("aViews3d"), !is3d); setHidden($("aEdgesWrap"), !is3d); setHidden($("aSketchWrap"), !is3d);
+    setHidden($("a2dBox"), is3d);
+    updateHudText();
+    if (is3d) requestAnimationFrame(() => frameA()); else { if (A && !$("aSvg").innerHTML) epureA2d(true); frameA(); }
+  }
+  $("aMode3d").addEventListener("click", () => setAMode("3d"));
+  $("aMode2d").addEventListener("click", () => setAMode("2d"));
+  $("aZoomBar").addEventListener("click", e => {
+    const b = e.target.closest("[data-z]"); if (!b) return;
+    const act = b.dataset.z;
+    if (aMode === "3d" && vpA) {
+      if (act === "in") vpA.zoomBy(0.82); else if (act === "out") vpA.zoomBy(1.22); else setPresetA("iso", false);
+    } else {
+      if (act === "in") svgZoomA.zoomBy(1.25); else if (act === "out") svgZoomA.zoomBy(0.8); else svgZoomA.reset();
+    }
+  });
+  $("aSketch").addEventListener("input", () => frameA());
+  $("aForces").addEventListener("input", () => frameA());
+  $("aEdges").addEventListener("input", () => frameA());
+  ["aT", "aN", "aD2", "aB", "aL"].forEach(id => $(id).addEventListener("input", () => { solReset("a"); solReset("a2"); aTried = null; aExpL = null; aCamInited = false; calcA(); }));
+  $("aX").addEventListener("input", () => { if (aMode === "2d") epureA2d(false); else frameA(); });
+  $("aChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { aExpL = +b.dataset.l; chipsA(); } });
+  solBind("a", specA, calcA); solBind("a2", spec2A, calcA);
+  copy($("aCopy"), $("aPr"));
 
- /* ================= Б. ПІДШИПНИКИ ================= */
- let B = null, bTried = null, bExpLh = null;
- const specB = () => [
- { id: "Fr", short: "F_r опори, Н", lbl: "Радіальна реакція опори F_r, Н",
- form: "F_t = 2000·T/d₂; F = √(F_t² + (F_t·tg 20°)²); F_r = F / 2",
- ref: () => B.Fr_sup, show: () => `F_r = ${f(B.Fr_sup, 1)} Н (F = ${f(B.F, 1)} Н)` },
- { id: "Creq", short: "C_потр, Н", lbl: "Потрібна динамічна вантажопідйомність C_потр, Н",
- form: "P = V·F_r·K_б·K_т (V = 1, K_т = 1); C_потр = P · ∛(60·n·L_h / 10⁶)",
- ref: () => B.C_req, show: () => `C_потр = ${f(B.C_req, 0)} Н (P = ${f(B.P, 1)} Н)` },
- { id: "num", short: "добір підшипника", lbl: "Який підшипник беремо?",
- form: "посадковий діаметр вала вже відомий; оберіть найлегшу серію діаметра d_п, у якої C ≥ C_потр",
- ref: () => B.name, show: () => `${B.name} — серія ${B.series}, C = ${B.Cd} Н, C₀ = ${B.C0} Н`,
- chips: () => B.rows.map(r =>
- `<button type="button" data-k="${r.name}"${bTried && bTried.has(r.name) ? ` class="${r.name === B.name ? "" : "fail"}"` : ""}>${r.name}<small>C ${Math.round(r.C / 100) / 10} кН</small></button>`).join(""),
- pick: (k, st) => {
- st.tries++; bTried = bTried || new Set(); bTried.add(k);
- const r = B.rows.find(x => x.name === k);
- if (!r.ok) { st.cls = "bad"; st.msg = `${k}: C = ${r.C} Н < ${f(B.C_req, 0)} Н — ресурс лише ${f(r.L10h, 0)} год замість ${B.Lh}.`; }
- else if (r.name !== B.name) { st.cls = "bad"; st.msg = `${k} проходить, але є легша серія з достатнім ресурсом і меншими габаритами.`; }
- else { st.done = true; st.cls = "ok"; st.msg = ""; }
- } },
- { id: "L10h", short: "ресурс L_10h, год", lbl: "Фактичний ресурс підшипника L_10h, год",
- form: "L_10h = (C / P)³ · 10⁶ / (60·n)",
- ref: () => B.L10h, show: () => `L_10h = ${f(B.L10h, 0)} год при потрібних ${B.Lh} год` },
- { id: "S0", short: "запас S_0", lbl: "Статичний запас S₀",
- form: "S₀ = C₀ / F_r (осьової сили немає)",
- ref: () => B.S0, show: () => `S₀ = ${f(B.S0, 2)} при потрібному ≥ 1,5` }
- ];
+  /* ================= Б. ПІДШИПНИКИ ================= */
+  const specB = () => [
+   { id: "Fr", short: "F_r опори, Н", lbl: "Радіальна реакція опори F_r, Н", form: "F_t = 2000·T/d₂; F = √(F_t² + (F_t·tg 20°)²); F_r = F / 2",
+     ref: () => B.Fr_sup, show: () => `F_r = ${f(B.Fr_sup, 1)} Н (F = ${f(B.F, 1)} Н)` },
+   { id: "Creq", short: "C_потр, Н", lbl: "Потрібна динамічна вантажопідйомність C_потр, Н", form: "P = V·F_r·K_б·K_т (V = 1, K_т = 1); C_потр = P · ∛(60·n·L_h / 10⁶)",
+     ref: () => B.C_req, show: () => `C_потр = ${f(B.C_req, 0)} Н (P = ${f(B.P, 1)} Н)` },
+   { id: "num", short: "добір підшипника", lbl: "Який підшипник беремо?", form: "посадковий діаметр вала вже відомий; оберіть найлегшу серію діаметра d_п, у якої C ≥ C_потр",
+     ref: () => B.name, show: () => `${B.name} — серія ${B.series}, C = ${B.Cd} Н, C₀ = ${B.C0} Н`,
+     chips: () => B.rows.map(r => `<button type="button" data-k="${r.name}"${bTried && bTried.has(r.name) ? ` class="${r.name === B.name ? "" : "fail"}"` : ""}>${r.name}<small>C ${Math.round(r.C / 100) / 10} кН</small></button>`).join(""),
+     pick: (k, st) => {
+       st.tries++; bTried = bTried || new Set(); bTried.add(k);
+       const r = B.rows.find(x => x.name === k);
+       if (!r.ok) { st.cls = "bad"; st.msg = `${k}: C = ${r.C} Н < ${f(B.C_req, 0)} Н — ресурс лише ${f(r.L10h, 0)} год замість ${B.Lh}.`; }
+       else if (r.name !== B.name) { st.cls = "bad"; st.msg = `${k} проходить, але є легша серія з достатнім ресурсом і меншими габаритами.`; }
+       else { st.done = true; st.cls = "ok"; st.msg = ""; }
+     } },
+   { id: "L10h", short: "ресурс L_10h, год", lbl: "Фактичний ресурс підшипника L_10h, год", form: "L_10h = (C / P)³ · 10⁶ / (60·n)", ref: () => B.L10h, show: () => `L_10h = ${f(B.L10h, 0)} год при потрібних ${B.Lh} год` },
+   { id: "S0", short: "запас S_0", lbl: "Статичний запас S₀", form: "S₀ = C₀ / F_r (осьової сили немає)", ref: () => B.S0, show: () => `S₀ = ${f(B.S0, 2)} при потрібному ≥ 1,5` }
+  ];
 
- function calcB() {
- const i = { T: val("bT"), nr: val("bN"), d2: val("bD2"), L: val("bL"), Lh: val("bLh"), Kb: val("bKb") };
- if (!(i.T > 0 && i.nr > 0 && i.d2 > 0 && i.L > 0 && i.Lh > 0 && i.Kb > 0)) return;
- i.b = Math.round(0.25 * i.d2);
- B = SIM.bearing(i);
- scheme("bScheme", i.L, i.d2, i.b, true);
- drawSolve("b", specB());
- gate("b", done("b", "num"));
- $("bHint").innerHTML = done("b", "Fr")
- ? `F_t = ${f(B.Ft, 1)} Н, F = ${f(B.F, 1)} Н; посадковий діаметр d_п = ${B.dp} мм` +
- (done("b", "num") ? `; прийнято ${B.name}.` : "; далі — пункти 2 і 3 нижче.")
- : `Посадковий діаметр вала d_п = ${B.dp} мм. Реакцію опори порахуйте самі — пункт 1 нижче.`;
- if (!done("b", "num")) return;
+  function bCsvRows() {
+    return [
+      ["d_p", "mm", String(B.dp), "Шийка під підшипник"], ["D_p", "mm", String(B.D), `Зовнішній діаметр підшипника ${B.name}`],
+      ["B_p", "mm", String(B.B), "Ширина підшипника"], ["d_hole", "mm", String(B.d_hole), "Розточка корпусу D_p + 2 мм"],
+      ["L_sup", "mm", String(B.L), "Проліт між центрами опор"], ["d_2", "mm", String(B.d2), "Ділильний діаметр колеса"],
+      ["d_w", "mm", String(B.d_w), "Центральна ділянка з буртиком"], ["d_sh", "mm", String(B.d_sh), "Вихідний кінець вала"],
+      ["l_w", "mm", String(B.l_w), "Відстань між шийками"], ["l_b", "mm", String(B.l_b), "Довжина шийки підшипника"],
+      ["l_e", "mm", String(B.l_e), "Довжина вихідного кінця"]
+    ];
+  }
 
- const ql = x => mk("b", "L10h", x), qs = x => mk("b", "S0", x);
- $("bKpis").innerHTML =
- kpi("Підшипник", B.name) +
- kpi("Серія", B.series) +
- kpi("Ресурс L_10h", ql(f(B.L10h, 0) + " год")) +
- kpi("Запас S₀", qs(f(B.S0, 2)));
- $("bMeters").innerHTML =
- meter("Навантаження C_потр / C", `${f(B.C_req, 0)} / ${B.Cd} Н`, B.C_req / B.Cd, false, false) +
- meter("Запас за ресурсом L_10h / L_h", `${f(B.L10h / B.Lh, 2)}×`, Math.min(1, B.L10h / B.Lh), !done("b", "L10h"), true) +
- meter("Статичний запас S₀", `${f(B.S0, 2)} (≥ 1,5)`, Math.min(1, B.S0 / 1.5), !done("b", "S0"), true);
- $("bTab").innerHTML = "<tbody>" +
- `<tr><th>Підшипник</th><th class="num">d × D × B</th><th class="num">C, Н</th><th class="num">C₀, Н</th><th class="num">L<sub>10h</sub>, год</th></tr>` +
- B.rows.map(r => `<tr class="${r.ok ? "good" : "no"}"><td>${r.name}</td>` +
- `<td class="num">${r.d} × ${r.D} × ${r.B}</td><td class="num">${r.C}</td>` +
- `<td class="num">${r.C0}</td><td class="num">${mkt("b", "L10h", f(r.L10h, 0))}</td></tr>`).join("") +
- "</tbody>";
- $("bOut").innerHTML =
- row("F<sub>t</sub> / F, Н", `${f(B.Ft, 1)} / ${f(B.F, 1)}`) +
- row("Реакція опори F<sub>r</sub>, Н", f(B.Fr_sup, 1)) +
- row("Еквівалентне навантаження P, Н", f(B.P, 1)) +
- row("Множник ресурсу a", f(B.a, 3)) +
- row("Потрібна вантажопідйомність C<sub>потр</sub>, Н", f(B.C_req, 0)) +
- row("Прийнятий підшипник", `${B.name} (${B.series})`) +
- row("Габарити d × D × B, мм", `${B.dp} × ${B.D} × ${B.B}`) +
- row("C / C₀, Н", `${B.Cd} / ${B.C0}`) +
- row("Ресурс L<sub>10h</sub> / L<sub>h</sub>, год", ql(`${f(B.L10h, 0)} / ${f(B.Lh, 0)}`)) +
- row("Статичний запас S₀", qs(f(B.S0, 2))) +
- row("Розточка корпусу d_hole, мм", B.d_hole);
- const bWait = [!done("b", "L10h"), !done("b", "S0"), false];
- $("bChk").innerHTML = chk(B.checks.map((c, k) =>
- [c[0], bWait[k] ? c[1].replace(/=\s*[-\d.,e+]+/g, "= ?") : c[1], bWait[k]]));
- $("bFp").textContent =
- `d_p = ${B.dp} mm (шийка під підшипник)
-` +
- `D_p = ${B.D} mm (зовнішній діаметр підшипника ${B.name})
-` +
- `B_p = ${B.B} mm (ширина підшипника)
-` +
- `d_hole = ${B.d_hole} mm (розточка корпусу D_p + 2 мм)
-` +
- `L_sup = ${B.L} mm (проліт між центрами опор)
-` +
- `d_2 = ${B.d2} mm (ділильний діаметр колеса)
-` +
- `d_w = ${B.d_w} mm (центральна ділянка з буртиком; розрахунковий d = ${B.d} mm)
-` +
- `d_sh = ${B.d_sh} mm (вихідний кінець вала)
-` +
- `l_w = ${B.l_w} mm (відстань між шийками: l_w + l_b = L_sup)
-` +
- `l_b = ${B.l_b} mm (довжина шийки підшипника)
-` +
- `l_e = ${B.l_e} mm (довжина вихідного кінця)`;
- unitB(); chipsB(); protoB();
- }
+  function calcB() {
+    const i = { T: val("bT"), nr: val("bN"), d2: val("bD2"), L: val("bL"), Lh: val("bLh"), Kb: val("bKb") };
+    if (!(i.T > 0 && i.nr > 0 && i.d2 > 0 && i.L > 0 && i.Lh > 0 && i.Kb > 0)) return;
+    i.b = Math.round(0.25 * i.d2);
+    B = SIM.bearing(i);
+    scheme("bScheme", i.L, i.d2, i.b, true);
+    drawSolve("b", specB()); drawSolve("b2", spec2B());
+    const vis = done("b", "num"); gate("b", vis);
+    $("bHint").innerHTML = done("b", "Fr")
+      ? `F_t = ${f(B.Ft, 1)} Н, F = ${f(B.F, 1)} Н; посадковий діаметр d_п = ${B.dp} мм` + (vis ? `; прийнято ${B.name}.` : "; далі — пункти 2 і 3 нижче.")
+      : `Посадковий діаметр вала d_п = ${B.dp} мм. Реакцію опори порахуйте самі — пункт 1 нижче.`;
+    if (!vis) { driveB.hardStop(); return; }
 
- function chipsB() {
- if (!B || !$("bChips")) return;
- const base = B.Lh, curLh = bExpLh || base;
- const list = [0.5, 1.0, 1.5, 2.0, 3.0].map(k => Math.round(base * k / 500) * 500);
- const vis = done("b", "L10h");
- const rCur = SIM.bearing({ T: B.T, nr: B.nr, d2: B.d2, L: B.L, Lh: curLh, Kb: B.Kb });
- $("bChips").innerHTML = list.map(Lh => {
- const r = SIM.bearing({ T: B.T, nr: B.nr, d2: B.d2, L: B.L, Lh: Lh, Kb: B.Kb });
- return `<button type="button" data-lh="${Lh}" aria-pressed="${Lh === curLh}">L_h = ${Lh} год` +
- `<small>${vis ? `C_потр = ${f(r.C_req, 0)} Н → ${r.name}` : "відкриється після п. 4"}</small></button>`;
- }).join("") + (vis ? `<div class="exp-summary">При <b>L<sub>h</sub> = ${curLh} год</b> (${f(curLh / base, 2)}×L<sub>h0</sub>): потрібне <b>C<sub>потр</sub> = ${f(rCur.C_req, 0)} Н</b> (a = ${f(rCur.a, 3)}), підшипник: <b>${rCur.name}</b> (${rCur.series}, L<sub>10h</sub> = ${f(rCur.L10h, 0)} год).</div>` : "");
- }
+    const ql = x => mk("b", "L10h", x), qs = x => mk("b", "S0", x);
+    $("bKpis").innerHTML =
+      kpi("Підшипник", B.name) + kpi("Серія", B.series) +
+      kpi("Ресурс L_10h", ql(f(B.L10h, 0) + " год")) + kpi("Запас S₀", qs(f(B.S0, 2)));
+    $("bMeters").innerHTML =
+      meter("Навантаження C_потр / C", `${f(B.C_req, 0)} / ${B.Cd} Н`, B.C_req / B.Cd, false, false) +
+      meter("Запас за ресурсом L_10h / L_h", `${f(B.L10h / B.Lh, 2)}×`, Math.min(1, B.L10h / B.Lh), !done("b", "L10h"), true) +
+      meter("Статичний запас S₀", `${f(B.S0, 2)} (≥ 1,5)`, Math.min(1, B.S0 / 1.5), !done("b", "S0"), true);
+    $("bTab").innerHTML = "<tbody>" +
+      `<tr><th>Підшипник</th><th class="num">d × D × B</th><th class="num">C, Н</th><th class="num">C₀, Н</th><th class="num">L<sub>10h</sub>, год</th></tr>` +
+      B.rows.map(r => `<tr class="${r.ok ? "good" : "no"}"><td>${r.name}</td><td class="num">${r.d} × ${r.D} × ${r.B}</td><td class="num">${r.C}</td><td class="num">${r.C0}</td><td class="num">${mkt("b", "L10h", f(r.L10h, 0))}</td></tr>`).join("") +
+      "</tbody>";
+    $("bOut").innerHTML =
+      row("F<sub>t</sub> / F, Н", `${f(B.Ft, 1)} / ${f(B.F, 1)}`) + row("Реакція опори F<sub>r</sub>, Н", f(B.Fr_sup, 1)) +
+      row("Еквівалентне навантаження P, Н", f(B.P, 1)) + row("Множник ресурсу a", f(B.a, 3)) +
+      row("Потрібна вантажопідйомність C<sub>потр</sub>, Н", f(B.C_req, 0)) + row("Прийнятий підшипник", `${B.name} (${B.series})`) +
+      row("Габарити d × D × B, мм", `${B.dp} × ${B.D} × ${B.B}`) + row("C / C₀, Н", `${B.Cd} / ${B.C0}`) +
+      row("Ресурс L<sub>10h</sub> / L<sub>h</sub>, год", ql(`${f(B.L10h, 0)} / ${f(B.Lh, 0)}`)) + row("Статичний запас S₀", qs(f(B.S0, 2))) +
+      row("Розточка корпусу d_hole, мм", B.d_hole);
+    const bWait = [!done("b", "L10h"), !done("b", "S0"), false];
+    $("bChk").innerHTML = chk(B.checks.map((c, k) => [c[0], bWait[k] ? c[1].replace(/=\s*[-\d.,e+]+/g, "= ?") : c[1], bWait[k]]));
+    $("bFp").textContent = bCsvRows().map(r => `${r[0]} = ${r[2]}${(r[1] && !/[A-Za-z_]/.test(String(r[2]))) ? " " + r[1] : ""} (${r[3]})`).join("\n");
+    protoB(); buildB(); chipsB();
+    requestAnimationFrame(() => frameB());
+  }
 
- function unitB() {
- if (!B || !$("bSvg")) return;
- const W = 580, H = 268, m = 52, cy = H / 2;
- const sx = (W - 2 * m) / B.L;
- const sy = (cy - 36) / (B.d2 / 2);
- const xA = m, xB = m + B.L * sx, xC = (xA + xB) / 2;
- const rs = B.dp * sy / 2, rD = B.D * sy / 2, rsh = Math.max(4, (B.dp - 6) * sy / 2);
- const bw = Math.max(11, B.B * sx), ww = Math.max(14, 0.25 * B.d2 * sx), rw = B.d2 * sy / 2;
- const p = [svgDefs("uB6")];
- const rect = (x, y, w, h, fill, stroke, op) =>
- `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ""} stroke="${stroke}" stroke-width="1.2" ${NS}/>`;
- /* Stepped shaft */
- p.push(rect(xA - 32, cy - rsh, xB - xA + 64, 2 * rsh, "var(--surface)", "currentColor"));
- p.push(rect(xA - bw / 2, cy - rs, xB - xA + bw, 2 * rs, "var(--surface-2)", "currentColor"));
- p.push(rect(xC - ww * 1.15, cy - rs - 3, 2.3 * ww, 2 * rs + 6, "var(--surface-2)", "currentColor"));
- /* Gear wheel */
- p.push(rect(xC - ww / 2, cy - rw, ww, 2 * rw, "url(#hS_uB6)", "currentColor"));
- p.push(`<text x="${xC}" y="${cy - rw - 8}" font-size="10" font-weight="600" text-anchor="middle" class="svg-muted svg-halo">колесо d₂ = ${B.d2} мм</text>`);
- /* Bearings & hatched housing bores */
- [[xA, "фіксована", true], [xB, "плаваюча", false]].forEach(([x, nm, fixed]) => {
- [1, -1].forEach(sg => {
- const y0 = sg > 0 ? cy + rs : cy - rD;
- p.push(rect(x - bw / 2, y0, bw, rD - rs, "var(--pin-fill)", "var(--pin)"));
- p.push(`<circle cx="${x}" cy="${cy + sg * (rs + rD) / 2}" r="${Math.min(bw, rD - rs) * 0.34}" fill="var(--surface)" stroke="var(--pin)" stroke-width="1.2" ${NS}/>`);
- p.push(rect(x - bw / 2 - 15, sg > 0 ? cy + rD : cy - rD - 14, bw + 30, 14, "url(#hS_uB6)", "currentColor"));
- if (fixed) {
- const cyCap = sg > 0 ? cy + rD - 5 : cy - rD;
- p.push(rect(x - bw / 2 - 6, cyCap, 6, 5, "var(--pin)", "var(--pin)"));
- p.push(rect(x + bw / 2, cyCap, 6, 5, "var(--pin)", "var(--pin)"));
- }
- });
- if (!fixed) {
- p.push(`<line x1="${x - bw / 2 - 11}" y1="${cy - rD - 6}" x2="${x + bw / 2 + 11}" y2="${cy - rD - 6}" stroke="var(--wheel)" stroke-width="1.6" ${NS}/>`);
- }
- p.push(`<text x="${x}" y="${cy + rD + 27}" font-size="10" font-weight="700" text-anchor="middle" fill="${fixed ? "var(--pin)" : "var(--wheel)"}">${nm}</text>`);
- p.push(`<text x="${x}" y="${cy - rD - 20}" font-size="10.5" font-weight="750" text-anchor="middle" fill="var(--pin)">${B.name}</text>`);
- });
- p.push(`<line x1="${xA - 36}" y1="${cy}" x2="${xB + 36}" y2="${cy}" stroke="var(--muted)" stroke-width=".8" stroke-dasharray="10 3 2 3" ${NS}/>`);
- p.push(`<line x1="${xA}" y1="${H - 16}" x2="${xB}" y2="${H - 16}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
- p.push(`<text x="${xC}" y="${H - 5}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">L_sup = ${B.L} мм · підшипник d×D×B = ${B.dp}×${B.D}×${B.B} мм</text>`);
- $("bSvg").setAttribute("viewBox", `0 0 ${W} ${H}`);
- $("bSvg").innerHTML = p.join("");
- }
+  function buildB() {
+    if (!B) return;
+    unitB2d(true);
+    if (vpB) {
+      const u3 = CAD3D.buildBearingUnitMesh(B);
+      const gr = CAD3D.buildGrid(Math.max(280, B.L * 1.1), 25, -B.d2 * 0.55 - 14);
+      vpB.setGpu({
+        shaft: vpB.eng.uploadMesh(u3.shaft), brg: vpB.eng.uploadMesh(u3.brg),
+        gear: vpB.eng.uploadMesh(u3.gear), housing: vpB.eng.uploadMesh(u3.housing),
+        gMaj: vpB.eng.uploadLines(gr.maj), gSub: vpB.eng.uploadLines(gr.sub)
+      });
+      if (!bCamInited) { setPresetB("iso", true); bCamInited = true; }
+    }
+  }
 
- function protoB() {
- if (!B) return;
- const tl = x => mkt("b", "L10h", x), ts = x => mkt("b", "S0", x);
- $("bPr").textContent = head("Б (добір підшипників кочення)") + `
+  function unitB2d(resetZoom = true) {
+    if (!B || !$("bSvg")) return;
+    const W = 580, H = 268, m = 52, cy = H / 2;
+    const sx = (W - 2 * m) / B.L, sy = (cy - 36) / (B.d2 / 2);
+    const xA = m, xB = m + B.L * sx, xC = (xA + xB) / 2;
+    const rs = B.dp * sy / 2, rD = B.D * sy / 2, rsh = Math.max(4, (B.dp - 6) * sy / 2);
+    const bw = Math.max(11, B.B * sx), ww = Math.max(14, 0.25 * B.d2 * sx), rw = B.d2 * sy / 2;
+    svgZoomB.setBase([0, 0, W, H], resetZoom);
+    if (!$("bAxes").innerHTML) $("bAxes").innerHTML = CAD_MAT.axesHtml("X", "Y");
+    const p = [svgDefs("uB6")];
+    const rect = (x, y, w, h, fill, stroke, op) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${op ? ` fill-opacity="${op}"` : ""} stroke="${stroke}" stroke-width="1.2" ${NS}/>`;
+    p.push(rect(xA - 32, cy - rsh, xB - xA + 64, 2 * rsh, "var(--surface)", "currentColor"));
+    p.push(rect(xA - bw / 2, cy - rs, xB - xA + bw, 2 * rs, "var(--surface-2)", "currentColor"));
+    p.push(rect(xC - ww * 1.15, cy - rs - 3, 2.3 * ww, 2 * rs + 6, "var(--surface-2)", "currentColor"));
+    p.push(rect(xC - ww / 2, cy - rw, ww, 2 * rw, "url(#hS_uB6)", "currentColor"));
+    p.push(`<text x="${xC}" y="${cy - rw - 8}" font-size="10" font-weight="600" text-anchor="middle" class="svg-muted svg-halo">колесо d₂ = ${B.d2} мм</text>`);
+    [[xA, "фіксована", true], [xB, "плаваюча", false]].forEach(([x, nm, fixed]) => {
+      [1, -1].forEach(sg => {
+        const y0 = sg > 0 ? cy + rs : cy - rD;
+        p.push(rect(x - bw / 2, y0, bw, rD - rs, "var(--pin-fill)", "var(--pin)"));
+        p.push(`<circle cx="${x}" cy="${cy + sg * (rs + rD) / 2}" r="${Math.min(bw, rD - rs) * 0.34}" fill="var(--surface)" stroke="var(--pin)" stroke-width="1.2" ${NS}/>`);
+        p.push(rect(x - bw / 2 - 15, sg > 0 ? cy + rD : cy - rD - 14, bw + 30, 14, "url(#hS_uB6)", "currentColor"));
+        if (fixed) {
+          const cyCap = sg > 0 ? cy + rD - 5 : cy - rD;
+          p.push(rect(x - bw / 2 - 6, cyCap, 6, 5, "var(--pin)", "var(--pin)"));
+          p.push(rect(x + bw / 2, cyCap, 6, 5, "var(--pin)", "var(--pin)"));
+        }
+      });
+      if (!fixed) p.push(`<line x1="${x - bw / 2 - 11}" y1="${cy - rD - 6}" x2="${x + bw / 2 + 11}" y2="${cy - rD - 6}" stroke="var(--wheel)" stroke-width="1.6" ${NS}/>`);
+      p.push(`<text x="${x}" y="${cy + rD + 27}" font-size="10" font-weight="700" text-anchor="middle" fill="${fixed ? "var(--pin)" : "var(--wheel)"}">${nm}</text>`);
+      p.push(`<text x="${x}" y="${cy - rD - 20}" font-size="10.5" font-weight="750" text-anchor="middle" fill="var(--pin)">${B.name}</text>`);
+    });
+    p.push(`<line x1="${xA - 36}" y1="${cy}" x2="${xB + 36}" y2="${cy}" stroke="var(--muted)" stroke-width=".8" stroke-dasharray="10 3 2 3" ${NS}/>`);
+    p.push(`<line x1="${xA}" y1="${H - 16}" x2="${xB}" y2="${H - 16}" stroke="var(--muted)" stroke-width=".9" ${NS}/>`);
+    p.push(`<text x="${xC}" y="${H - 5}" font-size="9.5" font-weight="600" text-anchor="middle" class="svg-muted">L_sup = ${B.L} мм · підшипник d×D×B = ${B.dp}×${B.D}×${B.B} мм</text>`);
+    $("bSvg").innerHTML = p.join("");
+  }
+
+  function frameB() {
+    if (!B) return;
+    if (bMode === "3d" && vpB) {
+      const dark = isDarkTheme(), edges = $("bEdges").checked;
+      const phi = bAngle * Math.PI / 180;
+      vpB.render((eng, gpu, vp, eye, mats) => {
+        if (!gpu.shaft) return;
+        const mS = CAD3D.M4.rotX(phi);
+        eng.drawMesh(gpu.shaft, mS, vp, eye, mats.steel, edges, dark);
+        eng.drawMesh(gpu.gear, mS, vp, eye, mats.bronze, edges, dark);
+        eng.drawMesh(gpu.brg, CAD3D.M4.ident(), vp, eye, mats.steel, edges, dark);
+        eng.drawMesh(gpu.housing, CAD3D.M4.ident(), vp, eye, mats.castIron, edges, dark);
+      }, { style: cadStyle, dark });
+    } else {
+      unitB2d(false);
+    }
+  }
+
+  function chipsB() {
+    if (!B || !$("bChips")) return;
+    const base = B.Lh, curLh = bExpLh || base;
+    const list = [0.5, 1.0, 1.5, 2.0, 3.0].map(k => Math.round(base * k / 500) * 500);
+    const vis = done("b", "L10h");
+    const rCur = SIM.bearing({ T: B.T, nr: B.nr, d2: B.d2, L: B.L, Lh: curLh, Kb: B.Kb });
+    $("bChips").innerHTML = list.map(Lh => {
+      const r = SIM.bearing({ T: B.T, nr: B.nr, d2: B.d2, L: B.L, Lh: Lh, Kb: B.Kb });
+      return `<button type="button" data-lh="${Lh}" aria-pressed="${Lh === curLh}">L_h = ${Lh} год<small>${vis ? `C_потр = ${f(r.C_req, 0)} Н → ${r.name}` : "відкриється після п. 4"}</small></button>`;
+    }).join("") + (vis ? `<div class="exp-summary">При <b>L<sub>h</sub> = ${curLh} год</b> (${f(curLh / base, 2)}×L<sub>h0</sub>): потрібне <b>C<sub>потр</sub> = ${f(rCur.C_req, 0)} Н</b> (a = ${f(rCur.a, 3)}), підшипник: <b>${rCur.name}</b> (${rCur.series}, L<sub>10h</sub> = ${f(rCur.L10h, 0)} год).</div>` : "");
+  }
+
+  function protoB() {
+    if (!B) return;
+    const tl = x => mkt("b", "L10h", x), ts = x => mkt("b", "S0", x);
+    $("bPr").textContent = head("Б (добір підшипників кочення)") + `
 0. ЩО СТУДЕНТ ПОРАХУВАВ САМ
 ${sol0("b", specB, 20)}
+  хід розрахунку (завдання Б2):
+${sol0("b2", spec2B, 12)}
 
 1. ВХІДНІ ДАНІ
  T = ${f(B.T, 1)} Н·м n = ${f(B.nr, 0)} об/хв
@@ -1136,35 +2097,123 @@ ${B.rows.map(r => ` ${r.name}: d×D×B = ${r.d}×${r.D}×${r.B} C = ${String(r.C
 6. ПАРАМЕТРИ ДЛЯ FUSION
 ${$("bFp").textContent.split("\n").map(s => " " + s).join("\n")}
 `;
- }
+  }
 
- ["bT", "bN", "bD2", "bL", "bLh", "bKb"].forEach(id =>
- $(id).addEventListener("input", () => { solReset("b"); bTried = null; bExpLh = null; calcB(); }));
- $("bChips").addEventListener("click", e => {
- const b = e.target.closest("button");
- if (b) { bExpLh = +b.dataset.lh; chipsB(); }
- });
- solBind("b", specB, calcB);
- copy($("bCopy"), $("bPr"));
- $("bSave").addEventListener("click", () => saveTxt("ЛР6_протокол_Б.txt", $("bPr").textContent));
+  function setBMode(m) {
+    if (m === "3d" && !vpB) { alert("Ваш браузер не підтримує WebGL — використовується 2D-режим."); m = "2d"; }
+    bMode = m; const is3d = m === "3d";
+    $("bMode3d").setAttribute("aria-pressed", String(is3d)); $("bMode2d").setAttribute("aria-pressed", String(!is3d));
+    setHidden($("bGlBox"), !is3d); setHidden($("bViews3d"), !is3d); setHidden($("bEdgesWrap"), !is3d); setHidden($("bSketchWrap"), !is3d);
+    setHidden($("b2dBox"), is3d);
+    updateHudText();
+    if (is3d) requestAnimationFrame(() => frameB()); else { if (B && !$("bSvg").innerHTML) unitB2d(true); frameB(); }
+  }
+  $("bMode3d").addEventListener("click", () => setBMode("3d"));
+  $("bMode2d").addEventListener("click", () => setBMode("2d"));
+  $("bZoomBar").addEventListener("click", e => {
+    const b = e.target.closest("[data-z]"); if (!b) return;
+    const act = b.dataset.z;
+    if (bMode === "3d" && vpB) {
+      if (act === "in") vpB.zoomBy(0.82); else if (act === "out") vpB.zoomBy(1.22); else setPresetB("iso", false);
+    } else {
+      if (act === "in") svgZoomB.zoomBy(1.25); else if (act === "out") svgZoomB.zoomBy(0.8); else svgZoomB.reset();
+    }
+  });
+  $("bSketch").addEventListener("input", () => frameB());
+  $("bForces").addEventListener("input", () => frameB());
+  $("bEdges").addEventListener("input", () => frameB());
+  ["bT", "bN", "bD2", "bL", "bLh", "bKb"].forEach(id => $(id).addEventListener("input", () => { solReset("b"); solReset("b2"); bTried = null; bExpLh = null; bCamInited = false; calcB(); }));
+  $("bChips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { bExpLh = +b.dataset.lh; chipsB(); } });
+  solBind("b", specB, calcB); solBind("b2", spec2B, calcB);
+  copy($("bCopy"), $("bPr"));
+  const protoFileName = vLet => {
+    const parts = [`ЛР6_варіант_${vLet}`, `№${stuNo === null ? "__" : stuNo}`];
+    const fn = safeFilePart(stuName), fg = safeFilePart(stuGroup);
+    if (fn) parts.push(fn);
+    if (fg) parts.push(fg);
+    return parts.join("_") + ".txt";
+  };
+  $("aSave").addEventListener("click", () => saveTxt(protoFileName("А"), $("aPr").textContent));
+  $("bSave").addEventListener("click", () => saveTxt(protoFileName("Б"), $("bPr").textContent));
+  $("aCsv").addEventListener("click", () => A && saveCsv(`LR6_A_${stuNo ? "N" + stuNo : "example"}_params.csv`, aCsvRows()));
+  $("bCsv").addEventListener("click", () => B && saveCsv(`LR6_B_${stuNo ? "N" + stuNo : "example"}_params.csv`, bCsvRows()));
 
- $("vGo").addEventListener("click", () => {
- const n = Math.round(parseFloat($("vNo").value));
- if (!(n >= 1 && n <= 40)) { $("vBadge").textContent = "Введіть номер від 1 до 40."; return; }
- stuNo = n;
- const i = SIM.inputs(n), odd = n % 2 === 1;
- $("vBadge").innerHTML = `№ ${n} — <b>варіант ${odd ? "А (експрес-аналіз вала)" : "Б (підшипники кочення)"}</b>: ` +
- `T = ${g(i.T)} Н·м, n = ${g(i.nr)} об/хв, колесо d₂ = ${i.d2} мм, проліт L = ${i.L} мм` +
- (odd ? "." : `, ресурс ${i.Lh} год, K<sub>б</sub> = ${g(i.Kb)}.`);
- $("vBadge").classList.add("set");
- $("aT").value = i.T; $("aN").value = i.nr; $("aD2").value = i.d2; $("aB").value = i.b; $("aL").value = i.L;
- $("bT").value = i.T; $("bN").value = i.nr; $("bD2").value = i.d2; $("bL").value = i.L;
- $("bLh").value = i.Lh; $("bKb").value = i.Kb;
- solReset("a"); solReset("b"); aTried = null; bTried = null; aExpL = null; bExpLh = null;
- calcA(); calcB(); show(odd ? "a" : "b");
- });
- $("vNo").addEventListener("keydown", e => { if (e.key === "Enter") $("vGo").click(); });
- calcA(); calcB();
+  function updateHudText() {
+    const isMetal = cadStyle === "metal";
+    $("aHud").innerHTML = aMode === "3d"
+      ? (isMetal ? `<i></i><span>Fusion 3D · Shaded with Visible Edges</span>` : `<i></i><span>Fusion 3D · Схема + ребра</span>`)
+      : (isMetal ? `<i></i><span>CAD 2D · Епюри M(x), T(x), f(x)</span>` : `<i></i><span>CAD 2D · Схема епюр</span>`);
+    $("bHud").innerHTML = bMode === "3d"
+      ? (isMetal ? `<i></i><span>Fusion 3D · Розріз вузла · Shaded with Edges</span>` : `<i></i><span>Fusion 3D · Схема + ребра</span>`)
+      : (isMetal ? `<i></i><span>CAD 2D · Розріз вузла</span>` : `<i></i><span>CAD 2D · Схема</span>`);
+  }
+  function setCadStyle(st) {
+    cadStyle = st; const isMetal = st === "metal";
+    ["aWrap", "bWrap"].forEach(id => $(id) && $(id).setAttribute("data-cad-style", st));
+    $("aStyleMetal").setAttribute("aria-pressed", String(isMetal)); $("aStyleScheme").setAttribute("aria-pressed", String(!isMetal));
+    $("bStyleMetal").setAttribute("aria-pressed", String(isMetal)); $("bStyleScheme").setAttribute("aria-pressed", String(!isMetal));
+    updateHudText(); frameA(); frameB();
+  }
+  $("aStyleMetal").addEventListener("click", () => setCadStyle("metal")); $("aStyleScheme").addEventListener("click", () => setCadStyle("scheme"));
+  $("bStyleMetal").addEventListener("click", () => setCadStyle("metal")); $("bStyleScheme").addEventListener("click", () => setCadStyle("scheme"));
+  window.addEventListener("resize", () => { frameA(); frameB(); });
+
+  $("vName").addEventListener("input", syncStudentInfo);
+  $("vGroup").addEventListener("input", syncStudentInfo);
+  $("vName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("vGroup").focus(); } });
+  $("vGroup").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("vNo").focus(); } });
+
+  function updateVBadge() {
+    if (stuNo === null) return;
+    const i = SIM.inputs(stuNo), odd = stuNo % 2 === 1;
+    const who = [stuName ? `<b>${escHtml(stuName)}</b>` : "", stuGroup ? `(${escHtml(stuGroup)})` : ""].filter(Boolean).join(" ");
+    const pref = who ? `${who} · ` : "";
+    $("vBadge").className = "vbadge set";
+    $("vBadge").innerHTML = `${pref}№ ${stuNo} — <b>варіант ${odd ? "А (експрес-аналіз вала)" : "Б (підшипники кочення)"}</b>: ` +
+      `T = ${g(i.T)} Н·м, n = ${g(i.nr)} об/хв, колесо d₂ = ${i.d2} мм, проліт L = ${i.L} мм` +
+      (odd ? "." : `, ресурс ${i.Lh} год, K<sub>б</sub> = ${g(i.Kb)}.`);
+  }
+  function syncStudentInfo() {
+    stuName = $("vName").value.trim();
+    stuGroup = $("vGroup").value.trim();
+    if (A && done("a", "d")) protoA();
+    if (B && done("b", "num")) protoB();
+    updateVBadge();
+  }
+
+  $("vGo").addEventListener("click", () => {
+    stuName = $("vName").value.trim();
+    stuGroup = $("vGroup").value.trim();
+    const n = Math.round(parseFloat($("vNo").value));
+    if (!(n >= 1 && n <= 40)) { $("vBadge").textContent = "Введіть номер від 1 до 40."; return; }
+    const sameNo = (stuNo === n);
+    stuNo = n;
+    const i = SIM.inputs(n), odd = n % 2 === 1;
+    if (sameNo) { show(odd ? "a" : "b"); syncStudentInfo(); return; }
+    $("aT").value = i.T; $("aN").value = i.nr; $("aD2").value = i.d2; $("aB").value = i.b; $("aL").value = i.L;
+    $("bT").value = i.T; $("bN").value = i.nr; $("bD2").value = i.d2; $("bL").value = i.L;
+    $("bLh").value = i.Lh; $("bKb").value = i.Kb;
+    solReset("a"); solReset("a2"); solReset("b"); solReset("b2"); aTried = null; bTried = null; aExpL = null; bExpLh = null; aCamInited = false; bCamInited = false;
+    calcA(); calcB(); show(odd ? "a" : "b");
+    updateVBadge();
+  });
+  $("vNo").addEventListener("keydown", e => { if (e.key === "Enter") $("vGo").click(); });
+
+  $("unlockBtn").addEventListener("click", () => {
+    const pwd = prompt("Введіть пароль викладача для відкриття розв'язку:");
+    if (pwd === null) return;
+    const s = pwd.trim() + "dm_unum_salt";
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    if (h !== 3102783417) { alert("Невірний пароль!"); return; }
+    specA().forEach(q => { const st = sv("a", q.id); st.done = true; });
+    specB().forEach(q => { const st = sv("b", q.id); st.done = true; });
+    calcA(); calcB();
+  });
+
+  if (aMode === "2d") setAMode("2d");
+  if (bMode === "2d") setBMode("2d");
+  calcA(); calcB();
 })();
 </script>
 </body>
